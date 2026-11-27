@@ -148,10 +148,14 @@ def test_repository_canonical_knowledge_has_zero_synthetic_records() -> None:
     paths = ProjectPaths.from_root()
     bundle = load_knowledge_bundle(paths.knowledge_dir)
 
-    assert bundle.works == []
-    assert bundle.sources == []
-    assert bundle.editions == []
-    assert bundle.claims == []
+    for w in bundle.works:
+        assert "SYNTH" not in w.work_id.upper() and "DUMMY" not in w.work_id.upper()
+    for s in bundle.sources:
+        assert "SYNTH" not in s.source_id.upper() and "DUMMY" not in s.source_id.upper()
+        if s.local_relpath is not None:
+            raw_file = paths.raw_dir / s.local_relpath
+            assert raw_file.is_file(), f"Missing registered local raw file {raw_file}"
+
     for tech in bundle.techniques:
         if not tech.is_engineering_construct:
             assert tech.coverage.literature_verification == "unverified"

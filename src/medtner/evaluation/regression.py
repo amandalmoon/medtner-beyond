@@ -104,10 +104,25 @@ def _collect_environment_metadata() -> dict[str, Any]:
 
 def _collect_artifact_hashes(paths: ProjectPaths, report_path: Path | None) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
+    resolved_report = report_path.resolve() if report_path else None
+
+    # Track canonical normalized research scores in data/canonical/
+    if paths.canonical_scores_dir.is_dir():
+        for cpath in sorted(paths.canonical_scores_dir.rglob("*.json")):
+            rel = cpath.relative_to(paths.root).as_posix()
+            sha256, size_bytes = compute_file_sha256(cpath)
+            items.append(
+                {
+                    "relpath": rel,
+                    "sha256": sha256,
+                    "size_bytes": size_bytes,
+                    "data_classification": "research_canonical_score",
+                }
+            )
+
     if not paths.artifacts_dir.is_dir():
         return items
 
-    resolved_report = report_path.resolve() if report_path else None
     for fpath in sorted(paths.artifacts_dir.rglob("*")):
         if not fpath.is_file() or fpath.name == ".gitkeep":
             continue

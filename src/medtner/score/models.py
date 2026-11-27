@@ -1,4 +1,4 @@
-"""Versioned CanonicalScore schema supporting solo, chamber, concerto, and symphonic scores."""
+"""Versioned CanonicalScore schema (v1.1.0) supporting solo, chamber, concerto, and symphonic scores."""
 
 from __future__ import annotations
 
@@ -8,9 +8,11 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from medtner import CANONICAL_SCORE_SCHEMA_VERSION
+from medtner.score.diagnostics import ConversionDiagnostics
 
 SEMVER_PATTERN = r"^\d+\.\d+\.\d+$"
 ID_PATTERN = r"^[A-Za-z0-9_.:-]+$"
+SHA256_PATTERN = r"^[a-f0-9]{64}$"
 
 STEP_TO_SEMITONE: dict[str, int] = {
     "C": 0,
@@ -30,6 +32,7 @@ STEP_TO_DIATONIC_INDEX: dict[str, int] = {
     "A": 5,
     "B": 6,
 }
+DIATONIC_INDEX_TO_STEP: tuple[str, ...] = ("C", "D", "E", "F", "G", "A", "B")
 ALTER_SYMBOLS: dict[int, str] = {
     -2: "bb",
     -1: "b",
@@ -54,6 +57,15 @@ EnsembleRole = Literal[
     "orchestra_principal",
     "chamber",
     "accompaniment",
+]
+
+GraceType = Literal[
+    "none",
+    "acciaccatura",
+    "appoggiatura",
+    "grace16",
+    "grace32",
+    "grace",
 ]
 
 
@@ -111,7 +123,7 @@ class PitchSpec(ScoreStrictModel):
 
     step: Literal["C", "D", "E", "F", "G", "A", "B"]
     alter: int = Field(default=0, ge=-2, le=2)
-    octave: int = Field(ge=0, le=9)
+    octave: int = Field(ge=-1, le=10)
 
     @property
     def midi_number(self) -> int:
@@ -128,6 +140,23 @@ class PitchSpec(ScoreStrictModel):
     @property
     def scientific_pitch(self) -> str:
         return f"{self.enharmonic_spelling}{self.octave}"
+
+    def transpose(self, *, diatonic_steps: int, chromatic_semitones: int) -> PitchSpec:
+        """Compute exact enharmonic transposition by diatonic steps and chromatic semitones."""
+        if diatonic_steps == 0 and chromatic_semitones == 0:
+            return self
+        target_diatonic = self.diatonic_number + diatonic_steps
+        target_octave, step_idx = divmod(target_diatonic, 7)
+        target_step = DIATONIC_INDEX_TO_STEP[step_idx]
+        target_midi = self.midi_number + chromatic_semitones
+        natural_midi = (target_octave + 1) * 12 + STEP_TO_SEMITONE[target_step]
+        target_alter = target_midi - natural_midi
+        if target_alter < -2 or target_alter > 2:
+            raise ValueError(
+                f"Transposing {self.scientific_pitch} by (diatonic={diatonic_steps}, "
+                f"chromatic={chromatic_semitones}) yields out-of-range alter={target_alter}."
+            )
+        return PitchSpec(step=target_step, alter=target_alter, octave=target_octave)
 
 
 class TranspositionSpec(ScoreStrictModel):
@@ -166,12 +195,17 @@ class PartDefinition(ScoreStrictModel):
 
 
 class EditionWitnessLocator(ScoreStrictModel):
-    """Traceability link from a canonical score event back to a specific source edition."""
+    """Full provenance link from a canonical event to source hash, edition, part, voice, measure, and time."""
 
     edition_id: str = Field(pattern=ID_PATTERN)
     score_version_id: str = Field(min_length=1)
+    source_file_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    part_id: str | None = None
+    staff_number: int | None = Field(default=None, ge=1)
+    voice_id: str | None = None
     source_measure_mc: int = Field(ge=1)
     source_measure_printed: str = Field(min_length=1)
+    source_onset_in_measure_qn: RationalTime | None = None
     source_page: int | None = Field(default=None, ge=1)
     source_system: int | None = Field(default=None, ge=1)
     source_bbox: tuple[float, float, float, float] | None = None
@@ -179,10 +213,27 @@ class EditionWitnessLocator(ScoreStrictModel):
 
 
 class TupletRatio(ScoreStrictModel):
-    """Tuplet time-modification ratio (e.g., 3:2 triplet or nested 5:4)."""
+    """Tuplet time-modification ratio (e.g., 3:2 triplet, 5:4 quintuplet, or nested tuplets)."""
 
     actual_notes: int = Field(ge=1)
     normal_notes: int = Field(ge=1)
+    normal_type: str | None = None
+    tuplet_id: str | None = None
+
+
+class SlurMarker(ScoreStrictModel):
+    """Explicit slur start/stop boundary supporting nested/overlapping slurs via number."""
+
+    slur_id: str = Field(min_length=1)
+    boundary: Literal["start", "stop"]
+    number: int = Field(default=1, ge=1, le=16)
+
+
+class HairpinMarker(ScoreStrictModel):
+    """Dynamic wedge (crescendo/diminuendo) boundary."""
+
+    kind: Literal["crescendo", "diminuendo", "stop"]
+    number: int = Field(default=1, ge=1, le=8)
 
 
 class NoteAtom(ScoreStrictModel):
@@ -205,13 +256,21 @@ class ScoreEvent(ScoreStrictModel):
     onset_in_movement_qn: RationalTime
     duration_qn: RationalTime
     notes: list[NoteAtom] = Field(default_factory=list)
+    grace_type: GraceType = "none"
+    grace_note_type: str | None = None
     tuplet_stack: list[TupletRatio] = Field(default_factory=list)
     articulations: list[str] = Field(default_factory=list)
     ornaments: list[str] = Field(default_factory=list)
+    fermata: Literal["none", "upright", "inverted"] = "none"
+    arpeggiated: bool = False
     dynamic_context: str | None = None
+    hairpins: list[HairpinMarker] = Field(default_factory=list)
     slur_ids: list[str] = Field(default_factory=list)
+    slurs: list[SlurMarker] = Field(default_factory=list)
     pedal_state: Literal["none", "down", "change", "up", "half"] = "none"
     playing_technique: str | None = None
+    staff_text: list[str] = Field(default_factory=list)
+    harmony_labels: list[str] = Field(default_factory=list)
     witness_locators: list[EditionWitnessLocator] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -237,7 +296,9 @@ class ScoreEvent(ScoreStrictModel):
             if self.kind == "rest" and self.notes:
                 raise ValueError(f"Rest event {self.event_id!r} cannot contain NoteAtoms.")
             if self.kind == "note" and len(self.notes) != 1:
-                raise ValueError(f"Single-note event {self.event_id!r} must have exactly 1 NoteAtom.")
+                raise ValueError(
+                    f"Single-note event {self.event_id!r} must have exactly 1 NoteAtom."
+                )
             if self.kind == "chord" and len(self.notes) < 2:
                 raise ValueError(f"Chord event {self.event_id!r} must have >= 2 NoteAtoms.")
         return self
@@ -293,8 +354,10 @@ class Measure(ScoreStrictModel):
     time_signature: TimeSignatureSpec
     actual_duration_qn: RationalTime
     key_fifths: int | None = Field(default=None, ge=-7, le=7)
+    key_mode: Literal["major", "minor"] | None = None
     tempo_text: str | None = None
     tempo_bpm_qn: float | None = Field(default=None, gt=0)
+    barline_right: str | None = None
     part_measures: list[PartMeasure] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -322,9 +385,13 @@ class CanonicalScore(ScoreStrictModel):
     score_version_id: str = Field(min_length=1)
     work_id: str = Field(pattern=ID_PATTERN)
     edition_id: str = Field(pattern=ID_PATTERN)
+    source_file_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    source_relpath: str | None = None
+    source_format: Literal["mscx", "musicxml", "canonical_json", "synthetic"] | None = None
     is_synthetic_fixture: bool = False
     parts: list[PartDefinition] = Field(min_length=1)
     movements: list[Movement] = Field(min_length=1)
+    diagnostics: ConversionDiagnostics | None = None
 
     @model_validator(mode="after")
     def _validate_score_invariants(self) -> CanonicalScore:

@@ -1208,6 +1208,10 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
+    { name = "ms3" },
+    { name = "music21" },
+    { name = "networkx" },
+    { name = "partitura" },
     { name = "pydantic" },
     { name = "pyyaml" },
 ]
@@ -1223,12 +1227,6 @@ constraints = [
 dvc = [
     { name = "dvc" },
 ]
-symbolic = [
-    { name = "ms3" },
-    { name = "music21" },
-    { name = "networkx" },
-    { name = "partitura" },
-]
 
 [package.dev-dependencies]
 dev = [
@@ -1240,11 +1238,11 @@ requires-dist = [
     { name = "dvc", marker = "extra == 'dvc'", specifier = ">=3.50,<4.0" },
     { name = "jsonschema", specifier = ">=4.23,<5.0" },
     { name = "librosa", marker = "extra == 'audio'", specifier = ">=0.10.2,<2.0" },
-    { name = "ms3", marker = "extra == 'symbolic'", specifier = ">=2.5,<3.0" },
-    { name = "music21", marker = "extra == 'symbolic'", specifier = ">=9.1,<11.0" },
-    { name = "networkx", marker = "extra == 'symbolic'", specifier = ">=3.3,<4.0" },
+    { name = "ms3", specifier = ">=2.5,<3.0" },
+    { name = "music21", specifier = ">=9.1,<11.0" },
+    { name = "networkx", specifier = ">=3.3,<4.0" },
     { name = "ortools", marker = "extra == 'constraints'", specifier = ">=9.10,<10.0" },
-    { name = "partitura", marker = "extra == 'symbolic'", specifier = ">=1.5,<2.0" },
+    { name = "partitura", specifier = ">=1.5,<2.0" },
     { name = "pretty-midi", marker = "extra == 'audio'", specifier = ">=0.2.10,<1.0" },
     { name = "pydantic", specifier = ">=2.9,<3.0" },
     { name = "pyyaml", specifier = ">=6.0.2,<7.0" },

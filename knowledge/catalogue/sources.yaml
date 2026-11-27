@@ -1,3 +1,27 @@
 # Canonical Source Registry (SSOT)
 # Every local score, edition, recording, or musicological publication must record jurisdiction, license, and SHA-256.
-sources: []
+sources:
+  - source_id: SRC_DCML_TALES_V2_3_OP26N01
+    title: "Nikolai Medtner - Tales (A corpus of annotated scores), v2.3: MS3/op26n01.mscx"
+    authors:
+      - "Johannes Hentschel"
+      - "Yannis Rammos"
+      - "Martin Rohrmeier"
+      - "Wendelin Bitzan"
+      - "John Heilig"
+      - "Tom Schreyer"
+    year: 2023
+    source_type: annotated_corpus_release
+    source_reliability: high
+    reliability_rationale: >-
+      Peer-reviewed DCML corpus release v2.3 (commit 1d2e58ba8d329463829e45e75900af43be4256bf,
+      DOI 10.5281/zenodo.7473528) with score integrity check by Tom Schreyer and harmony/phrase
+      review by Wendelin Bitzan, John Heilig, and Adrian Nagel; requires collation against print
+      editions for editorial nuances.
+    url_or_archive: "https://raw.githubusercontent.com/DCMLab/medtner_tales/1d2e58ba8d329463829e45e75900af43be4256bf/MS3/op26n01.mscx"
+    copyright_jurisdiction: "International (CH/EU/US)"
+    license: "CC-BY-NC-SA-4.0"
+    redistribution_allowed: true
+    sha256: "5c1514755ae4f5be1d0babc1dd8c0abd04ccae8571f067c25fcf03fbc74306f3"
+    local_relpath: "dcml_medtner_tales_v2_3/op26n01.mscx"
+    retrieved_at: "2026-11-27T10:18:41Z"

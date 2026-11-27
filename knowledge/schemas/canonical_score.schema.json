@@ -1,8 +1,171 @@
 {
   "$defs": {
+    "ConversionDiagnostics": {
+      "additionalProperties": false,
+      "description": "Complete ledger of warnings, critical losses, and stripped engraving tags for one conversion.",
+      "properties": {
+        "engraving_only_tag_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Engraving Only Tag Counts",
+          "type": "object"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ConversionIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "source_file_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source File Sha256"
+        },
+        "source_format": {
+          "minLength": 1,
+          "title": "Source Format",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_format"
+      ],
+      "title": "ConversionDiagnostics",
+      "type": "object"
+    },
+    "ConversionIssue": {
+      "additionalProperties": false,
+      "description": "Structured record of an unsupported element, structural assumption, or information loss.",
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "element_tag": {
+          "minLength": 1,
+          "title": "Element Tag",
+          "type": "string"
+        },
+        "measure_mc": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measure Mc"
+        },
+        "measure_printed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measure Printed"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "onset_in_measure_qn": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Onset In Measure Qn"
+        },
+        "part_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part Id"
+        },
+        "severity": {
+          "enum": [
+            "musicological_critical",
+            "analytical_warning",
+            "engraving_only"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "staff_number": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Staff Number"
+        },
+        "stage": {
+          "enum": [
+            "parse",
+            "normalize",
+            "export",
+            "reconstruct"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "voice_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice Id"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "stage",
+        "element_tag",
+        "message"
+      ],
+      "title": "ConversionIssue",
+      "type": "object"
+    },
     "EditionWitnessLocator": {
       "additionalProperties": false,
-      "description": "Traceability link from a canonical score event back to a specific source edition.",
+      "description": "Full provenance link from a canonical event to source hash, edition, part, voice, measure, and time.",
       "properties": {
         "edition_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
@@ -15,6 +178,18 @@
           "minimum": 0.0,
           "title": "Extraction Confidence",
           "type": "number"
+        },
+        "part_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part Id"
         },
         "score_version_id": {
           "minLength": 1,
@@ -49,6 +224,19 @@
           "default": null,
           "title": "Source Bbox"
         },
+        "source_file_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source File Sha256"
+        },
         "source_measure_mc": {
           "minimum": 1,
           "title": "Source Measure Mc",
@@ -58,6 +246,17 @@
           "minLength": 1,
           "title": "Source Measure Printed",
           "type": "string"
+        },
+        "source_onset_in_measure_qn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RationalTime"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "source_page": {
           "anyOf": [
@@ -84,6 +283,31 @@
           ],
           "default": null,
           "title": "Source System"
+        },
+        "staff_number": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Staff Number"
+        },
+        "voice_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice Id"
         }
       },
       "required": [
@@ -95,12 +319,51 @@
       "title": "EditionWitnessLocator",
       "type": "object"
     },
+    "HairpinMarker": {
+      "additionalProperties": false,
+      "description": "Dynamic wedge (crescendo/diminuendo) boundary.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "crescendo",
+            "diminuendo",
+            "stop"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "number": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Number",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "HairpinMarker",
+      "type": "object"
+    },
     "Measure": {
       "additionalProperties": false,
       "description": "Measure slice distinguishing monotonic measure count (mc) from printed number (mn).",
       "properties": {
         "actual_duration_qn": {
           "$ref": "#/$defs/RationalTime"
+        },
+        "barline_right": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Barline Right"
         },
         "is_anacrusis": {
           "default": false,
@@ -120,6 +383,22 @@
           ],
           "default": null,
           "title": "Key Fifths"
+        },
+        "key_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "major",
+                "minor"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key Mode"
         },
         "measure_mc": {
           "minimum": 1,
@@ -391,8 +670,8 @@
           "type": "integer"
         },
         "octave": {
-          "maximum": 9,
-          "minimum": 0,
+          "maximum": 10,
+          "minimum": -1,
           "title": "Octave",
           "type": "integer"
         },
@@ -442,6 +721,11 @@
       "additionalProperties": false,
       "description": "Canonical symbolic event in a polyphonic voice stream.",
       "properties": {
+        "arpeggiated": {
+          "default": false,
+          "title": "Arpeggiated",
+          "type": "boolean"
+        },
         "articulations": {
           "items": {
             "type": "string"
@@ -468,6 +752,55 @@
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Event Id",
           "type": "string"
+        },
+        "fermata": {
+          "default": "none",
+          "enum": [
+            "none",
+            "upright",
+            "inverted"
+          ],
+          "title": "Fermata",
+          "type": "string"
+        },
+        "grace_note_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grace Note Type"
+        },
+        "grace_type": {
+          "default": "none",
+          "enum": [
+            "none",
+            "acciaccatura",
+            "appoggiatura",
+            "grace16",
+            "grace32",
+            "grace"
+          ],
+          "title": "Grace Type",
+          "type": "string"
+        },
+        "hairpins": {
+          "items": {
+            "$ref": "#/$defs/HairpinMarker"
+          },
+          "title": "Hairpins",
+          "type": "array"
+        },
+        "harmony_labels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Harmony Labels",
+          "type": "array"
         },
         "kind": {
           "enum": [
@@ -530,6 +863,20 @@
           "title": "Slur Ids",
           "type": "array"
         },
+        "slurs": {
+          "items": {
+            "$ref": "#/$defs/SlurMarker"
+          },
+          "title": "Slurs",
+          "type": "array"
+        },
+        "staff_text": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Staff Text",
+          "type": "array"
+        },
         "tuplet_stack": {
           "items": {
             "$ref": "#/$defs/TupletRatio"
@@ -555,6 +902,38 @@
         "witness_locators"
       ],
       "title": "ScoreEvent",
+      "type": "object"
+    },
+    "SlurMarker": {
+      "additionalProperties": false,
+      "description": "Explicit slur start/stop boundary supporting nested/overlapping slurs via number.",
+      "properties": {
+        "boundary": {
+          "enum": [
+            "start",
+            "stop"
+          ],
+          "title": "Boundary",
+          "type": "string"
+        },
+        "number": {
+          "default": 1,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Number",
+          "type": "integer"
+        },
+        "slur_id": {
+          "minLength": 1,
+          "title": "Slur Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slur_id",
+        "boundary"
+      ],
+      "title": "SlurMarker",
       "type": "object"
     },
     "StaffMeasure": {
@@ -639,7 +1018,7 @@
     },
     "TupletRatio": {
       "additionalProperties": false,
-      "description": "Tuplet time-modification ratio (e.g., 3:2 triplet or nested 5:4).",
+      "description": "Tuplet time-modification ratio (e.g., 3:2 triplet, 5:4 quintuplet, or nested tuplets).",
       "properties": {
         "actual_notes": {
           "minimum": 1,
@@ -650,6 +1029,30 @@
           "minimum": 1,
           "title": "Normal Notes",
           "type": "integer"
+        },
+        "normal_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Normal Type"
+        },
+        "tuplet_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tuplet Id"
         }
       },
       "required": [
@@ -695,11 +1098,22 @@
       "type": "object"
     }
   },
-  "$id": "https://medtner-beyond.local/schemas/canonical_score/1.0.0",
+  "$id": "https://medtner-beyond.local/schemas/canonical_score/1.1.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "Top-level versioned canonical symbolic score representation.",
   "properties": {
+    "diagnostics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ConversionDiagnostics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "edition_id": {
       "pattern": "^[A-Za-z0-9_.:-]+$",
       "title": "Edition Id",
@@ -733,7 +1147,7 @@
       "type": "string"
     },
     "schema_version": {
-      "default": "1.0.0",
+      "default": "1.1.0",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "title": "Schema Version",
       "type": "string"
@@ -742,6 +1156,49 @@
       "minLength": 1,
       "title": "Score Version Id",
       "type": "string"
+    },
+    "source_file_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source File Sha256"
+    },
+    "source_format": {
+      "anyOf": [
+        {
+          "enum": [
+            "mscx",
+            "musicxml",
+            "canonical_json",
+            "synthetic"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Format"
+    },
+    "source_relpath": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Relpath"
     },
     "work_id": {
       "pattern": "^[A-Za-z0-9_.:-]+$",

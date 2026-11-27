@@ -1,4 +1,15 @@
 # Canonical Works Catalogue (SSOT)
-# Populated only after primary catalogue reconciliation (IMSLP, medtner.org.uk, International Medtner Society).
-# Never insert synthetic or dummy works into this file.
-works: []
+# Populated only with verified Medtner work entities. Never insert synthetic works here.
+works:
+  - work_id: MEDTNER_OP26_NO1
+    title: "Four Tales (4 Skazki), Op. 26: No. 1 in E-flat major (Allegretto frescamente)"
+    opus: "26/1"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates:
+      - "1910"
+      - "1912"
+    source_accessibility: available
+    rights_status: public_domain_score_with_cc_by_nc_sa_corpus_encoding
+    notes: "First piece of Four Tales, Op. 26. Composed 1910-1912 (Oxford Music Online / IMSLP)."

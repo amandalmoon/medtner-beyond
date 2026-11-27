@@ -11,11 +11,13 @@ build/
 # Local environment overrides
 .env
 
-# Derived SQLite indices (rebuilt deterministically from knowledge/ YAML SSOT)
+# Derived SQLite indices & canonical score JSON outputs (reconstructible from SSOT & data/raw/)
 data/registry/*.sqlite
 data/registry/*.sqlite-wal
 data/registry/*.sqlite-shm
 data/registry/*.db
+data/canonical/*
+!data/canonical/.gitkeep
 
 # Raw corpus temporary atomic staging directory
 data/raw/.staging/

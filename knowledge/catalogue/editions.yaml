@@ -1,3 +1,13 @@
 # Canonical Musical Editions Registry (SSOT)
 # Maps specific print/autograph/digital editions and score_version_id snapshots to works and sources.
-editions: []
+editions:
+  - edition_id: ED_OP26_NO1_DCML_V2_3
+    work_id: MEDTNER_OP26_NO1
+    source_id: SRC_DCML_TALES_V2_3_OP26N01
+    edition_type: dcml_corpus_encoding
+    score_version_id: "dcml_medtner_tales@v2.3:1d2e58ba:MS3/op26n01.mscx"
+    editor: "Tom Schreyer (score), Wendelin Bitzan & John Heilig (annotations)"
+    publisher: "DCMLab (EPFL)"
+    pub_year: 2023
+    is_transposing_score: false
+    notes: "MuseScore 3.6.2 (mscVersion 3.02) symbolic score from pinned v2.3 tag; non-commercial ShareAlike license."

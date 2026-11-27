@@ -1,5 +1,5 @@
 {
-  "derived_from_knowledge_tree_sha256": "ad6bb912ad5dcaed361ba5a496e70cd8d91f25b7be202312294a5b6057a76a5c",
+  "derived_from_knowledge_tree_sha256": "85bba28c7915a90f4af2243b47711ee5095ad0cfcfb2739c4bd93d0cf061718e",
   "orthogonal_axis_counts": {
     "code_implementation": {
       "not_started": 18
@@ -370,9 +370,9 @@
   "totals": {
     "claims_registered": 0,
     "counterexamples_registered": 0,
-    "editions_registered": 0,
-    "sources_registered": 0,
+    "editions_registered": 1,
+    "sources_registered": 1,
     "techniques_registered": 18,
-    "works_registered": 0
+    "works_registered": 1
   }
 }

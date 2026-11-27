@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "ingested_at_utc": "2026-11-27T10:18:41.413866+00:00",
+      "relpath": "dcml_medtner_tales_v2_3/op26n01.mscx",
+      "sha256": "5c1514755ae4f5be1d0babc1dd8c0abd04ccae8571f067c25fcf03fbc74306f3",
+      "size_bytes": 510181,
+      "source_id": "SRC_DCML_TALES_V2_3_OP26N01"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

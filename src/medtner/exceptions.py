@@ -33,3 +33,12 @@ class ToolNotFoundError(MedtnerError):
 
 class RenderingError(MedtnerError):
     """Raised when score export/rendering via CLI fails or produces invalid output."""
+
+
+class MusicologicalLossError(MedtnerError):
+    """Raised when score conversion encounters unsupported or lossy musical structures."""
+
+
+class RoundTripMismatchError(MedtnerError):
+    """Raised when original and reconstructed CanonicalScore fail semantic equivalence."""
+

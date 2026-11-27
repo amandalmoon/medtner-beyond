@@ -292,7 +292,7 @@ def test_orchestral_transposing_divisi_and_rational_tuplet_score_validates_again
     schemas = generate_json_schemas()
     payload = json.loads(score.model_dump_json())
     jsonschema.Draft202012Validator(schemas["canonical_score.schema.json"]).validate(payload)
-    assert payload["schema_version"] == "1.0.0"
+    assert payload["schema_version"] == "1.1.0"
 
 
 def test_transposing_enharmonic_mismatch_is_rejected() -> None:

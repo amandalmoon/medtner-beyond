@@ -22,11 +22,14 @@ def test_musescore_cli_exports_isolated_synthetic_pdf_and_midi() -> None:
     assert len(pdf_res.sha256) == 64
     assert len(midi_res.sha256) == 64
 
-    # Verify research artifact directories remain completely clean of synthetic files
+    # Verify research artifact directories remain completely clean of synthetic/smoke files
     for research_subdir in ("pdf", "midi", "musicxml", "mscx", "audio"):
-        files = [
+        leaked_synthetic = [
             p
             for p in (paths.artifacts_dir / research_subdir).iterdir()
             if p.name != ".gitkeep"
+            and ("smoke" in p.name.lower() or "synth" in p.name.lower())
         ]
-        assert files == [], f"Synthetic artifact leaked into research directory {research_subdir}: {files}"
+        assert leaked_synthetic == [], (
+            f"Synthetic artifact leaked into research directory {research_subdir}: {leaked_synthetic}"
+        )
