@@ -6,6 +6,20 @@
       "sha256": "5c1514755ae4f5be1d0babc1dd8c0abd04ccae8571f067c25fcf03fbc74306f3",
       "size_bytes": 510181,
       "source_id": "SRC_DCML_TALES_V2_3_OP26N01"
+    },
+    {
+      "ingested_at_utc": "2026-11-27T16:02:43.437882+00:00",
+      "relpath": "literature/karpeyev_2014_eimc_dc_record.txt",
+      "sha256": "c5583284bd72c0359688d12cfaa9779e3e4acf8bf9f50076e5a2c737a7c2fe28",
+      "size_bytes": 4116,
+      "source_id": "SRC_KARPEYEV_2014_EIMC_THESIS"
+    },
+    {
+      "ingested_at_utc": "2026-11-27T16:02:19.490408+00:00",
+      "relpath": "literature/medtner_muse_and_fashion_1951_swan.txt",
+      "sha256": "bfd73adcf2035cfa4bb72b431a3b0a617291cd07af9070d4c909cf9e4cbd235e",
+      "size_bytes": 289913,
+      "source_id": "SRC_MEDTNER_MUSE_FASHION_1951_SWAN"
     }
   ],
   "schema_version": "1.0.0"

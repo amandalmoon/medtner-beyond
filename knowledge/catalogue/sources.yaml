@@ -25,3 +25,117 @@ sources:
     sha256: "5c1514755ae4f5be1d0babc1dd8c0abd04ccae8571f067c25fcf03fbc74306f3"
     local_relpath: "dcml_medtner_tales_v2_3/op26n01.mscx"
     retrieved_at: "2026-11-27T10:18:41Z"
+
+  - source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    title: "The Muse and the Fashion: Being a Defence of the Foundations of the Art of Music (Muza i moda, 1935; trans. Alfred J. Swan with authorial revisions and annotations, 1951)"
+    authors:
+      - "Nicolas Medtner"
+      - "Alfred J. Swan (translator)"
+    year: 1951
+    source_type: author_published_writing
+    source_reliability: high
+    reliability_rationale: >-
+      Medtner's sole full-length lifetime-sanctioned treatise on musical aesthetics and craft
+      (originally published in Russian by TAIR, Paris, 1935); the 1951 Haverford College Press
+      English edition was submitted to Medtner himself, who supplied corrections and annotations
+      prior to publication (see Translator's Preface, lines L177-L180). Footnotes signed [A.J.S.]
+      are kept distinct from Medtner's own text.
+    url_or_archive: "https://archive.org/details/nicolas-medtner-the-muse-and-the-fashion"
+    copyright_jurisdiction: "US/UK"
+    license: "All-Rights-Reserved-Publicly-Hosted-Reference-Only"
+    redistribution_allowed: false
+    sha256: "bfd73adcf2035cfa4bb72b431a3b0a617291cd07af9070d4c909cf9e4cbd235e"
+    local_relpath: "literature/medtner_muse_and_fashion_1951_swan.txt"
+    retrieved_at: "2026-11-27T16:02:19Z"
+
+  - source_id: SRC_KARPEYEV_2014_EIMC_THESIS
+    title: "New light on Nikolay Medtner as pianist and teacher (DMA Dissertation introducing British Library Edna Iles Medtner Collection, Lbl: MS Mus. 1748)"
+    authors:
+      - "Alexander Karpeyev"
+    year: 2014
+    source_type: scholarly_publication_or_thesis
+    source_reliability: high
+    reliability_rationale: >-
+      Doctoral dissertation (City University London, Institutional Open Access EPrint 13011)
+      providing the first systematic scholarly catalogue, transcription, and critical collation
+      of Edna Iles's 1930-1950 lesson notebooks in the British Library Edna Iles Medtner Collection
+      (Lbl: MS Mus. 1748, Box 6) alongside Medtner's annotated scores and recordings.
+    url_or_archive: "https://openaccess.city.ac.uk/id/eprint/13011/"
+    copyright_jurisdiction: "UK"
+    license: "Institutional-Open-Access-NonCommercial-Research-Only"
+    redistribution_allowed: false
+    sha256: "c5583284bd72c0359688d12cfaa9779e3e4acf8bf9f50076e5a2c737a7c2fe28"
+    local_relpath: "literature/karpeyev_2014_eimc_dc_record.txt"
+    retrieved_at: "2026-11-27T16:02:43Z"
+
+  - source_id: SRC_MEDTNER_DAILY_WORK_1963
+    title: "Povsednevnaya rabota pianista i kompozitora: Stranitsy iz zapisnykh knizhek [The Daily Work of the Pianist and Composer: Pages from the Notebooks]"
+    authors:
+      - "Nikolai Medtner"
+      - "Maria Gurvich (compiler/editor)"
+      - "Leopold Lukomskiy (compiler/editor)"
+    year: 1963
+    source_type: posthumous_memoir_or_notes
+    source_reliability: medium
+    reliability_rationale: >-
+      Posthumous editorial compilation published in Moscow (Muzgiz, 1963; 2nd ed. 1979; 2011)
+      assembled into four thematic categories by former pupils Maria Gurvich and Leopold Lukomskiy
+      from Medtner's working notebooks and student lesson records. Medtner never sanctioned its
+      publication or four-part organization (see Karpeyev 2014, p. 3); claims mediated through this
+      compilation must never be conflated with Medtner's lifetime-sanctioned treatise.
+    url_or_archive: "Moscow: Gosudarstvennoe muzykal'noe izdatel'stvo (Muzgiz), 1963 / Glinka Museum Fond 132"
+    copyright_jurisdiction: "RU/International"
+    license: "All-Rights-Reserved"
+    redistribution_allowed: false
+
+  - source_id: SRC_ARCHIVE_BL_EIMC_MS_MUS_1748
+    title: "British Library Edna Iles Medtner Collection (Lbl: MS Mus. 1748, 6 boxes)"
+    authors:
+      - "Nikolai Medtner"
+      - "Edna Iles"
+    year: 1997
+    source_type: catalogue_or_archive_register
+    source_reliability: high
+    reliability_rationale: >-
+      Primary archival deposit at the British Library (donated by Edna Iles in 1997) containing
+      Medtner manuscripts, correspondence, annotated scores, and five notebooks of lesson notes on
+      interpretation (Box 6, 1930-1950); physical reading-room consultation restricted, currently
+      accessed via Karpeyev (2014) scholarly inventory and transcriptions.
+    url_or_archive: "British Library Music Collections, London, shelfmark Lbl: MS Mus. 1748"
+    copyright_jurisdiction: "UK"
+    license: "Restricted-Archive-Physical-Consultation-Only"
+    redistribution_allowed: false
+
+  - source_id: SRC_ARCHIVE_LOC_MEDTNER_PAPERS
+    title: "Nikolay Karlovich Medtner Papers (Library of Congress Music Division)"
+    authors:
+      - "Nikolai Medtner"
+      - "Anna Mikhailovna Medtner"
+    year: 1955
+    source_type: catalogue_or_archive_register
+    source_reliability: high
+    reliability_rationale: >-
+      Primary archival collection at the Library of Congress Music Division containing autograph
+      manuscripts (including Concerto No. 3 Op. 60 materials), correspondence, photographs, and
+      printed scores with composer markings; tracked in acquisition backlog for future score and
+      correspondence collation.
+    url_or_archive: "https://lccn.loc.gov/2011570510"
+    copyright_jurisdiction: "US"
+    license: "Restricted-Archive-Reading-Room-Only"
+    redistribution_allowed: false
+
+  - source_id: SRC_ARCHIVE_GLINKA_FOND_METNERA
+    title: "Russian National Museum of Music (formerly Glinka Museum) — Fond N. K. Metnera (Fund 132)"
+    authors:
+      - "Nikolai Medtner"
+    year: 1958
+    source_type: catalogue_or_archive_register
+    source_reliability: high
+    reliability_rationale: >-
+      Principal Moscow archival repository holding autograph manuscripts, compositional sketches,
+      silent-exercise notebooks, and correspondence donated by Anna Medtner after returning to
+      Moscow in 1958; physical archival access restricted.
+    url_or_archive: "Russian National Museum of Music (RNMM / Glinka Museum), Moscow, Fond 132"
+    copyright_jurisdiction: "RU"
+    license: "Restricted-Archive-Reading-Room-Only"
+    redistribution_allowed: false

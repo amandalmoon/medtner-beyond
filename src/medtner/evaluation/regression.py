@@ -20,6 +20,7 @@ from medtner import (
     __version__,
 )
 from medtner.config import ProjectPaths, find_default_soundfont, find_musescore_bin
+from medtner.evidence.verifier import verify_knowledge_evidence_integrity
 from medtner.exceptions import MedtnerError, ToolNotFoundError
 from medtner.knowledge.indexer import KnowledgeIndexReader, rebuild_sqlite_index
 from medtner.knowledge.loader import (
@@ -412,6 +413,27 @@ def run_regression_gate(
         bundle = None
         record_check("knowledge_ssot_and_epistemic_integrity", False, str(exc))
 
+    # 3b. Philosophy verbatim quote, line-locator, and posthumous mediation integrity check
+    philosophy_evidence_summary: dict[str, Any] = {"available": False}
+    if bundle is not None:
+        try:
+            philosophy_evidence_summary = verify_knowledge_evidence_integrity(
+                bundle, paths.raw_dir
+            )
+            philosophy_evidence_summary["available"] = True
+            record_check(
+                "philosophy_quote_and_mediation_integrity",
+                True,
+                (
+                    f"claims={philosophy_evidence_summary['claims_registered']}; "
+                    f"verbatim_quotes={philosophy_evidence_summary['verbatim_text_quotes_verified']}; "
+                    f"mediated_sources={philosophy_evidence_summary['posthumous_mediated_sources_count']}"
+                ),
+            )
+        except MedtnerError as exc:
+            philosophy_evidence_summary = {"available": False, "error": str(exc)}
+            record_check("philosophy_quote_and_mediation_integrity", False, str(exc))
+
     # 4. JSON Schema & Coverage Summary sync check
     if bundle is not None and knowledge_tree_sha is not None:
         schema_mismatches: list[str] = []
@@ -561,6 +583,7 @@ def run_regression_gate(
             "technique_coverage_sha256": cov_sha,
             "raw_manifest_sha256": raw_manifest_sha,
         },
+        "philosophy_evidence": philosophy_evidence_summary,
         "migration_verification": migration_summary,
         "score_verification_evidence": roundtrip_and_oracle,
         "motif_lineage_evidence": motif_evidence,

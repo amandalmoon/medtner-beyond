@@ -23,6 +23,10 @@ class UnverifiedClaimPromotionError(SchemaValidationError):
     """Raised when a technique or claim is marked verified without required supporting evidence."""
 
 
+class EvidenceVerificationError(SchemaValidationError):
+    """Raised when verbatim excerpts, source line locators, or posthumous mediation guards fail."""
+
+
 class StaleIndexError(MedtnerError):
     """Raised when the derived SQLite index hash does not match the canonical knowledge SSOT tree."""
 

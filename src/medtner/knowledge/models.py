@@ -8,7 +8,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from medtner import KNOWLEDGE_LEDGER_SCHEMA_VERSION
-from medtner.exceptions import SchemaValidationError, UnverifiedClaimPromotionError
+from medtner.exceptions import (
+    EvidenceVerificationError,
+    SchemaValidationError,
+    UnverifiedClaimPromotionError,
+)
 
 ID_PATTERN = r"^[A-Za-z0-9_.:-]+$"
 SHA256_PATTERN = r"^[a-f0-9]{64}$"
@@ -432,10 +436,36 @@ class KnowledgeBundle(StrictModel):
                     f"edition {ed.edition_id!r} work_id={ed.work_id!r}."
                 )
 
+        for src in self.sources:
+            if src.source_type == "posthumous_memoir_or_notes":
+                if src.source_reliability == "high":
+                    raise EvidenceVerificationError(
+                        f"Posthumous source {src.source_id!r} cannot claim source_reliability='high'; "
+                        "editorial or student mediation must cap reliability at 'medium' or lower."
+                    )
+                rationale_lower = src.reliability_rationale.lower()
+                if "posthumous" not in rationale_lower or not any(
+                    kw in rationale_lower
+                    for kw in ("editorial", "compiled", "never sanctioned", "mediated")
+                ):
+                    raise EvidenceVerificationError(
+                        f"Posthumous source {src.source_id!r} must explicitly record posthumous "
+                        "editorial mediation in reliability_rationale."
+                    )
+
         for claim in self.claims:
             if claim.source_id not in sources_by_id:
                 raise SchemaValidationError(
                     f"Claim {claim.claim_id!r} references unknown source_id {claim.source_id!r}."
+                )
+            claim_src = sources_by_id[claim.source_id]
+            if (
+                claim_src.source_type == "posthumous_memoir_or_notes"
+                and claim.claim_certainty == "established"
+            ):
+                raise EvidenceVerificationError(
+                    f"Claim {claim.claim_id!r} cites posthumous mediated source "
+                    f"{claim.source_id!r} and cannot have claim_certainty='established'."
                 )
             for loc_id in claim.score_location_ids:
                 if loc_id not in locations_by_id:

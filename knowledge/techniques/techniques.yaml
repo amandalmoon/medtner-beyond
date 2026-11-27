@@ -1,7 +1,10 @@
 # Extensible Technique Ontology Slots (SSOT)
-# IMPORTANT: In MB-001, no primary sources or scores have been ingested yet.
-# Therefore, all historical musicological slots remain strictly 'unverified' across literature and score axes.
-# Do NOT promote any slot to 'verified' without linked supporting claims and edition-specific score locations.
+# Coverage is tracked orthogonally across five independent axes:
+#   source_accessibility | literature_verification | score_verification | code_implementation | regression_verification
+# IMPORTANT: In MB-010, primary and scholarly literature evidence (The Muse and the Fashion 1935/1951,
+# Karpeyev 2014 EIMC thesis, and mediated Daily Work 1963) has been linked to philosophy-backed slots.
+# However, all 17 historical slots remain strictly `score_verification: unverified` until edition-collated
+# score_observation claims pass independent musicological review.
 
 techniques:
   - technique_id: theme.motive_kernel_germination
@@ -12,17 +15,41 @@ techniques:
     applicability_scope:
       genres:
         - skazka_fairy_tale
+        - sonata
+        - concerto
       instrumentations:
         - solo_piano
       work_ids:
         - MEDTNER_OP26_NO1
       conditions:
-        - candidate_prototype_scoped_to_op26_no1_not_generalized
+        - literature_grounded_in_muse_ch2_code_prototype_scoped_to_op26_no1
+    preconditions:
+      - Compact thematic cell possesses clear modal-tonal orientation, characteristic interval contour, and distinctive rhythmic pulsation.
+      - Transformations preserve audible intrinsic kinship to the governing thematic center rather than arbitrary pitch manipulation.
+    possible_functions:
+      - Unify exposition, developmental opening-up of the kernel, and subsidiary ('vassal') thematic derivations.
+      - Generate contrasting energetic and cantabile character states from one recognizable nucleus.
+    avoid_when:
+      - Mechanical literal repetition produces monotony without harmonic or contrapuntal renewal.
+      - Disconnected note permutations sever modal-harmonic gravitation or copy surface mannerisms.
+    evidence_links:
+      - claim_id: CLM_MUSE_THEME_KERNEL_EINFALL_AND_VASSALS_011
+        role: supporting
+        scope_note: Defines the theme as the unifying kernel of form and seedbed of subsidiary vassal themes, and development as opening up the kernel.
+      - claim_id: CLM_MUSE_UNITY_HOMOGENEITY_DIVERSITY_002
+        role: supporting
+        scope_note: Grounds motivic homogeneity in intrinsic kinship rather than outward surface monotony.
+      - claim_id: CLM_MUSE_THEME_IRREDUCIBLE_TO_SCHOOL_SCHEMES_012
+        role: qualifying_scope
+        scope_note: Prohibits treating schematic or algorithmic motif decomposition as an exhaustive substitute for unique thematic substance.
+      - claim_id: CLM_MUSE_INFLUENCE_VS_IMITATION_AND_CONCISENESS_016
+        role: qualifying_scope
+        scope_note: Bars surface pastiche or mechanical imitation of Medtnerian motivic tags.
     counterexample_ids:
       - CX_OP26_NO1_ACCOMP_TRIPLET_COLLISION
     coverage:
       source_accessibility: available
-      literature_verification: unverified
+      literature_verification: verified
       score_verification: unverified
       code_implementation: prototype
       regression_verification: unit_tested
@@ -36,9 +63,39 @@ techniques:
     category: melody
     definition: Ontology slot tracking interval contour profiles, appoggiatura inflection, and registral apex placement within lines.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - skazka_fairy_tale
+        - sonata
+        - song_or_dance_miniature
+      periods:
+        - early
+        - middle
+        - late
+      instrumentations:
+        - solo_piano
+    preconditions:
+      - Melodic line is anchored to a diatonic/modal tonic center with directed leading-tone and dissonance-to-consonance tendencies.
+      - Phrase trajectory identifies a clear focal 'point of rest' (longest or highest note) rather than multiple competing accents.
+    possible_functions:
+      - Project cantabile ('rounded') thematic breadth or focused dramatic apex across phrase spans.
+      - Calibrate melodic length to genre complexity (concise in sonata architecture, more continuous in song/dance miniatures).
+    avoid_when:
+      - Sugary self-sufficient tune writing relies on static tonic-dominant drumming without developmental potential.
+      - Unresolved chromatic leaps detach the line from modal gravitation.
+    evidence_links:
+      - claim_id: CLM_MUSE_DIATONIC_MODE_CHROMATIC_ENCIRCLEMENT_006
+        role: supporting
+        scope_note: Grounds single-line melodic freedom in modal encirclement of the tonic and leading-tone gravitation.
+      - claim_id: CLM_KARPEYEV_2014_FIL_ROUGE_TEMPO_BREATH_017
+        role: supporting
+        scope_note: Documents Medtner's EIMC concept of melodic 'points of rest' (focal longest/highest notes) and rounded cantabile shaping.
+      - claim_id: CLM_MUSE_MELODY_OF_FORM_AND_GENRE_BREVITY_004
+        role: qualifying_scope
+        scope_note: Requires greater melodic brevity inside complex sonata continuity than in song or dance forms.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: partial
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -48,9 +105,35 @@ techniques:
     category: phrase
     definition: Ontology slot tracking phrase asymmetry, overlap/elision, and delayed cadential arrival across phrase boundaries.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - all_tonal_genres
+      periods:
+        - early
+        - middle
+        - late
+    preconditions:
+      - Underlying phrase and period grammar possesses intelligible tonic-dominant cadential expectation.
+      - Breath articulation (rests, sighs, or cadential stages) remains perceptible to the listener.
+    possible_functions:
+      - Efface rigid four-bar seams via interrupted or evaded cadences to open wider formal perspective.
+      - Sustain forward momentum ('melody of form') across bridged periods toward a deferred structural cadence.
+    avoid_when:
+      - Complete abolition of cadential breathing renders musical speech breathless and factitious.
+      - Cadences are hammered in mechanically as formulaic joints without organic linear approach.
+    evidence_links:
+      - claim_id: CLM_MUSE_CADENCE_BREATHING_INTERRUPTED_PERSPECTIVE_010
+        role: supporting
+        scope_note: Explicitly establishes false/interrupted cadences as breathing stages that efface boundaries and postpone completion for wider perspective.
+      - claim_id: CLM_MUSE_MELODY_OF_FORM_AND_GENRE_BREVITY_004
+        role: supporting
+        scope_note: Connects interrupted periods and structural sighs/rests to the 'melody of form'.
+      - claim_id: CLM_MUSE_GENETIC_FORM_CHAIN_AND_HARMONIC_RHYTHM_013
+        role: supporting
+        scope_note: Situates phrase and period construction directly upon cadential and modal hierarchy.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: available
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -60,9 +143,38 @@ techniques:
     category: harmony
     definition: Ontology slot tracking altered dominants, common-tone shifts, enharmonic pivots, and pedal-point structures.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - all_tonal_genres
+      periods:
+        - early
+        - middle
+        - late
+    preconditions:
+      - Fundamental harmonic pillars remain consonant triads and invertible 7th/9th chord prototypes anchored to a diatonic/modal center.
+      - Chromatic alterations, pedal-points, suspensions, and chains of dissonances maintain voice-leading gravitation into prototype chords.
+    possible_functions:
+      - Generate intense harmonic chiaroscuro and staggered ('unsynchronized breathing') dissonance chains without losing tonal orientation.
+      - Prolong dominant or tonic tension across pedal-points while upper voices traverse chromatic neighbor/passing formations.
+    avoid_when:
+      - Six- or seven-note vertical clusters (11ths/13ths, polychords) are treated as self-sufficient static chords rather than resolving melodic formations.
+      - Mechanical parallel triad planing or detached chromaticism ('swamp') replaces common-tone and contrary-motion voice-leading.
+    evidence_links:
+      - claim_id: CLM_MUSE_PROTOTYPE_CHORDS_VS_ACCIDENTAL_FORMATIONS_008
+        role: supporting
+        scope_note: Classifies pedal-points, suspensions, anticipations, passing, and auxiliary tones as resolving accidental harmonic formations around triad/7th/9th prototypes.
+      - claim_id: CLM_MUSE_VOICE_LEADING_COMMON_TONES_UNSYNC_BREATH_009
+        role: supporting
+        scope_note: Grounds chord connection in common-tone retention, contrary motion, and non-simultaneous voice resolution ('unsynchronized breathing').
+      - claim_id: CLM_MUSE_DIATONIC_MODE_CHROMATIC_ENCIRCLEMENT_006
+        role: supporting
+        scope_note: Requires chromaticism to encircle and resolve into degrees of the governing diatonic/modal scale.
+      - claim_id: CLM_MUSE_COUNTERPOINT_HARMONY_RECIPROCITY_AND_FIGURATION_015
+        role: qualifying_scope
+        scope_note: Permits fleeting figuration clashes over pedal harmony only when unaccented and governed by clear harmonic pillars.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: available
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -72,9 +184,37 @@ techniques:
     category: tonality
     definition: Ontology slot tracking local-vs-regional tonal centers and multi-movement or sonata-scale tonal return trajectories.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - all_tonal_genres
+        - sonata
+        - concerto
+      periods:
+        - early
+        - middle
+        - late
+    preconditions:
+      - Primary home tonic and dominant coordinates are established with sufficient architectural clarity to anchor departure and return.
+      - Chromatic and enharmonic pivot modulations remain distinguishable from local passing color modulations.
+    possible_functions:
+      - Govern multi-section departure and return across sonata, skazka, and symphonic/concerto spans.
+      - Provide local 'rainbow' passing modulations for melodic coloration without undermining structural cadential goals.
+    avoid_when:
+      - Polytonal or atonal negation severs modulation from a governing home tonality.
+      - Aimless modulatory drift confuses local coloristic inflection with structural tonal arrival.
+    evidence_links:
+      - claim_id: CLM_MUSE_TONIC_DOMINANT_MODULATION_RETURN_007
+        role: supporting
+        scope_note: Defines tonic-dominant cadences as architectural vaults and purposeful modulation as departure and return vs. passing melodic coloring.
+      - claim_id: CLM_MUSE_CENTER_GRAVITATION_001
+        role: supporting
+        scope_note: Establishes center-and-encirclement gravitation as the governing macro-tonal law.
+      - claim_id: CLM_MUSE_DIATONIC_MODE_CHROMATIC_ENCIRCLEMENT_006
+        role: qualifying_scope
+        scope_note: Permits modal inflections and non-Ionian/Aeolian scales when rooted in the shared diatonic tonic center.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: available
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -84,9 +224,38 @@ techniques:
     category: counterpoint
     definition: Ontology slot tracking invertible relations, imitation, inner-voice independence, and simultaneous combination of distinct themes.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - all_tonal_genres
+        - sonata
+        - skazka_fairy_tale
+        - concerto
+      periods:
+        - early
+        - middle
+        - late
+    preconditions:
+      - Independent horizontal voices satisfy vertical consonant/resolving-dissonant harmonic coordination at structural points.
+      - Chordal substratum uses invertible triad/7th/9th formations permitting part-interchange without losing harmonic identity.
+    possible_functions:
+      - Impart melodic agency to inner voices and combine thematic entries in fugato, canon, or developmental synthesis.
+      - Highlight imitative entries clearly through initial two-note projection and differentiated articulation/dynamic planes.
+    avoid_when:
+      - Linear contrapuntal devices (augmentation, diminution, canon) disregard vertical harmonic coincidence ('cacophony').
+      - Parallel octaves or fifths between distinct harmonies collapse true voice count through mechanical inertia.
+    evidence_links:
+      - claim_id: CLM_MUSE_COUNTERPOINT_HARMONY_RECIPROCITY_AND_FIGURATION_015
+        role: supporting
+        scope_note: Establishes reciprocal probing of harmony by counterpoint and counterpoint by harmony at vertical coincidences.
+      - claim_id: CLM_MUSE_VOICE_LEADING_COMMON_TONES_UNSYNC_BREATH_009
+        role: supporting
+        scope_note: Connects individual voice character and contrapuntal genesis to horizontal chord coordination.
+      - claim_id: CLM_KARPEYEV_2014_VOICING_ISOLATION_PEDALLING_018
+        role: supporting
+        scope_note: Documents Medtner's EIMC rules on multi-voice dynamic isolation and projecting the first two notes of polyphonic/fugal entries.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: available
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -96,9 +265,35 @@ techniques:
     category: rhythm_meter
     definition: Ontology slot tracking syncopation, cross-rhythmic layering, subdivision shifts, and metric reinterpretation of motives.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - all_tonal_genres
+      periods:
+        - early
+        - middle
+        - late
+    preconditions:
+      - Rhythmic motion is propelled by underlying harmonic and cadential change rather than autonomous percussive pattern-making.
+      - When cross-rhythms, syncopations, or complex tuplets are layered, the underlying bar meter (beat division) remains strictly simple and audible.
+    possible_functions:
+      - Intensify energetic drive or polyphonic independence across simple duple/triple/quadruple meters.
+      - Conversely, support asymmetrical meters (e.g. 7/4, 11/4) with clear, simple intra-bar rhythmic groupings.
+    avoid_when:
+      - Complex cross-rhythms are combined simultaneously with erratic bar-by-bar meter changes or asymmetrical beat divisions.
+      - Barlines are abolished or rhythm is stripped of melodic-harmonic content into bare motoric percussion.
+    evidence_links:
+      - claim_id: CLM_MUSE_COMPLEX_RHYTHM_SIMPLE_METER_005
+        role: supporting
+        scope_note: Formulates the explicit inverse tradeoff between rhythmic complexity and metric simplicity (including 7/4 and 11/4 constraints).
+      - claim_id: CLM_MUSE_GENETIC_FORM_CHAIN_AND_HARMONIC_RHYTHM_013
+        role: supporting
+        scope_note: Establishes priority of harmonic/cadential progression as the source of genuine musical rhythm and bar-measure poetry.
+      - claim_id: CLM_KARPEYEV_2014_FIL_ROUGE_TEMPO_BREATH_017
+        role: qualifying_scope
+        scope_note: Connects energetic rhythmic precision ('al rigore di tempo') with unified whole-piece tempo proportion ('fil rouge').
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: available
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -108,9 +303,42 @@ techniques:
     category: form
     definition: Ontology slot tracking sonata-process modifications, interpolations, delayed returns, and cross-movement thematic synthesis.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - sonata
+        - concerto
+        - skazka_fairy_tale
+      periods:
+        - early
+        - middle
+        - late
+      conditions:
+        - foundational_sonata_genetics_established_cyclic_multi_movement_details_pending_corpus_study
+    preconditions:
+      - Principal theme contains sufficient harmonic-motivic potential to justify large-scale developmental unfolding and return.
+      - Sonata or multi-section architecture remains grounded in song-period-phrase-cadence-tonic genetics rather than empty formal templates.
+    possible_functions:
+      - Unfold the thematic kernel across exposition, development, and recapitulatory return while subordinating vassal themes to a single center.
+      - Preserve long-distance structural returns cleanly while varying immediate local repetitions.
+    avoid_when:
+      - Formal length exceeds the developmental substance of the thematic material ('inartistic duration') or truncates development ('malformation').
+      - Mechanical textbook recapitulation is applied as a dead scheme divorced from harmonic-thematic content.
+    evidence_links:
+      - claim_id: CLM_MUSE_GENETIC_FORM_CHAIN_AND_HARMONIC_RHYTHM_013
+        role: supporting
+        scope_note: Grounds sonata complexity in the genetic chain from tonic, mode, and cadence through phrase, period, and song form.
+      - claim_id: CLM_MUSE_THEME_KERNEL_EINFALL_AND_VASSALS_011
+        role: supporting
+        scope_note: Defines whole-work form as the opening up of the thematic kernel and coordination of vassal themes.
+      - claim_id: CLM_KARPEYEV_2014_VOICING_ISOLATION_PEDALLING_018
+        role: supporting
+        scope_note: Notes Medtner's rule in EIMC to vary immediate repetitions while keeping long-distance returns unembellished.
+      - claim_id: CLM_MUSE_INFLUENCE_VS_IMITATION_AND_CONCISENESS_016
+        role: qualifying_scope
+        scope_note: Distinguishes concentrated formal completeness from malformed brevity or unmotivated length.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: partial
+      literature_verification: partially_supported
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -120,9 +348,39 @@ techniques:
     category: texture
     definition: Ontology slot tracking transitions and superpositions among chordal, arpeggiated, and contrapuntally stratified textures.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - all_tonal_genres
+      periods:
+        - early
+        - middle
+        - late
+      instrumentations:
+        - solo_piano
+        - chamber
+        - orchestra_and_concerto
+    preconditions:
+      - Harmonic foundation across registers is clearly reducible to a coherent progression ('colonnade') of prototype harmonies.
+      - Distinct textural layers (solo cantabile line, inner counter-melodies, arpeggiated harmonic figuration, bass pedal) possess differentiated articulation and dynamic planes.
+    possible_functions:
+      - Enlarge harmony across registers while preserving polyphonic voice legibility ('isolation').
+      - Allow rapid weak-beat figuration to shimmer over slower pedal-sustained harmonic pillars without contrapuntal muddiness.
+    avoid_when:
+      - Fleeting figuration clashes are placed on strong accents or prolonged into thick false chords.
+      - Uniform dynamic loudness ('forte tous' without 'forte solo') masks the primary thematic line inside dense accompaniment.
+    evidence_links:
+      - claim_id: CLM_MUSE_COUNTERPOINT_HARMONY_RECIPROCITY_AND_FIGURATION_015
+        role: supporting
+        scope_note: Explains registral harmonic figuration and exact tempo/accent/pedal conditions separating admissible figuration compromises from false chords.
+      - claim_id: CLM_KARPEYEV_2014_VOICING_ISOLATION_PEDALLING_018
+        role: supporting
+        scope_note: Documents vertical dynamic stratification (e.g. f/p/p/mf, forte solo vs. forte tous) and legato-melody vs. staccato-accompaniment layering.
+      - claim_id: CLM_MUSE_SONORITY_AND_INSTRUMENTATION_SUBORDINATION_014
+        role: qualifying_scope
+        scope_note: Subordinates textural sonority to underlying melodic, harmonic, and contrapuntal senses.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: available
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -132,9 +390,41 @@ techniques:
     category: pianism
     definition: Ontology slot tracking hand-span feasibility, figuration ergonomics, resonance/pedaling implications, and multi-voice projection.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - all_tonal_genres
+      periods:
+        - early
+        - middle
+        - late
+      instrumentations:
+        - solo_piano
+        - orchestra_and_concerto
+    preconditions:
+      - Finger legato and multi-voice touch differentiation are physically playable before damper pedal resonance is added.
+      - Damper pedalling changes cleanly on harmonic shifts and uses fractional (1/8, 1/4, 1/2) or vibrating releases where passing melody tones cross sustained bass harmonies.
+    possible_functions:
+      - Project polyphonic voice independence and resonant bass-supported harmony idiomatically across two hands.
+      - Contrast 'energetic' rhythmic finger articulation with 'rounded' cantabile weight transfer and una corda intimacy.
+    avoid_when:
+      - Virtuosic keyboard figuration or sheer sonority becomes an autonomous display detached from fundamental musical senses.
+      - Unchanged full damper pedal blurs harmonic changes or substitutes for playable finger legato.
+    evidence_links:
+      - claim_id: CLM_KARPEYEV_2014_VOICING_ISOLATION_PEDALLING_018
+        role: supporting
+        scope_note: Provides primary EIMC rules on 10 pedalling principles (fractional/vibrating pedal, harmony-aligned changes), finger legato priority, and multi-voice voicing isolation.
+      - claim_id: CLM_MUSE_COUNTERPOINT_HARMONY_RECIPROCITY_AND_FIGURATION_015
+        role: supporting
+        scope_note: Connects idiomatic keyboard scoring and pedal-sustained figuration to clear underlying harmonic progression.
+      - claim_id: CLM_DAILY_WORK_1963_POSTHUMOUS_MEDIATED_PEDAGOGY_019
+        role: supporting
+        scope_note: Corroborates ear-first touch preparation and finger-before-pedal discipline (weighted as posthumously mediated secondary evidence).
+      - claim_id: CLM_MUSE_SONORITY_AND_INSTRUMENTATION_SUBORDINATION_014
+        role: qualifying_scope
+        scope_note: Warns against letting instrumental virtuosity or sensual piano color dominate thematic-harmonic substance.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: partial
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -168,9 +458,42 @@ techniques:
     category: expression
     definition: Ontology slot tracking measurable score/recording proxies for rubato elasticity, dynamic arcs, caesuras, and post-climax aftermath.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - all_tonal_genres
+      periods:
+        - early
+        - middle
+        - late
+      instrumentations:
+        - solo_piano
+        - chamber
+        - orchestra_and_concerto
+    preconditions:
+      - Tempo modifications remain tethered to a single overarching 'fil rouge' basic pulse across the movement.
+      - Expressive markings distinguish strict rhythmic passages ('al rigore di tempo') from yielding lyrical passages ('flessibile').
+    possible_functions:
+      - Articulate living musical speech via structural rests ('sighs'), fleeting comma breath-gasps that do not lose beat continuity, and tapered phrase endings.
+      - Pace dynamic builds toward true focal points of rest without premature exhaustion.
+    avoid_when:
+      - Uncontrolled rubato destroys the 'fil rouge' pulse or distorts metric intelligibility.
+      - Breath commas or caesuras sever long-line continuity into disconnected fragments.
+    evidence_links:
+      - claim_id: CLM_KARPEYEV_2014_FIL_ROUGE_TEMPO_BREATH_017
+        role: supporting
+        scope_note: Documents 'fil rouge' tempo unity, comma breath marks without losing time, 'points of rest', and 'al rigore di tempo' vs. 'flessibile' polarity in EIMC.
+      - claim_id: CLM_MUSE_MELODY_OF_FORM_AND_GENRE_BREVITY_004
+        role: supporting
+        scope_note: Establishes rests ('sighs' of inhaling and exhaling) as essential to both melody and the 'melody of form'.
+      - claim_id: CLM_MUSE_CADENCE_BREATHING_INTERRUPTED_PERSPECTIVE_010
+        role: supporting
+        scope_note: Grounds expressive breathing directly in cadential articulation and deferral.
+      - claim_id: CLM_DAILY_WORK_1963_POSTHUMOUS_MEDIATED_PEDAGOGY_019
+        role: qualifying_scope
+        scope_note: Posthumously mediated pedagogical corroboration on rhythmic discipline inside flexible breathing.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: partial
+      literature_verification: verified
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -180,9 +503,29 @@ techniques:
     category: orchestration
     definition: Ontology slot tracking solo audibility, orchestral doubling density, register separation, and timbral transfer across sections.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - concerto
+      periods:
+        - middle
+        - late
+      instrumentations:
+        - orchestra_and_concerto
+      conditions:
+        - aesthetic_subordination_principle_verified_empirical_concerto_scoring_pending_score_study
+    preconditions:
+      - Thematic, harmonic, and contrapuntal lines are self-subsistent prior to instrumental color assignment.
+    possible_functions:
+      - Distribute and clarify polyphonic and harmonic functions across instruments so outward ear perception matches inner structural hierarchy.
+    avoid_when:
+      - Orchestral color or sheer dynamic mass is treated as a substitute for thematic-harmonic substance or obscures contrapuntal lines.
+    evidence_links:
+      - claim_id: CLM_MUSE_SONORITY_AND_INSTRUMENTATION_SUBORDINATION_014
+        role: supporting
+        scope_note: Establishes Medtner's governing aesthetic rule that instrumentation is the sensible distribution and intensification of existing musical senses, never a primary theme.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: partial
+      literature_verification: partially_supported
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -193,7 +536,7 @@ techniques:
     definition: Ontology slot tracking call-response, interruption, overlap, solo withdrawal, and joint tutti synthesis between soloist and orchestra.
     is_engineering_construct: false
     coverage:
-      source_accessibility: unknown
+      source_accessibility: restricted_archive
       literature_verification: unverified
       score_verification: unverified
       code_implementation: not_started
@@ -204,9 +547,45 @@ techniques:
     category: dramaturgy_narrative
     definition: Ontology slot tracking separation of dynamic loudness, note density, and motivic-memory salience across false and true culminations.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - sonata
+        - skazka_fairy_tale
+        - concerto
+      periods:
+        - early
+        - middle
+        - late
+      conditions:
+        - philosophical_tension_repose_and_fil_rouge_established_multi_work_culmination_metrics_pending
+    preconditions:
+      - Whole-work dramatic trajectory is governed by a single contemplative center ('unity' / 'fil rouge') toward which tension and complexity gravitate.
+      - Introductory gestures ('roars', sighs, heralds) are distinguished from the actual thematic kernel whose arrival they prepare.
+    possible_functions:
+      - Build long-range expectation through interrupted cadences, unsynchronized dissonance chains, and withheld tonal/dynamic resolution.
+      - Coordinate complexity and repose so culmination resolves organically rather than collapsing into self-sufficient chaos.
+    avoid_when:
+      - Climactic loudness or textural density is deployed as an external sensation detached from harmonic-thematic arrival.
+      - Under-developed brevity ('malformation') or unmotivated padding ('inartistic duration') breaks dramatic proportion.
+    evidence_links:
+      - claim_id: CLM_MUSE_CENTER_GRAVITATION_001
+        role: supporting
+        scope_note: Grounds dramatic tension-and-release in the correlation of repose/motion, light/shadow, and contemplation/action around a single center.
+      - claim_id: CLM_MUSE_SIMPLICITY_COMPLEXITY_COORDINATION_003
+        role: supporting
+        scope_note: Requires accumulated complexity to gravitate toward and resolve into simplicity rather than remaining self-sufficient.
+      - claim_id: CLM_KARPEYEV_2014_FIL_ROUGE_TEMPO_BREATH_017
+        role: supporting
+        scope_note: Documents 'fil rouge' whole-work pacing and restraint so local climaxes do not rupture overall perspective.
+      - claim_id: CLM_MUSE_SONORITY_AND_INSTRUMENTATION_SUBORDINATION_014
+        role: qualifying_scope
+        scope_note: Prohibits equating acoustic loudness or timbral effect alone with dramatic substance.
+      - claim_id: CLM_MUSE_INFLUENCE_VS_IMITATION_AND_CONCISENESS_016
+        role: qualifying_scope
+        scope_note: Guards dramatic pacing against both truncated malformation and unmotivated length.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: partial
+      literature_verification: partially_supported
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -216,9 +595,39 @@ techniques:
     category: style_period_genre
     definition: Ontology slot tracking differences across early/middle/late periods and across song, miniature, sonata, chamber, and concerto genres.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - song_or_dance_miniature
+        - skazka_fairy_tale
+        - sonata
+        - chamber
+        - concerto
+      periods:
+        - early
+        - middle
+        - late
+      conditions:
+        - genre_proportion_principles_verified_chronological_period_evolution_pending_corpus_study
+    preconditions:
+      - Compositional choices adapt thematic length, period interruption, and developmental density to the target genre's formal continuity.
+    possible_functions:
+      - Differentiate lyric song/miniature breadth from compact sonata/concerto motivic kernels while maintaining genetic tonal-cadential continuity.
+    avoid_when:
+      - Sonata-scale developmental machinery is forced onto miniature song/dance material, or sprawling self-sufficient lyric melodies stall sonata architecture.
+      - Individual style is reduced to a schematic, habitual surface mannerism across genres.
+    evidence_links:
+      - claim_id: CLM_MUSE_MELODY_OF_FORM_AND_GENRE_BREVITY_004
+        role: supporting
+        scope_note: Explicitly contrasts melodic continuity in brief song/dance forms with thematic brevity required by sonata form.
+      - claim_id: CLM_MUSE_GENETIC_FORM_CHAIN_AND_HARMONIC_RHYTHM_013
+        role: supporting
+        scope_note: Traces the shared genetic hierarchy linking tonic/mode/cadence through binary song form to sonata form.
+      - claim_id: CLM_MUSE_INFLUENCE_VS_IMITATION_AND_CONCISENESS_016
+        role: qualifying_scope
+        scope_note: Warns against reducing a composer's style across works to easily imitated schematic mannerisms.
     coverage:
-      source_accessibility: unknown
-      literature_verification: unverified
+      source_accessibility: available
+      literature_verification: partially_supported
       score_verification: unverified
       code_implementation: not_started
       regression_verification: untested
@@ -228,6 +637,19 @@ techniques:
     category: theme_motif
     definition: Internal computational evaluation construct measuring multi-axis developmental capacity of candidate motives; never attributed as a historical Medtner term.
     is_engineering_construct: true
+    preconditions:
+      - Explicitly labeled is_engineering_construct=true in all reports, plans, and critiques.
+    possible_functions:
+      - Score candidate newly composed motives across interval contour salience, rhythmic distinctness, contrapuntal invertibility, harmonic re-contextualizability, and developmental variance before phrase realization.
+    avoid_when:
+      - Presented as a historical theory formulated by Nikolai Medtner or treated as a sufficient substitute for musical ear/critic evaluation.
+    evidence_links:
+      - claim_id: CLM_MUSE_SIMPLICITY_COMPLEXITY_COORDINATION_003
+        role: qualifying_scope
+        scope_note: Operationalizes as an engineering heuristic Medtner's philosophical remark on 'simplicity that contains in itself potential complexity', without attributing G(m) to Medtner.
+      - claim_id: CLM_MUSE_THEME_IRREDUCIBLE_TO_SCHOOL_SCHEMES_012
+        role: qualifying_scope
+        scope_note: Enforces Medtner's explicit epistemic boundary that schematic/computational theme metrics remain conditional and never exhaust thematic quality.
     coverage:
       source_accessibility: not_applicable
       literature_verification: not_applicable

@@ -1,5 +1,5 @@
 {
-  "derived_from_knowledge_tree_sha256": "1d91cba03259ae370e61e4402d8d633b46f1bdce64cc7853411e88e122e4d809",
+  "derived_from_knowledge_tree_sha256": "f09d2b500e13e875f08190c8126902bbe7ca93b19f666683da9aca0e2d0dc03c",
   "orthogonal_axis_counts": {
     "code_implementation": {
       "not_started": 17,
@@ -7,7 +7,9 @@
     },
     "literature_verification": {
       "not_applicable": 1,
-      "unverified": 17
+      "partially_supported": 4,
+      "unverified": 3,
+      "verified": 10
     },
     "regression_verification": {
       "unit_tested": 1,
@@ -18,9 +20,11 @@
       "unverified": 17
     },
     "source_accessibility": {
-      "available": 1,
+      "available": 8,
       "not_applicable": 1,
-      "unknown": 16
+      "partial": 6,
+      "restricted_archive": 1,
+      "unknown": 2
     }
   },
   "project_completion_claim_permitted": false,
@@ -35,7 +39,7 @@
         "literature_verification": "unverified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "restricted_archive"
       },
       "detector_count": 0,
       "generator_count": 0,
@@ -51,17 +55,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "available"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Contrapuntal Thematic Combination and Inner-Voice Agency",
       "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "supporting_evidence_count": 3,
       "technique_id": "counterpoint.thematic_superposition",
       "test_count": 0
     },
@@ -70,17 +74,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "partially_supported",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "partial"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Long-Range Expectation, Withholding, and Culmination Dramaturgy",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 2,
+      "supporting_evidence_count": 3,
       "technique_id": "dramaturgy.contextual_tension_and_memory_arc",
       "test_count": 0
     },
@@ -98,7 +102,7 @@
       "generator_count": 0,
       "is_engineering_construct": true,
       "name": "Motivic Generative Potential Vector G(m)",
-      "qualifying_evidence_count": 0,
+      "qualifying_evidence_count": 2,
       "supporting_evidence_count": 0,
       "technique_id": "eng.motivic_generative_potential_vector",
       "test_count": 0
@@ -108,17 +112,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "partial"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Phrase Breathing, Agogic Elasticity, and Structural Silence",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 3,
       "technique_id": "expression.agogic_breath_and_silence",
       "test_count": 0
     },
@@ -127,17 +131,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "partially_supported",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "partial"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Cyclic Recall and Recapitulatory Transformation",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 3,
       "technique_id": "form.cyclic_recall_and_recapitulatory_transformation",
       "test_count": 0
     },
@@ -146,17 +150,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "available"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Chromatic Voice-Leading and Pedal Prolongation",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 3,
       "technique_id": "harmony.chromatic_voice_leading_and_pedal",
       "test_count": 0
     },
@@ -165,17 +169,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "partial"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Melodic Contour and Climax Placement",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 2,
       "technique_id": "melody.registral_climax_shaping",
       "test_count": 0
     },
@@ -184,17 +188,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "partially_supported",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "partial"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Orchestral Register Allocation and Masking Avoidance",
       "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "supporting_evidence_count": 1,
       "technique_id": "orchestration.register_balance_and_timbral_handoff",
       "test_count": 0
     },
@@ -203,17 +207,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "available"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Phrase Expansion and Cadential Deferral",
       "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "supporting_evidence_count": 3,
       "technique_id": "phrase.cadential_deferral_and_elision",
       "test_count": 0
     },
@@ -222,17 +226,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "partial"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Idiomatic Piano Voicing and Hand Distribution",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 3,
       "technique_id": "pianism.polyphonic_hand_distribution",
       "test_count": 0
     },
@@ -241,17 +245,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "available"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Metric Displacement, Cross-Rhythm, and Hemiola",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 2,
       "technique_id": "rhythm.metric_displacement_and_hemiola",
       "test_count": 0
     },
@@ -260,17 +264,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "partially_supported",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "available"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Chronological Period and Genre Context Differentiation",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 2,
       "technique_id": "style_context.period_and_genre_differentiation",
       "test_count": 0
     },
@@ -279,17 +283,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "available"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Polyphonic and Layered Textural Stratification",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 2,
       "technique_id": "texture.registral_stratification",
       "test_count": 0
     },
@@ -298,7 +302,7 @@
       "counterexample_count": 1,
       "coverage": {
         "code_implementation": "prototype",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "unit_tested",
         "score_verification": "unverified",
         "source_accessibility": "available"
@@ -307,8 +311,8 @@
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Motive Kernel Germination",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 2,
+      "supporting_evidence_count": 2,
       "technique_id": "theme.motive_kernel_germination",
       "test_count": 1
     },
@@ -317,17 +321,17 @@
       "counterexample_count": 0,
       "coverage": {
         "code_implementation": "not_started",
-        "literature_verification": "unverified",
+        "literature_verification": "verified",
         "regression_verification": "untested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "available"
       },
       "detector_count": 0,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Regional Tonality and Long-Range Return",
-      "qualifying_evidence_count": 0,
-      "supporting_evidence_count": 0,
+      "qualifying_evidence_count": 1,
+      "supporting_evidence_count": 2,
       "technique_id": "tonality.long_range_tonal_axis",
       "test_count": 0
     },
@@ -371,10 +375,10 @@
     }
   ],
   "totals": {
-    "claims_registered": 0,
+    "claims_registered": 19,
     "counterexamples_registered": 1,
     "editions_registered": 1,
-    "sources_registered": 1,
+    "sources_registered": 7,
     "techniques_registered": 18,
     "works_registered": 1
   }

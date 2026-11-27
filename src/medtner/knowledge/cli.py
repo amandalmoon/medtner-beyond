@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from medtner.config import ProjectPaths
+from medtner.evidence.verifier import verify_knowledge_evidence_integrity
 from medtner.exceptions import MedtnerError
 from medtner.knowledge.indexer import KnowledgeIndexReader, rebuild_sqlite_index
 from medtner.knowledge.loader import (
@@ -105,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "audit":
             assert_raw_corpus_intact(paths.raw_dir)
             bundle = load_knowledge_bundle(paths.knowledge_dir)
+            evidence_summary = verify_knowledge_evidence_integrity(bundle, paths.raw_dir)
             tree_sha = compute_knowledge_tree_sha256(paths.knowledge_dir)
 
             # Verify JSON schemas match in-code models
@@ -174,6 +176,9 @@ def main(argv: list[str] | None = None) -> int:
                     {
                         "status": "ok",
                         "knowledge_tree_sha256": tree_sha,
+                        "sources_count": len(bundle.sources),
+                        "claims_count": len(bundle.claims),
+                        "verbatim_quotes_verified": evidence_summary["verbatim_text_quotes_verified"],
                         "techniques_count": len(bundle.techniques),
                         "verified_literature_techniques": verified_lit,
                         "verified_score_techniques": verified_score,

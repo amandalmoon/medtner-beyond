@@ -1,3 +1,351 @@
 # Canonical Evidence Claims (SSOT)
 # Separates evidence_type, claim_certainty, source_id (with independent source_reliability), and applicability_scope.
-claims: []
+# Claims backed by local SHA-256-verified text sources include exact line ranges (lines L<a>-L<b>) and a literal verbatim_excerpt verified programmatically by medtner.evidence.verifier.
+
+claims:
+  - claim_id: CLM_MUSE_CENTER_GRAVITATION_001
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Introductory Part: Center and Encirclement, pp. 18-19 (lines L646-L653)"
+    statement: >-
+      Medtner frames the fundamental senses of musical language as correlative pairs (unity/plurality,
+      homogeneity/diversity, contemplation/action, intuition/development, simplicity/complexity,
+      repose/motion, light/shadow) in which plurality and motion encircle and gravitate toward a
+      governing center of unity and repose.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["foundational_aesthetic_law_of_center_and_gravitation"]
+    notes: |-
+      verbatim_excerpt: What we must acknowledge to be the fundamental senses of music are correlative conceptions, that stand in unbroken relationship to each other. In this relationship we can observe the preeminence of one of the two conceptions, and the gravitation towards it of the other. Besides this, all analogues (pairs) are united in a common gravitation towards the centre.
+      context_note: Establishes the architectural polarity between tonic/consonance/repose/simplicity (center) and dominant/dissonance/motion/complexity (encirclement).
+
+  - claim_id: CLM_MUSE_UNITY_HOMOGENEITY_DIVERSITY_002
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Introductory Part: Unity, Homogeneity, and Diversity, pp. 19-21 (lines L687-L725)"
+    statement: >-
+      Artistic homogeneity among contrasting musical images is determined not by outward surface
+      similarity (which risks monotony) but by intrinsic kinship toward a shared center, opposing
+      unity to monotony and coordinated diversity to uncoordinated heterogeneity.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["thematic_and_formal_kinship_selection"]
+    notes: |-
+      verbatim_excerpt: The homogeneity of these images is determined by the artist not according to an outward similarity, but according to their intrinsic kinship. In themselves they are DIFFERENT.
+      context_note: Directly prohibits equating motivic/thematic unity with literal surface repetition or monotony (lines L706-L708, L720-L722).
+
+  - claim_id: CLM_MUSE_SIMPLICITY_COMPLEXITY_COORDINATION_003
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Introductory Part: Contemplation and Action / Balance of Simplicity and Complexity, pp. 21-23 (lines L757-L804)"
+    statement: >-
+      Simplicity and complexity correspond to consonance and dissonance: Medtner affirms both
+      complexity that resolves into simplicity and simplicity containing potential complexity, while
+      rejecting self-sufficient complexity without gravitation (chaos) and pseudo-simplicity that
+      evades the complexity of coordination (emptiness).
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["coordination_of_polyphony_harmony_and_form"]
+    notes: |-
+      verbatim_excerpt: Complexity that is resolved into simplicity, as also simplicity that contains in itself potential complexity, is good. What is bad, is a self-sufficient complexity that does not gravitate towards simplicity
+      context_note: Followed at lines L802-L803 by "Simplicity plus simplicity is equal to emptiness. Complexity plus complexity to chaos."
+
+  - claim_id: CLM_MUSE_MELODY_OF_FORM_AND_GENRE_BREVITY_004
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Introductory Part: Balance of Simplicity and Complexity, pp. 24-25 (lines L831-L845)"
+    statement: >-
+      Genre structure governs melodic proportion and breathing: simple song and dance forms allow
+      extended melodic continuity, whereas the complex continuity of sonata form requires greater
+      thematic brevity and simplicity, and reciprocal rests ("sighs" of inhaling and exhaling) join
+      the form of melody with the "melody of form."
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["sonata", "skazka_fairy_tale", "song_or_dance_miniature"]
+      periods: ["early", "middle", "late"]
+      conditions: ["genre_dependent_melodic_brevity_and_structural_breathing"]
+    notes: |-
+      verbatim_excerpt: The form of melody requires rests (sighs) in the "melody of form". The "melody of form" requires rests in the form of melody.
+      context_note: Lines L831-L837 contrast Chopin/Schubert song-and-dance forms with Beethovenian sonata architectonics.
+
+  - claim_id: CLM_MUSE_COMPLEX_RHYTHM_SIMPLE_METER_005
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Introductory Part: Balance of Simplicity and Complexity, p. 25 (lines L863-L868)"
+    statement: >-
+      Complex rhythmic layering (syncopation, cross-rhythm, subdivision intricacy) requires strict
+      simplicity of underlying meter (division into beats), whereas asymmetrical additive meters
+      (such as 7/4 or 11/4) remain intelligible only when paired with comparatively simple intra-bar
+      rhythms.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["tradeoff_between_rhythmic_complexity_and_metric_division"]
+    notes: |-
+      verbatim_excerpt: A complexity of RHYTHM invariably demands the strictest simplicity of METRE (division into beats), whereas a complex division into beats (7/4, 11/4 etc,) becomes intelligible only through a comparatively simple rhythm, enclosed within each bar.
+      context_note: Explicit compositional constraint against simultaneously destabilizing bar-level meter and intra-bar rhythmic polyphony.
+
+  - claim_id: CLM_MUSE_DIATONIC_MODE_CHROMATIC_ENCIRCLEMENT_006
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter One: Fundamental Senses of the Musical Language (3-4), pp. 31-32 (lines L1112-L1131)"
+    statement: >-
+      Diatonic mode (including Ionian/Aeolian and modal inflections sharing the diatonic foundation)
+      gravitates toward a single tonic, and chromaticism is justified strictly as an encirclement
+      gravitating into degrees of the diatonic mode rather than as an emancipated chromatic field.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["modal_diatonic_anchor_for_chromatic_inflection"]
+    notes: |-
+      verbatim_excerpt: Chromaticism, as an encirclement of the diatonic mode, is also one of the fundamental senses of the musical language. But a chromaticism that has detached itself from the mode, turns into a swamp that cannot serve as a foundation for any musical construction.
+      context_note: Footnote *7 (lines L1094-L1102, Medtner's own note) explicitly permits returning to old church modes or forming new modal inflections provided the common diatonic foundation is preserved.
+
+  - claim_id: CLM_MUSE_TONIC_DOMINANT_MODULATION_RETURN_007
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter One: Fundamental Senses of the Musical Language (6-7), pp. 34-36 (lines L1208-L1251)"
+    statement: >-
+      Tonic-dominant polarity and cadential hierarchy form the vaults of musical architectonics from
+      short periods to sonatas and symphonies; purposeful structural modulation functions as
+      departure and return anchored to tonality and cadences, distinct from goal-free passing
+      modulation used for local harmonic coloring of melody.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres", "sonata", "concerto"]
+      periods: ["early", "middle", "late"]
+      conditions: ["structural_departure_return_vs_passing_color_modulation"]
+    notes: |-
+      verbatim_excerpt: The interrelation of tonic and dominant and the interrelation of cadences are, as it were, the vaults of musical architectonics, both within the limits of the shortest period, as in the long expanses of sonata and symphonic form.
+      context_note: Lines L1232-L1251 distinguish purposeful modulation ("departure and return") from passing modulation ("a harmonic colouring of melody").
+
+  - claim_id: CLM_MUSE_PROTOTYPE_CHORDS_VS_ACCIDENTAL_FORMATIONS_008
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter One: Fundamental Senses of the Musical Language (8-9), pp. 36-41 (lines L1263-L1453)"
+    statement: >-
+      Medtner restricts fundamental chord prototypes to consonant triads and invertible dissonant
+      four-note seventh and five-note ninth chords, classifying eleventh/thirteenth stacks as well as
+      suspensions, anticipations, pedal-points, passing, auxiliary, and sustained tones as melodic
+      "accidental harmonic formations" justified by resolution into prototype chords.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["harmonic_grammar_and_non_chordal_prolongation"]
+    notes: |-
+      verbatim_excerpt: Accidental harmonic formations (suspensions, anticipations, pedal-points, passing, auxiliary and sustained notes) do not in themselves create the image of a chord, but, in gravitating towards it, nevertheless form into a chord.
+      context_note: Explains how intense surface dissonance in Medtner arises through melodic ornamentation and pedal-point prolongation around triads, 7ths, and 9ths rather than autonomous cluster harmony.
+
+  - claim_id: CLM_MUSE_VOICE_LEADING_COMMON_TONES_UNSYNC_BREATH_009
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter One: Voice-Leading, pp. 45-47 (lines L1591-L1652)"
+    statement: >-
+      Organic voice-leading fuses chords through common-tone retention and contrary motion into
+      nearest harmonic tones (avoiding mechanical parallel triad planing), and explains chains of
+      dissonant sonorities as unsynchronized voice-by-voice breathing whose staggered resolutions
+      postpone without abnegating consonant arrival.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["polyphonic_voice_leading_and_staggered_dissonance_resolution"]
+    notes: |-
+      verbatim_excerpt: From the point of view of voice leading, chains of dissonant chords or intervals should be viewed as merely the result of a non-simultaneous gravitation of all voices to the consonance
+      context_note: Lines L1647-L1652 characterize staggered resolution as "unsynchronized breathing - inhaling and exhaling" postponing the general goal.
+
+  - claim_id: CLM_MUSE_CADENCE_BREATHING_INTERRUPTED_PERSPECTIVE_010
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter One: The Cadence, pp. 47-48 (lines L1655-L1690)"
+    statement: >-
+      Cadences regulate the living breathing of musical thought rather than acting as mechanical
+      joints, and false or interrupted cadences preserve articulateness while effacing formal
+      boundaries and postponing completion to open wider structural perspective.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["phrase_articulation_and_deceptive_or_evaded_cadence_expansion"]
+    notes: |-
+      verbatim_excerpt: The various forms of cadences also include the so-called false or interrupted cadences which in fulfilling the function of articulateness and breathing, at the same time efface the boundary lines, postpone the completion of form, thereby opening up for it a still wider perspective.
+      context_note: Core philosophical grounding for cadential deferral, boundary elision, and long-span phrase perspective.
+
+  - claim_id: CLM_MUSE_THEME_KERNEL_EINFALL_AND_VASSALS_011
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter Two: The Theme and its Development, pp. 56-58 (lines L1925-L2003)"
+    statement: >-
+      Medtner defines the theme (received as intuitive Einfall rather than mechanical fabrication)
+      as the unifying kernel of form and law of the individual work—already carrying its own rhythm,
+      harmonic chiaroscuro, cadential breathing, and formal perspective—and development as the
+      opening up of that kernel alongside subsidiary "vassal" themes seeded by its flowering.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres", "sonata", "skazka_fairy_tale", "concerto"]
+      periods: ["early", "middle", "late"]
+      conditions: ["theme_as_generative_kernel_and_subsidiary_theme_hierarchy"]
+    notes: |-
+      verbatim_excerpt: The theme is the most simple and accessible part of the work, it unifies it, and holds within itself the clue to all the subsequent complexity and variety of the work. It is the law that regulates each separate work.
+      context_note: Lines L1928-L1931 and L1994-L1996 define development as "the opening up of the kernel" and secondary themes as "vassals" whose seeds appear in the principal theme's flowering.
+
+  - claim_id: CLM_MUSE_THEME_IRREDUCIBLE_TO_SCHOOL_SCHEMES_012
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter Two: The Theme and its Development, pp. 59-60 (lines L2057-L2084)"
+    statement: >-
+      While surrounding harmonic senses are repeatable and analyzable, the simplicity and individual
+      substance of an inspired theme remain unique and cannot be exhausted by schematic school
+      classification or incantational formulas.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["epistemic_limit_on_computational_and_schematic_motif_models"]
+    notes: |-
+      verbatim_excerpt: Without denying the use of such analysis in school instruction, we must nevertheless qualify it, since by such an analysis we shall never be able to exorcise the musical substance of each given theme, its individual contents.
+      context_note: Directly qualifies automated motif lineage and engineering evaluation metrics so they are never mistaken for exhaustive accounts of thematic inspiration.
+
+  - claim_id: CLM_MUSE_GENETIC_FORM_CHAIN_AND_HARMONIC_RHYTHM_013
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter Two: Form and Rhythm, pp. 64-66 (lines L2206-L2247)"
+    statement: >-
+      Large-scale sonata complexity is genetically anchored through binary song form, period, phrase,
+      cadence, and mode down to the tonic, and musical rhythm derives its beginning and uneven
+      vitality from harmonic-cadential progression rather than from bare metrical percussion.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["sonata", "song_or_dance_miniature", "skazka_fairy_tale", "concerto"]
+      periods: ["early", "middle", "late"]
+      conditions: ["hierarchical_formal_genetics_and_harmonic_priority_over_bare_rhythm"]
+    notes: |-
+      verbatim_excerpt: The complexity of the sonata is genetically tied to the simplicity of the song form; the song form is tied to the construction of a period; the period - to a phrase; the phrase to the cadence; the cadence to the construction of the mode; the mode to the tonic.
+      context_note: Lines L2242-L2246 add that in the interrelation of rhythm and harmony, harmony holds priority because cadential sense initiates musical rhythm.
+
+  - claim_id: CLM_MUSE_SONORITY_AND_INSTRUMENTATION_SUBORDINATION_014
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Chapter Two: Sonority (Dynamics, colour, the quality of sound), pp. 68-70 (lines L2316-L2380)"
+    statement: >-
+      Sonority (dynamics, timbral color, and instrumental distribution) can never serve as a theme
+      or primary structural determinant; its legitimate positive role is a subsidiary service element
+      that outwardly intensifies and distributes musical senses already inherent in melody, harmony,
+      and counterpoint.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres", "concerto", "chamber"]
+      periods: ["early", "middle", "late"]
+      instrumentations: ["solo_piano", "chamber", "orchestra_and_concerto"]
+      conditions: ["subordination_of_timbre_dynamics_and_orchestration_to_structural_senses"]
+    notes: |-
+      verbatim_excerpt: Finally the concept of sonority in connection with the distribution of music among various instruments (instrumentation) is already very closely related to the concept of performance. Possessing a great importance, as a sphere of the performance of music, i.e. its most sensible distribution, it cannot and must not play a decisive role in the evaluation of the paths of creative thought.
+      context_note: Preceded at line L2316 by "Sonority can never become a theme."
+
+  - claim_id: CLM_MUSE_COUNTERPOINT_HARMONY_RECIPROCITY_AND_FIGURATION_015
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Part II: Compromises of Style / Harmony and Counterpoint, pp. 96-99 (lines L3263-L3372)"
+    statement: >-
+      Harmony and counterpoint share one vertical-horizontal law ("harmony is probed by counterpoint,
+      and counterpoint by harmony"); fleeting non-chordal coincidences arising in rapid pedal-borne
+      accompaniment figuration are admissible stylistic compromises ("in spite of") only when clear
+      underlying harmony governs and they are not accented or prolonged into self-sufficient false
+      chords ("thanks to").
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      instrumentations: ["solo_piano", "chamber", "orchestra_and_concerto"]
+      conditions: ["contrapuntal_harmonic_probing_and_pedal_figuration_compromise_limits"]
+    notes: |-
+      verbatim_excerpt: But being confronted by a compromise in one of these styles, we determine and correct this compromise precisely by the requirements of the other, i.e. harmony is probed by counterpoint, and counterpoint by harmony.
+      context_note: Lines L3280-L3320 analyze Chopin Op. 25 No. 8 in Db major to show how tempo, weak-beat placement, and pedal sustain govern figuration coincidences.
+
+  - claim_id: CLM_MUSE_INFLUENCE_VS_IMITATION_AND_CONCISENESS_016
+    source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    source_locator: "Part II: 3. Influence and Imitation / 4. Habit and Dexterity / 14. Brevity and Malformation, pp. 131-135, 154 (lines L4911-L5864)"
+    statement: >-
+      Genuine artistic influence proceeds inward from shared substance and unity rather than copying
+      peripheral surface details or habitual mannerisms (imitation/epigonism), and artistic brevity
+      must achieve concentrated completeness rather than under-developed malformation or unmotivated
+      length.
+    evidence_type: author_statement
+    claim_certainty: established
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["early", "middle", "late"]
+      conditions: ["anti_pastiche_originality_and_proportional_development_guardrail"]
+    notes: |-
+      verbatim_excerpt: Influence always starts from the substance, the contents, unity; imitation from details, from the coverlet (periphery), a misunderstood unity (emptiness).
+      context_note: Paired with lines L5027-L5058 (method vs. habitual manner) and L5851-L5864 (artistic conciseness vs. malformation).
+
+  - claim_id: CLM_KARPEYEV_2014_FIL_ROUGE_TEMPO_BREATH_017
+    source_id: SRC_KARPEYEV_2014_EIMC_THESIS
+    source_locator: "City University London EPrint 13011 DC record (lines L1-L7); Thesis Ch. 5 'Fil rouge, tempo and phrasing', pp. 98-116 (Lbl: MS Mus. 1748 Box 6)"
+    statement: >-
+      Karpeyev's analysis of Edna Iles's British Library lesson notebooks (EIMC, Lbl: MS Mus. 1748)
+      establishes that Medtner unified multi-sectional interpretation and pacing around an unbroken
+      'fil rouge' ('red thread'), melodic 'points of rest' (longest/highest focal goals), comma
+      breath-gasps taken without losing pulse, and a strict polarity between 'al rigore di tempo'
+      and 'flessibile' passages alongside 'energetic' versus 'rounded' (cantabile) characters.
+    evidence_type: scholarly_analysis
+    claim_certainty: established
+    applicability_scope:
+      genres: ["sonata", "skazka_fairy_tale", "song_or_dance_miniature", "concerto"]
+      periods: ["early", "middle", "late"]
+      instrumentations: ["solo_piano", "orchestra_and_concerto"]
+      conditions: ["fil_rouge_pacing_tempo_flexibility_and_energetic_vs_rounded_character"]
+    notes: |-
+      verbatim_excerpt: Chapters 5 and 6 unravel the more intellectual concepts of fil rouge, tempo, phrasing, voicing and his distinction between energetic and rounded music that form the core of Iles’s ‘Notes’ and represent the EIMC’s most original contribution to Medtner performance practice.
+      context_note: Detailed primary transcriptions in Karpeyev (2014) Ch. 5 pp. 98-116 (Chart 3 on p. 115 contrasts al rigore di tempo and flessibile; pp. 102-106 document breath commas and points of rest).
+
+  - claim_id: CLM_KARPEYEV_2014_VOICING_ISOLATION_PEDALLING_018
+    source_id: SRC_KARPEYEV_2014_EIMC_THESIS
+    source_locator: "City University London EPrint 13011 DC record (lines L5-L7); Thesis Ch. 3 'Pedalling' pp. 61-84 & Ch. 6 'Voicing, isolation, articulation, repetition' pp. 117-150 (Lbl: MS Mus. 1748 Box 6)"
+    statement: >-
+      Medtner's documented pianistic and textural craft requires vertical dynamic stratification
+      ('isolation' of solo lines, e.g. 'forte solo' vs. 'forte tous', differentiated four-voice
+      dynamic planes, and highlighting the first two notes of polyphonic entries), finger-first
+      legato supported by full harmony-aligned or fractional (1/8, 1/4, 1/2) vibrating damper pedal
+      over sustained basses, tapered two-note slurs, and varied immediate phrase repetitions paired
+      with unembellished long-distance thematic returns.
+    evidence_type: scholarly_analysis
+    claim_certainty: established
+    applicability_scope:
+      genres: ["sonata", "skazka_fairy_tale", "song_or_dance_miniature", "concerto"]
+      periods: ["early", "middle", "late"]
+      instrumentations: ["solo_piano"]
+      conditions: ["polyphonic_voicing_isolation_fractional_pedalling_and_repetition_discipline"]
+    notes: |-
+      verbatim_excerpt: Chapters 2 through to 4 discuss the disciplines of Medtner’s approach to playing – basic piano technique, articulation, practicing, pedaling and memorization – corroborated elsewhere.
+      context_note: Synthesizes Karpeyev (2014) Ch. 3 ten pedalling rules (pp. 61-84) and Ch. 6 voice isolation, fugal two-note entry projection, two-note slur tapering, and immediate-vs-long-range repetition rules (pp. 120-150).
+
+  - claim_id: CLM_DAILY_WORK_1963_POSTHUMOUS_MEDIATED_PEDAGOGY_019
+    source_id: SRC_MEDTNER_DAILY_WORK_1963
+    source_locator: "Gurvich & Lukomskiy (eds.), Povsednevnaya rabota pianista i kompozitora (Moscow: Muzgiz, 1963), four-part posthumous notebook/student-record compilation; critically contextualized in Karpeyev (2014), Introduction pp. 2-3"
+    statement: >-
+      Posthumously compiled working notes and pupil records in 'The Daily Work of the Pianist and
+      Composer' corroborate Medtner's ear-directed keyboard discipline—preparing touch and finger
+      legato prior to pedal coloration, maintaining rhythmic exactness inside flexible breathing,
+      and practicing polyphonic voice independence—subject to the explicit qualification that its
+      four-category structure was editorially assembled by Gurvich and Lukomskiy without Medtner's
+      publication sanction.
+    evidence_type: performance_observation
+    claim_certainty: probable
+    applicability_scope:
+      genres: ["all_tonal_genres"]
+      periods: ["middle", "late"]
+      instrumentations: ["solo_piano"]
+      conditions: ["posthumously_mediated_pedagogical_corroboration_only"]
+    notes: |-
+      context_note: Recorded at 'probable' certainty from a 'medium'-reliability posthumous source per Evidence Rule #2; never treated as unmediated authorial doctrine independent of The Muse and the Fashion or EIMC transcriptions.

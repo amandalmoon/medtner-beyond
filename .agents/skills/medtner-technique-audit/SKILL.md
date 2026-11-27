@@ -25,12 +25,18 @@ description: >-
    uv run --locked python -m medtner.knowledge.cli export-schemas
    ```
 
-3. **Audit epistemic & referential integrity across all SSOT files**:
+3. **Audit epistemic, referential, and verbatim primary-quote integrity across all SSOT files**:
    ```powershell
    uv run --locked python -m medtner.knowledge.cli audit
    ```
 
+4. **Verify verbatim primary-source excerpts & query structured philosophy/technique constraints**:
+   ```powershell
+   uv run --locked python -m medtner.evidence.cli verify
+   uv run --locked python -m medtner.evidence.cli query --technique-id theme.motive_kernel_germination
+   ```
+
 ## Validation
 ```powershell
-uv run --locked pytest tests/test_knowledge_ssot_and_sqlite.py tests/test_evidence_and_coverage.py -q
+uv run --locked pytest tests/test_knowledge_ssot_and_sqlite.py tests/test_evidence_and_coverage.py tests/test_philosophy_evidence_mb010.py -q
 ```

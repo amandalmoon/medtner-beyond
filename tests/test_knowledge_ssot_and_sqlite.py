@@ -156,7 +156,26 @@ def test_repository_canonical_knowledge_has_zero_synthetic_records() -> None:
             raw_file = paths.raw_dir / s.local_relpath
             assert raw_file.is_file(), f"Missing registered local raw file {raw_file}"
 
+    claims_by_id = {c.claim_id: c for c in bundle.claims}
+    unbacked_literature_slots = {
+        "violin_idiom.bow_breath_and_double_stops",
+        "vocal_prosody.declamatory_breath_shaping",
+        "concerto_dialogue.material_exchange_state_transitions",
+    }
     for tech in bundle.techniques:
         if not tech.is_engineering_construct:
-            assert tech.coverage.literature_verification == "unverified"
             assert tech.coverage.score_verification == "unverified"
+            if tech.technique_id in unbacked_literature_slots:
+                assert tech.coverage.literature_verification == "unverified"
+            elif tech.coverage.literature_verification in ("partially_supported", "verified"):
+                supporting = [
+                    claims_by_id[link.claim_id]
+                    for link in tech.evidence_links
+                    if link.role == "supporting"
+                ]
+                assert len(supporting) >= 1
+                assert all(
+                    c.evidence_type
+                    in ("author_statement", "scholarly_analysis", "performance_observation")
+                    for c in supporting
+                )
