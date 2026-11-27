@@ -602,7 +602,9 @@ def parse_mscx_to_canonical(
     part_active_slur_numbers: dict[str, set[int]] = {p.part_id: set() for p in parts}
     slur_spans_out: list[SlurSpan] = []
 
-    open_hairpin_by_gstaff: dict[int, tuple[str, str, int, Fraction, str | None]] = {}
+    open_hairpins_by_gstaff: dict[
+        int, list[tuple[int, str, str, str, str, int, Fraction, str | None]]
+    ] = {g: [] for g in global_staff_to_part_staff}
     hairpin_spans_out: list[HairpinSpan] = []
 
     open_pedal_by_gstaff: dict[int, tuple[str, int, Fraction, str | None]] = {}
@@ -811,8 +813,7 @@ def parse_mscx_to_canonical(
 
                     if tag == "Beam":
                         sd_txt = (item.findtext("StemDirection") or "").strip().lower()
-                        if sd_txt in ("up", "down"):
-                            next_beam_stem_hint = sd_txt
+                        next_beam_stem_hint = sd_txt if sd_txt in ("up", "down", "double") else None
                         continue
 
                     if tag == "location":
@@ -931,42 +932,100 @@ def parse_mscx_to_canonical(
                                 )
                             )
                         elif sp_type == "HairPin":
+                            staff_hp_list = open_hairpins_by_gstaff[g_staff_id]
                             if has_prev:
-                                open_hp = open_hairpin_by_gstaff.pop(g_staff_id, None)
-                                hp_sp_id = open_hp[0] if open_hp else None
+                                matched_idx = next(
+                                    (
+                                        idx_hp
+                                        for idx_hp, hp_t in enumerate(staff_hp_list)
+                                        if hp_t[3] == voice_id
+                                    ),
+                                    None,
+                                )
+                                if matched_idx is None:
+                                    matched_idx = next(
+                                        (
+                                            idx_hp
+                                            for idx_hp, hp_t in enumerate(staff_hp_list)
+                                            if hp_t[4] == "staff"
+                                        ),
+                                        None,
+                                    )
+                                open_hp = (
+                                    staff_hp_list.pop(matched_idx)
+                                    if matched_idx is not None
+                                    else None
+                                )
+                                hp_num = open_hp[0] if open_hp else 1
+                                hp_sp_id = open_hp[1] if open_hp else None
+                                hp_v_id = open_hp[3] if open_hp else voice_id
+                                hp_v_scope = open_hp[4] if open_hp else "staff"
                                 pending_hairpins.append(
-                                    HairpinMarker(kind="stop", number=1, span_id=hp_sp_id)
+                                    HairpinMarker(
+                                        kind="stop",
+                                        number=hp_num,
+                                        span_id=hp_sp_id,
+                                        voice_id=hp_v_id if hp_v_scope == "voice_specific" else None,
+                                        voice_scope=hp_v_scope,  # type: ignore[arg-type]
+                                    )
                                 )
                                 if open_hp is not None:
-                                    sp_id, k_orig, st_mc, st_on, st_ev = open_hp
+                                    _, sp_id, k_orig, orig_vid, orig_scope, st_mc, st_on, st_ev = (
+                                        open_hp
+                                    )
                                     hairpin_spans_out.append(
                                         HairpinSpan(
                                             span_id=sp_id,
                                             part_id=part_id,
                                             staff_number=local_staff_num,
+                                            voice_id=orig_vid
+                                            if orig_scope == "voice_specific"
+                                            else None,
+                                            voice_scope=orig_scope,  # type: ignore[arg-type]
                                             kind=k_orig,  # type: ignore[arg-type]
                                             start_measure_mc=st_mc,
                                             start_onset_qn=RationalTime(st_on),
                                             start_event_id=st_ev,
                                             end_measure_mc=mc,
                                             end_onset_qn=RationalTime(cur_on_qn),
-                                            end_event_id=events_out[-1].event_id if events_out else None,
+                                            end_event_id=events_out[-1].event_id
+                                            if events_out
+                                            else None,
                                         )
                                     )
                             if has_next:
                                 hp_sub = (item.findtext("./HairPin/subtype") or "0").strip()
                                 hp_kind = "diminuendo" if hp_sub == "1" else "crescendo"
+                                va_txt = (item.findtext("./HairPin/voiceAssignment") or "0").strip()
+                                hp_scope = (
+                                    "voice_specific"
+                                    if va_txt in ("1", "currentVoiceOnly")
+                                    else "staff"
+                                )
+                                used_hp_nums = {hp_t[0] for hp_t in staff_hp_list}
+                                hp_num = next((n for n in range(1, 9) if n not in used_hp_nums), 1)
                                 hairpin_counter += 1
                                 hp_sp_id = f"hp.{movement_id}.{part_id}.s{local_staff_num}.{hairpin_counter}"
-                                open_hairpin_by_gstaff[g_staff_id] = (
-                                    hp_sp_id,
-                                    hp_kind,
-                                    mc,
-                                    cur_on_qn,
-                                    None,
+                                staff_hp_list.append(
+                                    (
+                                        hp_num,
+                                        hp_sp_id,
+                                        hp_kind,
+                                        voice_id,
+                                        hp_scope,
+                                        mc,
+                                        cur_on_qn,
+                                        None,
+                                    )
                                 )
                                 pending_hairpins.append(
-                                    HairpinMarker(kind=hp_kind, number=1, span_id=hp_sp_id)
+                                    HairpinMarker(
+                                        kind=hp_kind,
+                                        number=hp_num,
+                                        span_id=hp_sp_id,
+                                        voice_id=voice_id if hp_scope == "voice_specific" else None,
+                                        voice_scope=hp_scope,  # type: ignore[arg-type]
+                                    )
                                 )
                         elif sp_type == "Pedal":
                             if has_prev and has_next:
@@ -1241,9 +1300,9 @@ def parse_mscx_to_canonical(
                             beam_group_open = False
 
                     raw_sd = (item.findtext("StemDirection") or "").strip().lower()
-                    if raw_sd in ("up", "down"):
+                    if raw_sd in ("up", "down", "double"):
                         stem_dir = raw_sd
-                    elif next_beam_stem_hint in ("up", "down"):
+                    elif next_beam_stem_hint in ("up", "down", "double"):
                         stem_dir = next_beam_stem_hint
                     else:
                         stem_dir = "none"
@@ -1356,9 +1415,10 @@ def parse_mscx_to_canonical(
                                 )
 
                     # Attach start_event_id to any hairpin/pedal opened right before this chord
-                    if g_staff_id in open_hairpin_by_gstaff and open_hairpin_by_gstaff[g_staff_id][4] is None:
-                        hp_id, hp_k, hp_mc, hp_on, _ = open_hairpin_by_gstaff[g_staff_id]
-                        open_hairpin_by_gstaff[g_staff_id] = (hp_id, hp_k, hp_mc, hp_on, ev_id)
+                    staff_hp_list = open_hairpins_by_gstaff[g_staff_id]
+                    for idx_hp, hp_tup in enumerate(staff_hp_list):
+                        if hp_tup[7] is None and (hp_tup[3] == voice_id or hp_tup[4] == "staff"):
+                            staff_hp_list[idx_hp] = (*hp_tup[:7], ev_id)
                     if g_staff_id in open_pedal_by_gstaff and open_pedal_by_gstaff[g_staff_id][3] is None:
                         pd_id, pd_mc, pd_on, _ = open_pedal_by_gstaff[g_staff_id]
                         open_pedal_by_gstaff[g_staff_id] = (pd_id, pd_mc, pd_on, ev_id)

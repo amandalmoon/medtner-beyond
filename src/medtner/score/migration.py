@@ -34,12 +34,12 @@ class MigrationReport:
 def migrate_canonical_score_payload(
     raw_payload: dict[str, Any],
     *,
-    external_corpus_source: str = "legacy_v1_0",
+    external_corpus_source: str = "legacy_pre_v1_2",
 ) -> tuple[CanonicalScore, MigrationReport]:
-    """Migrate a v1.0.0 or v1.1.0 CanonicalScore dictionary to validated v1.1.0 with stable IDs."""
+    """Migrate a v1.0.0, v1.1.0 (pre/post hardening), or v1.2.0 CanonicalScore dictionary to v1.2.0."""
     payload = copy.deepcopy(raw_payload)
     from_version = str(payload.get("schema_version") or "1.0.0")
-    if from_version not in ("1.0.0", "1.1.0"):
+    if from_version not in ("1.0.0", "1.1.0", "1.2.0"):
         raise ValueError(f"Unsupported CanonicalScore schema_version for migration: {from_version!r}")
 
     payload["schema_version"] = CANONICAL_SCORE_SCHEMA_VERSION

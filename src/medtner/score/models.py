@@ -298,11 +298,13 @@ class SlurMarker(ScoreStrictModel):
 
 
 class HairpinMarker(ScoreStrictModel):
-    """Dynamic wedge (crescendo/diminuendo) boundary."""
+    """Dynamic wedge (crescendo/diminuendo) boundary with explicit staff vs per-voice scope."""
 
     kind: Literal["crescendo", "diminuendo", "stop"]
     number: int = Field(default=1, ge=1, le=8)
     span_id: str | None = None
+    voice_id: str | None = None
+    voice_scope: Literal["staff", "voice_specific"] = "staff"
 
 
 class PedalMarker(ScoreStrictModel):
@@ -363,11 +365,13 @@ class SlurSpan(ScoreStrictModel):
 
 
 class HairpinSpan(ScoreStrictModel):
-    """Paired dynamic wedge effective scope on a part/staff."""
+    """Paired dynamic wedge effective scope supporting both staff-wide and voice-specific hairpins."""
 
     span_id: str = Field(pattern=ID_PATTERN)
     part_id: str = Field(pattern=ID_PATTERN)
     staff_number: int = Field(ge=1)
+    voice_id: str | None = None
+    voice_scope: Literal["staff", "voice_specific"] = "staff"
     kind: Literal["crescendo", "diminuendo"]
     start_measure_mc: int = Field(ge=1)
     start_onset_qn: RationalTime
@@ -441,7 +445,8 @@ class ScoreEvent(ScoreStrictModel):
     grace_note_type: str | None = None
     tuplet_stack: list[TupletRatio] = Field(default_factory=list)
     beam_state: BeamState = "none"
-    stem_direction: Literal["none", "up", "down"] = "none"
+    secondary_beams: dict[int, str] = Field(default_factory=dict)
+    stem_direction: Literal["none", "up", "down", "double"] = "none"
     cross_staff_offset: int = 0
     articulations: list[str] = Field(default_factory=list)
     ornaments: list[str] = Field(default_factory=list)

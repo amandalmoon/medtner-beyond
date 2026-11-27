@@ -441,6 +441,19 @@ def export_canonical_to_musicxml(
                                 ET.SubElement(d_el, "staff").text = str(st.staff_number)
 
                         for hp in ev.hairpins:
+                            if hp.voice_scope == "voice_specific":
+                                s_el = ET.SubElement(m_el, "direction", {"placement": "below"})
+                                sdt_el = ET.SubElement(s_el, "direction-type")
+                                eff_vid = hp.voice_id or v_stream.voice_id
+                                ET.SubElement(
+                                    sdt_el,
+                                    "other-direction",
+                                    {"print-object": "no"},
+                                ).text = f"medtner-hairpin-scope:voice_specific|{eff_vid}|{hp.number}"
+                                ET.SubElement(s_el, "voice").text = xml_voice_str
+                                if part_def.staves_count > 1:
+                                    ET.SubElement(s_el, "staff").text = str(st.staff_number)
+
                             d_el = ET.SubElement(m_el, "direction", {"placement": "below"})
                             dt_el = ET.SubElement(d_el, "direction-type")
                             ET.SubElement(
@@ -649,15 +662,20 @@ def export_canonical_to_musicxml(
                                     ET.SubElement(tm_el, "actual-notes").text = str(total_actual)
                                     ET.SubElement(tm_el, "normal-notes").text = str(total_normal)
 
-                                if atom_idx == 0 and ev.stem_direction in ("up", "down"):
+                                if atom_idx == 0 and ev.stem_direction in ("up", "down", "double"):
                                     ET.SubElement(n_el, "stem").text = ev.stem_direction
 
                                 effective_staff = atom.staff_override or st.staff_number
                                 if part_def.staves_count > 1:
                                     ET.SubElement(n_el, "staff").text = str(effective_staff)
 
-                                if atom_idx == 0 and ev.beam_state in ("begin", "continue", "end"):
-                                    ET.SubElement(n_el, "beam", {"number": "1"}).text = ev.beam_state
+                                if atom_idx == 0:
+                                    if ev.beam_state in ("begin", "continue", "end"):
+                                        ET.SubElement(n_el, "beam", {"number": "1"}).text = ev.beam_state
+                                    for b_lvl in sorted(ev.secondary_beams.keys()):
+                                        ET.SubElement(
+                                            n_el, "beam", {"number": str(b_lvl)}
+                                        ).text = ev.secondary_beams[b_lvl]
 
                                 need_notations = (
                                     atom.tie != "none"
@@ -1168,7 +1186,9 @@ def parse_musicxml_to_canonical(
     slur_spans_out: list[SlurSpan] = []
 
     hp_counter = 0
-    open_hairpins: dict[tuple[str, int, int], tuple[str, str, int, Fraction, str | None]] = {}
+    open_hairpins: dict[
+        tuple[str, int, str, int], tuple[str, str, str | None, str, int, Fraction, str | None]
+    ] = {}
     hairpin_spans_out: list[HairpinSpan] = []
 
     ped_counter = 0
@@ -1239,6 +1259,9 @@ def parse_musicxml_to_canonical(
             pending_tech: dict[int, str | None] = defaultdict(lambda: None)
             pending_cross_staff: dict[int, int] = defaultdict(int)
             pending_no_beam: dict[int, bool] = defaultdict(bool)
+            pending_hp_scope_override: dict[tuple[int, int], tuple[str, str]] = {}
+            voice_home_staff: dict[str, int] = {}
+            last_base_sv: tuple[int, str] | None = None
             timed_ann_by_staff: dict[int, list[TimedStaffAnnotation]] = defaultdict(list)
 
             def flush_unconsumed_directions_xml(at_qn: Fraction) -> None:
@@ -1307,6 +1330,7 @@ def parse_musicxml_to_canonical(
                     if d_val != 0:
                         flush_unconsumed_directions_xml(cursor_qn)
                     cursor_qn -= Fraction(d_val, part_divisions[pid])
+                    last_base_sv = None
                     continue
 
                 if ctag == "forward":
@@ -1316,6 +1340,7 @@ def parse_musicxml_to_canonical(
                     cursor_qn += Fraction(d_val, part_divisions[pid])
                     if cursor_qn > max_reach_qn:
                         max_reach_qn = cursor_qn
+                    last_base_sv = None
                     continue
 
                 if ctag == "direction":
@@ -1347,12 +1372,18 @@ def parse_musicxml_to_canonical(
                             elif dt_child.tag == "wedge":
                                 w_type = dt_child.attrib.get("type", "crescendo")
                                 w_num = int(dt_child.attrib.get("number", "1"))
+                                scope_ovr = pending_hp_scope_override.pop((s_num, w_num), None)
+                                eff_scope = scope_ovr[0] if scope_ovr else "staff"
+                                eff_vid = scope_ovr[1] if scope_ovr else None
+                                scope_key = eff_vid if (eff_scope == "voice_specific" and eff_vid) else "*"
                                 if w_type in ("crescendo", "diminuendo"):
                                     hp_counter += 1
                                     sp_id = f"hp.{resolved_mov_id}.{pid}.s{s_num}.{hp_counter}"
-                                    open_hairpins[(pid, s_num, w_num)] = (
+                                    open_hairpins[(pid, s_num, scope_key, w_num)] = (
                                         sp_id,
                                         w_type,
+                                        eff_vid,
+                                        eff_scope,
                                         mc,
                                         cursor_qn,
                                         None,
@@ -1362,20 +1393,35 @@ def parse_musicxml_to_canonical(
                                             kind=w_type,  # type: ignore[arg-type]
                                             number=w_num,
                                             span_id=sp_id,
+                                            voice_id=eff_vid,
+                                            voice_scope=eff_scope,  # type: ignore[arg-type]
                                         )
                                     )
                                 elif w_type == "stop":
-                                    open_hp = open_hairpins.pop((pid, s_num, w_num), None)
+                                    open_hp = open_hairpins.pop((pid, s_num, scope_key, w_num), None)
+                                    if open_hp is None:
+                                        # Fallback to any open hairpin with matching w_num on (pid, s_num)
+                                        for cand_k in list(open_hairpins.keys()):
+                                            if cand_k[0] == pid and cand_k[1] == s_num and cand_k[3] == w_num:
+                                                open_hp = open_hairpins.pop(cand_k)
+                                                break
                                     sp_id = open_hp[0] if open_hp else None
+                                    h_vid = open_hp[2] if open_hp else eff_vid
+                                    h_scp = open_hp[3] if open_hp else eff_scope
                                     pending_hp[s_num].append(
-                                        HairpinMarker(kind="stop", number=w_num, span_id=sp_id)
+                                        HairpinMarker(
+                                            kind="stop",
+                                            number=w_num,
+                                            span_id=sp_id,
+                                            voice_id=h_vid,
+                                            voice_scope=h_scp,  # type: ignore[arg-type]
+                                        )
                                     )
                                     if open_hp is not None:
-                                        _, k_orig, st_mc, st_on, st_ev = open_hp
-                                        # Find preceding event on this staff if any
+                                        _, k_orig, orig_vid, orig_scp, st_mc, st_on, st_ev = open_hp
                                         last_ev_id = None
-                                        for (es, _), ev_l in reversed(list(voice_events.items())):
-                                            if es == s_num and ev_l:
+                                        for (es, ev_vid_k), ev_l in reversed(list(voice_events.items())):
+                                            if es == s_num and ev_l and (orig_vid is None or ev_vid_k == orig_vid):
                                                 last_ev_id = ev_l[-1].event_id
                                                 break
                                         hairpin_spans_out.append(
@@ -1383,6 +1429,8 @@ def parse_musicxml_to_canonical(
                                                 span_id=open_hp[0],
                                                 part_id=pid,
                                                 staff_number=s_num,
+                                                voice_id=orig_vid,
+                                                voice_scope=orig_scp,  # type: ignore[arg-type]
                                                 kind=k_orig,  # type: ignore[arg-type]
                                                 start_measure_mc=st_mc,
                                                 start_onset_qn=RationalTime(st_on),
@@ -1514,6 +1562,13 @@ def parse_musicxml_to_canonical(
                                     )
                                 elif od_txt.startswith("medtner-tech:"):
                                     pending_tech[s_num] = od_txt.split(":", 1)[1]
+                                elif od_txt.startswith("medtner-hairpin-scope:"):
+                                    sc_parts = od_txt.split(":", 1)[1].split("|")
+                                    if len(sc_parts) == 3:
+                                        pending_hp_scope_override[(s_num, int(sc_parts[2]))] = (
+                                            sc_parts[0],
+                                            sc_parts[1],
+                                        )
                                 elif od_txt.startswith("medtner-cross-staff:"):
                                     pending_cross_staff[s_num] = int(od_txt.split(":", 1)[1])
                                 elif od_txt.startswith("medtner-system-text:"):
@@ -1573,27 +1628,49 @@ def parse_musicxml_to_canonical(
                     )
                     continue
 
-                # Parse <note>
+                # Parse <note> (supporting cross-staff voices & split-staff chords cleanly)
                 note_staff_raw = int(child.findtext("staff") or "1")
-                raw_voice = child.findtext("voice") or "1"
-                # Determine stream home staff when cross-staff offset was active
-                c_off = pending_cross_staff.get(note_staff_raw - pending_cross_staff.get(1, 0), 0)
-                s_num = note_staff_raw
-                for cand_s in range(1, staves_cnt + 1):
-                    if pending_cross_staff.get(cand_s, 0) != 0 and cand_s + pending_cross_staff[cand_s] == note_staff_raw:
-                        s_num = cand_s
-                        c_off = pending_cross_staff[cand_s]
-                        break
+                raw_voice = (child.findtext("voice") or "1").strip()
+                is_chord_continuation = child.find("chord") is not None
 
-                voice_id, divisi_grp = _decode_xml_voice_token(raw_voice, s_num, voice_meta_map)
-                if divisi_grp is not None:
-                    voice_divisi_map[(s_num, voice_id)] = divisi_grp
-                elif (s_num, voice_id) not in voice_divisi_map:
-                    voice_divisi_map[(s_num, voice_id)] = None
+                if is_chord_continuation and last_base_sv is not None:
+                    s_num, voice_id = last_base_sv
+                    c_off = note_staff_raw - s_num
+                else:
+                    s_num = note_staff_raw
+                    c_off = 0
+                    # 1. Explicit medtner-cross-staff marker
+                    for cand_s in range(1, staves_cnt + 1):
+                        if (
+                            pending_cross_staff.get(cand_s, 0) != 0
+                            and cand_s + pending_cross_staff[cand_s] == note_staff_raw
+                        ):
+                            s_num = cand_s
+                            c_off = pending_cross_staff[cand_s]
+                            break
+                    else:
+                        # 2. Standard string <voice> prefix S{home}V... or established home staff in measure
+                        if raw_voice.startswith("S") and "V" in raw_voice:
+                            s_part = raw_voice[1 : raw_voice.index("V")]
+                            if s_part.isdigit():
+                                home_cand = int(s_part)
+                                if 1 <= home_cand <= staves_cnt:
+                                    s_num = home_cand
+                                    c_off = note_staff_raw - s_num
+                        elif raw_voice in voice_home_staff:
+                            s_num = voice_home_staff[raw_voice]
+                            c_off = note_staff_raw - s_num
+                        else:
+                            voice_home_staff[raw_voice] = note_staff_raw
+
+                    voice_id, divisi_grp = _decode_xml_voice_token(raw_voice, s_num, voice_meta_map)
+                    if divisi_grp is not None:
+                        voice_divisi_map[(s_num, voice_id)] = divisi_grp
+                    elif (s_num, voice_id) not in voice_divisi_map:
+                        voice_divisi_map[(s_num, voice_id)] = None
 
                 grace_el = child.find("grace")
                 is_grace = grace_el is not None
-                is_chord_continuation = child.find("chord") is not None
                 is_rest = child.find("rest") is not None
 
                 dur_div = int(child.findtext("duration") or "0")
@@ -1782,8 +1859,13 @@ def parse_musicxml_to_canonical(
 
                 # Attach start_event_id to any hairpin/pedal opened just before this note
                 for hp_k_key, hp_tup in list(open_hairpins.items()):
-                    if hp_k_key[0] == pid and hp_k_key[1] == s_num and hp_tup[4] is None:
-                        open_hairpins[hp_k_key] = (hp_tup[0], hp_tup[1], hp_tup[2], hp_tup[3], ev_id)
+                    if (
+                        hp_k_key[0] == pid
+                        and hp_k_key[1] == s_num
+                        and hp_tup[6] is None
+                        and (hp_k_key[2] in ("*", voice_id))
+                    ):
+                        open_hairpins[hp_k_key] = (*hp_tup[:6], ev_id)
                 if (pid, s_num) in open_pedals and open_pedals[(pid, s_num)][3] is None:
                     op_t = open_pedals[(pid, s_num)]
                     open_pedals[(pid, s_num)] = (op_t[0], op_t[1], op_t[2], ev_id)
@@ -1820,13 +1902,19 @@ def parse_musicxml_to_canonical(
                 ev_arp = child.find("./notations/arpeggiate") is not None
 
                 stem_txt = (child.findtext("stem") or "").strip().lower()
-                stem_dir = stem_txt if stem_txt in ("up", "down") else "none"
+                stem_dir = stem_txt if stem_txt in ("up", "down", "double") else "none"
 
                 beam_txt = None
+                sec_beams: dict[int, str] = {}
                 for bm_el in child.findall("beam"):
-                    if bm_el.attrib.get("number", "1") == "1" and bm_el.text:
-                        beam_txt = bm_el.text.strip().lower()
-                        break
+                    b_num_str = bm_el.attrib.get("number", "1")
+                    if bm_el.text and b_num_str.isdigit():
+                        b_num = int(b_num_str)
+                        b_val = bm_el.text.strip().lower()
+                        if b_num == 1:
+                            beam_txt = b_val
+                        elif b_num >= 2:
+                            sec_beams[b_num] = b_val
                 if pending_no_beam[s_num]:
                     beam_state: BeamState = "no_beam"
                 elif beam_txt in ("begin", "continue", "end"):
@@ -1893,6 +1981,7 @@ def parse_musicxml_to_canonical(
                     grace_note_type=note_xml_type if is_grace else None,
                     tuplet_stack=[] if is_grace else current_tuplets,
                     beam_state=beam_state,
+                    secondary_beams=sec_beams,
                     stem_direction=stem_dir,  # type: ignore[arg-type]
                     cross_staff_offset=c_off,
                     articulations=ev_artics,
@@ -1912,6 +2001,7 @@ def parse_musicxml_to_canonical(
                     witness_locators=[base_witness],
                 )
                 voice_events[(s_num, voice_id)].append(new_event)
+                last_base_sv = None if is_rest else (s_num, voice_id)
 
                 pending_dyn[s_num] = None
                 pending_hp[s_num] = []
@@ -2050,7 +2140,9 @@ def _remap_recent_event_id(
     timeline: list[tuple[Fraction, str]],
     open_slurs: dict[tuple[str, int], tuple[str, int, str, int, Fraction, str]],
     slur_spans: list[SlurSpan],
-    open_hairpins: dict[tuple[str, int, int], tuple[str, str, int, Fraction, str | None]],
+    open_hairpins: dict[
+        tuple[str, int, str, int], tuple[str, str, str | None, str, int, Fraction, str | None]
+    ],
     open_pedals: dict[tuple[str, int], tuple[str, int, Fraction, str | None]],
 ) -> None:
     for idx in range(len(timeline) - 1, -1, -1):
@@ -2070,8 +2162,8 @@ def _remap_recent_event_id(
                 }
             )
     for k, v in list(open_hairpins.items()):
-        if v[4] == old_id:
-            open_hairpins[k] = (v[0], v[1], v[2], v[3], new_id)
+        if v[6] == old_id:
+            open_hairpins[k] = (*v[:6], new_id)
     for k, v in list(open_pedals.items()):
         if v[3] == old_id:
             open_pedals[k] = (v[0], v[1], v[2], new_id)

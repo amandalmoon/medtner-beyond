@@ -1,5 +1,6 @@
 {
   "benchmark_id": "BENCH_MEDTNER_OP26_NO1_V1",
+  "benchmark_scope_classification": "single_work_regression_smoke_not_held_out_generalization",
   "cases": [
     {
       "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc5.on7_2.chord.0",
@@ -300,8 +301,11 @@
       "voice_id": "1"
     }
   ],
+  "detector_benchmark_independence": "in_sample_calibrated_regression_guard",
   "edition_id": "ED_OP26_NO1_DCML_V2_3",
+  "ground_truth_author": "Project engineering/analysis curation during MB-003 prototype construction (single-work regression guard; NOT an external blind musicological panel).",
   "score_version_id": "dcml_medtner_tales@v2.3:1d2e58ba:MS3/op26n01.mscx",
+  "seed_selection_methodology": "Manual score inspection of primary and middle-section thematic entries in CanonicalScore (mc=3..4, mc=8, mc=19, mc=23) paired with curated accompaniment/scale false-positive trap probes.",
   "seeds": [
     {
       "analytical_description": "Anacrusis repeated tone plunging a 5th then rising by triplet steps to an upper 3rd arch (mc=3..4).",

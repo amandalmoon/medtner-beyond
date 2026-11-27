@@ -280,7 +280,7 @@ def _verify_v1_0_to_v1_1_migration_smoke() -> dict[str, Any]:
     migrated, mig_rep = migrate_canonical_score_payload(legacy_payload)
     ev0 = migrated.movements[0].measures[0].part_measures[0].staves[0].voices[0].events[0]
     passed = (
-        migrated.schema_version == "1.1.0"
+        migrated.schema_version == CANONICAL_SCORE_SCHEMA_VERSION
         and ev0.event_id.startswith("ev.")
         and all(n.note_id is not None and n.note_id.startswith("nt.") for n in ev0.notes)
         and len(migrated.movements[0].slur_spans) == 1

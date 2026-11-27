@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from medtner.motif.models import MotifContext
+from medtner.motif.models import MotifContext, MotifStructuralExpressiveLinks
 from medtner.score.models import CanonicalScore, NoteAtom, RationalTime, ScoreEvent
 
 
@@ -36,6 +36,10 @@ class StreamNoteToken:
     articulations: tuple[str, ...]
     active_slur_ids: tuple[str, ...]
     external_dcml_harmonies: tuple[str, ...]
+    local_dynamic: str | None = None
+    hairpin_kinds: tuple[str, ...] = ()
+    staff_texts: tuple[str, ...] = ()
+    fermata: str = "none"
 
 
 def _select_melodic_note_atom(ev: ScoreEvent, preferred_note_id: str | None = None) -> NoteAtom:
@@ -190,6 +194,12 @@ def extract_voice_note_streams(
                                 articulations=tuple(ev.articulations),
                                 active_slur_ids=active_slurs,
                                 external_dcml_harmonies=harms,
+                                local_dynamic=ev.dynamic_context,
+                                hairpin_kinds=tuple(
+                                    hp.kind for hp in ev.hairpins if hp.kind != "stop"
+                                ),
+                                staff_texts=tuple(ev.staff_text),
+                                fermata=ev.fermata,
                             )
                         )
 
@@ -268,4 +278,52 @@ def compute_motif_context(tokens: list[StreamNoteToken]) -> MotifContext:
         articulations=artics_flat,
         beam_states=[t.beam_state for t in tokens],
         stem_directions=[t.stem_direction for t in tokens],
+    )
+
+
+def compute_structural_expressive_links(
+    tokens: list[StreamNoteToken],
+    *,
+    following_rest_gap_qn: Fraction = Fraction(0, 1),
+) -> MotifStructuralExpressiveLinks:
+    """Populate observable phrase/breath/expression fields while leaving uncomputed analytical slots unspecified."""
+    first = tokens[0]
+    ts_parts = first.time_signature_str.split("/")
+    nom_qn = Fraction(int(ts_parts[0]) * 4, int(ts_parts[1]))
+    # Anacrusis pickup detection: starts in final quarter of bar and crosses barline
+    is_pickup = (
+        tokens[-1].measure_mc > first.measure_mc
+        and first.onset_in_measure_qn >= nom_qn - Fraction(1, 1)
+    )
+    local_dyn = next((t.local_dynamic for t in tokens if t.local_dynamic is not None), None)
+    hp_traj = [hk for t in tokens for hk in t.hairpin_kinds]
+    expr_marks = list(dict.fromkeys(stx for t in tokens for stx in t.staff_texts))
+    ferm_present = any(t.fermata != "none" for t in tokens)
+    slur_role = (
+        "slur_enclosed"
+        if all(bool(t.active_slur_ids) for t in tokens)
+        else "partial_slur"
+        if any(bool(t.active_slur_ids) for t in tokens)
+        else "unslurred"
+    )
+    return MotifStructuralExpressiveLinks(
+        phrase_position="anacrusis_head" if is_pickup else "unspecified",
+        local_dynamic=local_dyn,
+        hairpin_trajectory=hp_traj,
+        expression_markings=expr_marks,
+        breath_context={
+            "preceding_rest_qn": RationalTime(first.preceding_rest_gap_qn).to_compact_str(),
+            "following_rest_qn": RationalTime(following_rest_gap_qn).to_compact_str(),
+            "fermata_present": ferm_present,
+            "slur_boundary_role": slur_role,
+        },
+        affective_trajectory_ref={
+            "tension_direction": "unspecified",
+            "dramatic_state_id": None,
+        },
+        long_range_development_ref={
+            "thematic_arc_id": None,
+            "culmination_stage": "climax_8va_zone" if any(t.ottava_shift > 0 for t in tokens) else "unspecified",
+            "cyclic_movement_target": None,
+        },
     )

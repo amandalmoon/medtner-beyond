@@ -1,4 +1,4 @@
-"""Pydantic schemas for motif occurrences, musical contexts, transformations, and false-positive records."""
+"""Pydantic schemas for motif lineage v1.1.0 with separated epistemic layers and structural/expressive hooks."""
 
 from __future__ import annotations
 
@@ -40,11 +40,103 @@ FalsePositiveCategory = Literal[
     "cross_phrase_boundary_artifact",
 ]
 
+BenchmarkScopeClassification = Literal[
+    "single_work_regression_smoke_not_held_out_generalization",
+    "multi_work_held_out_benchmark",
+]
+
+DetectorBenchmarkIndependence = Literal[
+    "in_sample_calibrated_regression_guard",
+    "blind_held_out_independent",
+]
+
 
 class MotifStrictModel(BaseModel):
     """Strict immutable base model for motif lineage artifacts."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class MusicologicalInterpretationNote(MotifStrictModel):
+    """Analytical interpretation layer explicitly separated from raw algorithmic motif detection."""
+
+    interpretation_status: Literal[
+        "uninterpreted",
+        "project_hypothesis",
+        "scholarly_claim_linked",
+    ] = "uninterpreted"
+    summary: str = ""
+    linked_claim_ids: list[str] = Field(default_factory=list)
+    is_established_medtner_principle: Literal[False] = False
+
+    @model_validator(mode="after")
+    def _check_claim_links(self) -> MusicologicalInterpretationNote:
+        if self.interpretation_status == "scholarly_claim_linked" and not self.linked_claim_ids:
+            raise ValueError(
+                "scholarly_claim_linked interpretation requires at least one linked_claim_id."
+            )
+        return self
+
+
+class IndependentReviewRecord(MotifStrictModel):
+    """Independent human/reviewer adjudication separated from automated detector outputs."""
+
+    reviewer_id: str = Field(min_length=1)
+    reviewer_role: Literal["musicologist", "composer_theorist", "independent_auditor"]
+    decision: Literal["pending", "confirmed", "rejected", "needs_revision"]
+    reviewed_at: str | None = None
+    rationale: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _forbid_automated_self_review(self) -> IndependentReviewRecord:
+        if "automated" in self.reviewer_id.lower() or "detector" in self.reviewer_id.lower():
+            raise ValueError(
+                f"IndependentReviewRecord reviewer_id {self.reviewer_id!r} cannot be an automated detector."
+            )
+        return self
+
+
+class MotifStructuralExpressiveLinks(MotifStrictModel):
+    """Extensible hooks connecting motif occurrences to harmony, phrase, form, breath, expression, affect, and long-range arcs."""
+
+    project_harmonic_function_ref: str | None = None
+    local_tonal_region: str | None = None
+    cadential_role: Literal[
+        "none",
+        "pre_cadential",
+        "cadential_arrival",
+        "post_cadential_extension",
+        "deceptive_deferral",
+        "unspecified",
+    ] = "unspecified"
+    phrase_id: str | None = None
+    phrase_position: Literal[
+        "anacrusis_head",
+        "initiation",
+        "continuation",
+        "climax_apex",
+        "cadential_tail",
+        "codetta",
+        "unspecified",
+    ] = "unspecified"
+    formal_section_id: str | None = None
+    formal_role: Literal[
+        "primary_theme",
+        "secondary_theme",
+        "transition",
+        "developmental_episode",
+        "retransition",
+        "recapitulation",
+        "culmination",
+        "coda",
+        "unspecified",
+    ] = "unspecified"
+    local_dynamic: str | None = None
+    hairpin_trajectory: list[str] = Field(default_factory=list)
+    expression_markings: list[str] = Field(default_factory=list)
+    breath_context: dict[str, Any] = Field(default_factory=dict)
+    affective_trajectory_ref: dict[str, Any] = Field(default_factory=dict)
+    long_range_development_ref: dict[str, Any] = Field(default_factory=dict)
 
 
 class MotifSeedSpec(MotifStrictModel):
@@ -94,7 +186,7 @@ class MotifContext(MotifStrictModel):
 
 
 class MotifOccurrence(MotifStrictModel):
-    """Single motif seed or candidate occurrence anchored to stable event_ids, note_ids, and source locators."""
+    """Single motif seed or candidate occurrence separating detection, interpretation, and review."""
 
     occurrence_id: str = Field(pattern=ID_PATTERN)
     motif_family_id: str = Field(pattern=ID_PATTERN)
@@ -114,6 +206,13 @@ class MotifOccurrence(MotifStrictModel):
     onset_start_in_movement_qn: RationalTime
     end_in_movement_qn: RationalTime
     context: MotifContext
+    structural_expressive_links: MotifStructuralExpressiveLinks = Field(
+        default_factory=MotifStructuralExpressiveLinks
+    )
+    musicological_interpretation: MusicologicalInterpretationNote = Field(
+        default_factory=MusicologicalInterpretationNote
+    )
+    independent_review: IndependentReviewRecord | None = None
     analytical_note: str = ""
 
     @model_validator(mode="after")
@@ -127,6 +226,15 @@ class MotifOccurrence(MotifStrictModel):
                 f"Occurrence {self.occurrence_id!r} must align 1:1 melodic note_ids ({len(self.note_ids)}) "
                 f"with event_ids ({len(self.event_ids)})."
             )
+        if self.review_status == "human_reviewed_confirmed":
+            if (
+                self.independent_review is None
+                or self.independent_review.decision != "confirmed"
+            ):
+                raise ValueError(
+                    f"Epistemic gate violation on {self.occurrence_id!r}: human_reviewed_confirmed "
+                    "requires a populated IndependentReviewRecord with decision='confirmed'."
+                )
         if self.detection_source == "automated_detector" and self.review_status not in (
             "candidate",
             "rejected_false_positive",
@@ -144,7 +252,7 @@ class MotifOccurrence(MotifStrictModel):
 
 
 class TransformationEdge(MotifStrictModel):
-    """Directed parent -> child developmental lineage edge with explicit evidence and candidate status."""
+    """Directed parent -> child developmental lineage edge separating algorithmic match from interpretation/review."""
 
     edge_id: str = Field(pattern=ID_PATTERN)
     motif_family_id: str = Field(pattern=ID_PATTERN)
@@ -153,14 +261,26 @@ class TransformationEdge(MotifStrictModel):
     transformation_types: list[TransformationType] = Field(min_length=1)
     parameters: dict[str, Any] = Field(default_factory=dict)
     similarity_scores: dict[str, float] = Field(default_factory=dict)
+    developmental_function_hypothesis: str = "unspecified"
     detection_source: DetectionSource = "automated_detector"
     review_status: ReviewStatus = "candidate"
+    musicological_interpretation: MusicologicalInterpretationNote = Field(
+        default_factory=MusicologicalInterpretationNote
+    )
+    independent_review: IndependentReviewRecord | None = None
     evidence_summary: str = Field(min_length=1)
 
     @model_validator(mode="after")
     def _enforce_edge_epistemic_gate(self) -> TransformationEdge:
         if self.parent_occurrence_id == self.child_occurrence_id:
             raise ValueError(f"Self-loop forbidden on edge {self.edge_id!r}.")
+        if self.review_status == "human_reviewed_confirmed" and (
+            self.independent_review is None or self.independent_review.decision != "confirmed"
+        ):
+            raise ValueError(
+                f"Epistemic gate violation on edge {self.edge_id!r}: human_reviewed_confirmed "
+                "requires a confirmed IndependentReviewRecord."
+            )
         if self.detection_source == "automated_detector" and self.review_status not in (
             "candidate",
             "rejected_false_positive",
@@ -210,21 +330,41 @@ class MotifBenchmarkCase(MotifStrictModel):
 
 
 class MotifBenchmarkSet(MotifStrictModel):
-    """Curated ground-truth evaluation benchmark scoped to a specific work and edition."""
+    """Curated evaluation benchmark disclosing scope classification, authorship, and independence."""
 
     benchmark_id: str = Field(pattern=ID_PATTERN)
     work_id: str = Field(pattern=ID_PATTERN)
     edition_id: str = Field(pattern=ID_PATTERN)
     score_version_id: str = Field(min_length=1)
     source_file_sha256: str = Field(pattern=SHA256_PATTERN)
+    benchmark_scope_classification: BenchmarkScopeClassification = (
+        "single_work_regression_smoke_not_held_out_generalization"
+    )
+    detector_benchmark_independence: DetectorBenchmarkIndependence = (
+        "in_sample_calibrated_regression_guard"
+    )
+    seed_selection_methodology: str = (
+        "Manual score inspection of primary and middle-section thematic entries in CanonicalScore."
+    )
+    ground_truth_author: str = (
+        "Project engineering/analysis curation during MB-003 prototype construction (not external blind panel)."
+    )
     seeds: list[MotifSeedSpec] = Field(min_length=1)
     cases: list[MotifBenchmarkCase] = Field(min_length=1)
 
 
 class BenchmarkEvaluationMetrics(MotifStrictModel):
-    """Precision, recall, F1, and trap-rejection metrics against a labeled benchmark."""
+    """Precision, recall, F1, denominator definitions, and counterexample-to-trap reconciliation."""
 
     benchmark_id: str = Field(pattern=ID_PATTERN)
+    benchmark_scope_classification: BenchmarkScopeClassification = (
+        "single_work_regression_smoke_not_held_out_generalization"
+    )
+    detector_benchmark_independence: DetectorBenchmarkIndependence = (
+        "in_sample_calibrated_regression_guard"
+    )
+    denominator_definitions: dict[str, str] = Field(default_factory=dict)
+    counterexample_vs_trap_reconciliation: dict[str, Any] = Field(default_factory=dict)
     evaluated_candidates_count: int = Field(ge=0)
     ground_truth_positive_count: int = Field(ge=0)
     labeled_false_positive_trap_count: int = Field(ge=0)

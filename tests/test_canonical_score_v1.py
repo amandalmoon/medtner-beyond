@@ -8,6 +8,7 @@ import jsonschema
 import pytest
 from pydantic import ValidationError
 
+from medtner import CANONICAL_SCORE_SCHEMA_VERSION
 from medtner.knowledge.loader import generate_json_schemas
 from medtner.score.models import (
     CanonicalScore,
@@ -292,7 +293,7 @@ def test_orchestral_transposing_divisi_and_rational_tuplet_score_validates_again
     schemas = generate_json_schemas()
     payload = json.loads(score.model_dump_json())
     jsonschema.Draft202012Validator(schemas["canonical_score.schema.json"]).validate(payload)
-    assert payload["schema_version"] == "1.1.0"
+    assert payload["schema_version"] == CANONICAL_SCORE_SCHEMA_VERSION
 
 
 def test_transposing_enharmonic_mismatch_is_rejected() -> None:

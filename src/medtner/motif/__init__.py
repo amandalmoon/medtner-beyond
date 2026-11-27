@@ -11,6 +11,7 @@ from medtner.motif.lineage import (
 )
 from medtner.motif.models import (
     BenchmarkEvaluationMetrics,
+    IndependentReviewRecord,
     MotifBenchmarkCase,
     MotifBenchmarkSet,
     MotifContext,
@@ -18,6 +19,8 @@ from medtner.motif.models import (
     MotifLineageArtifact,
     MotifOccurrence,
     MotifSeedSpec,
+    MotifStructuralExpressiveLinks,
+    MusicologicalInterpretationNote,
     TransformationEdge,
     TransformationType,
 )
@@ -25,6 +28,7 @@ from medtner.motif.models import (
 __all__ = [
     "MOTIF_LINEAGE_SCHEMA_VERSION",
     "BenchmarkEvaluationMetrics",
+    "IndependentReviewRecord",
     "MotifBenchmarkCase",
     "MotifBenchmarkSet",
     "MotifContext",
@@ -32,6 +36,8 @@ __all__ = [
     "MotifLineageArtifact",
     "MotifOccurrence",
     "MotifSeedSpec",
+    "MotifStructuralExpressiveLinks",
+    "MusicologicalInterpretationNote",
     "StreamNoteToken",
     "TransformationEdge",
     "TransformationType",

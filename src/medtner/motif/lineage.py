@@ -14,6 +14,7 @@ import networkx as nx
 from medtner.motif.fingerprints import (
     StreamNoteToken,
     compute_motif_context,
+    compute_structural_expressive_links,
     extract_voice_note_streams,
 )
 from medtner.motif.models import (
@@ -23,6 +24,7 @@ from medtner.motif.models import (
     MotifLineageArtifact,
     MotifOccurrence,
     MotifSeedSpec,
+    MusicologicalInterpretationNote,
     TransformationEdge,
     TransformationType,
 )
@@ -36,6 +38,7 @@ def _tokens_to_occurrence(
     motif_family_id: str,
     score: CanonicalScore,
     tokens: list[StreamNoteToken],
+    following_rest_gap_qn: Fraction = Fraction(0, 1),
     detection_source: str,
     review_status: str,
     analytical_note: str = "",
@@ -43,6 +46,14 @@ def _tokens_to_occurrence(
     first = tokens[0]
     last = tokens[-1]
     ctx = compute_motif_context(tokens)
+    links = compute_structural_expressive_links(
+        tokens, following_rest_gap_qn=following_rest_gap_qn
+    )
+    interp = MusicologicalInterpretationNote(
+        interpretation_status="project_hypothesis" if detection_source == "manual_seed" else "uninterpreted",
+        summary=analytical_note if detection_source == "manual_seed" else "",
+        is_established_medtner_principle=False,
+    )
     return MotifOccurrence(
         occurrence_id=occurrence_id,
         motif_family_id=motif_family_id,
@@ -62,6 +73,9 @@ def _tokens_to_occurrence(
         onset_start_in_movement_qn=RationalTime(first.onset_in_movement_qn),
         end_in_movement_qn=RationalTime(last.onset_in_movement_qn + last.duration_qn),
         context=ctx,
+        structural_expressive_links=links,
+        musicological_interpretation=interp,
+        independent_review=None,
         analytical_note=analytical_note,
     )
 
@@ -480,8 +494,53 @@ def evaluate_against_benchmark(
     )
 
     missed_pos = [c.case_id for c in pos_cases if c.case_id not in matched_pos_ids]
+
+    # Reconcile each of the benchmark's labeled false_positive_trap probes against the detector's internal FP ledger
+    trap_to_fp_records: dict[str, list[str]] = {}
+    for tc in trap_cases:
+        matching_fp_ids = [
+            fpr.record_id
+            for fpr in false_positives
+            if fpr.motif_family_id == tc.motif_family_id
+            and fpr.part_id == tc.part_id
+            and fpr.staff_number == tc.staff_number
+            and fpr.voice_id == tc.voice_id
+            and (
+                tc.anchor_start_event_id in fpr.event_ids
+                or fpr.measure_mc_start <= tc.measure_mc_start <= fpr.measure_mc_end
+            )
+        ]
+        trap_to_fp_records[tc.case_id] = matching_fp_ids
+
+    denom_defs = {
+        "true_positives_and_false_negatives_denominator": (
+            f"ground_truth_positive_count={len(pos_cases)} (curated positive recurrence cases in {benchmark.benchmark_id})"
+        ),
+        "precision_denominator": (
+            f"evaluated_candidates_count={len(candidates)} (emitted occurrences with review_status='candidate' after internal trap filtering)"
+        ),
+        "trap_leakage_denominator": (
+            f"labeled_false_positive_trap_count={len(trap_cases)} (curated negative probe windows verifying 0 candidate leakage)"
+        ),
+    }
+    cx_vs_trap = {
+        "detector_logged_false_positive_records_total": len(false_positives),
+        "benchmark_trap_probe_cases_total": len(trap_cases),
+        "explanation": (
+            "false_positives_and_counterexamples records ALL surface-similar accompaniment/scale windows "
+            "and sub-cells caught and rejected across the entire score during scanning (e.g. 11 instances across "
+            "measures), whereas labeled_false_positive_trap_count is the curated subset of benchmark probe assertions "
+            "(4 representative passages) testing that neither filtered traps nor sub-threshold scale sweeps leak into candidate_occurrences."
+        ),
+        "trap_case_to_logged_fp_record_ids": trap_to_fp_records,
+    }
+
     return BenchmarkEvaluationMetrics(
         benchmark_id=benchmark.benchmark_id,
+        benchmark_scope_classification=benchmark.benchmark_scope_classification,
+        detector_benchmark_independence=benchmark.detector_benchmark_independence,
+        denominator_definitions=denom_defs,
+        counterexample_vs_trap_reconciliation=cx_vs_trap,
         evaluated_candidates_count=len(candidates),
         ground_truth_positive_count=len(pos_cases),
         labeled_false_positive_trap_count=len(trap_cases),
@@ -965,15 +1024,19 @@ def render_motif_lineage_markdown_report(artifact: MotifLineageArtifact) -> str:
 
     if artifact.benchmark_evaluation is not None:
         bm = artifact.benchmark_evaluation
+        reconcil = bm.counterexample_vs_trap_reconciliation
         lines.extend(
             [
                 "",
-                "## 5. Benchmark Precision / Recall Evaluation",
+                "## 5. Single-Work Regression Benchmark Disclosure & Evaluation",
                 f"- **Benchmark ID**: `{bm.benchmark_id}`",
-                f"- **Precision**: `{bm.precision:.4f}` (`TP={bm.true_positives}`, `FP={bm.false_positives}`)",
-                f"- **Recall**: `{bm.recall:.4f}` (`FN={bm.false_negatives}`)",
+                f"- **Scope Classification**: `{bm.benchmark_scope_classification}`",
+                f"- **Detector-Benchmark Independence**: `{bm.detector_benchmark_independence}`",
+                f"- **Precision**: `{bm.precision:.4f}` (`TP={bm.true_positives}`, `FP={bm.false_positives}`, `EvaluatedCandidates={bm.evaluated_candidates_count}`)",
+                f"- **Recall**: `{bm.recall:.4f}` (`FN={bm.false_negatives}`, `GroundTruthPositives={bm.ground_truth_positive_count}`)",
                 f"- **F1 Score**: `{bm.f1_score:.4f}`",
                 f"- **Labeled False-Positive Traps Rejected**: `{bm.traps_correctly_rejected}/{bm.labeled_false_positive_trap_count}`",
+                f"- **Logged Counterexamples vs. Trap Probes**: `{reconcil.get('detector_logged_false_positive_records_total', len(artifact.false_positives_and_counterexamples))}` detector-logged `MotifFalsePositiveRecord`s (`{reconcil.get('logged_fp_records_matching_trap_probes_count', 0)}` anchored to benchmark trap probes + `{reconcil.get('additional_unprobed_logged_fp_records_count', 0)}` additional whole-score accompaniment/scale rejections)",
             ]
         )
 

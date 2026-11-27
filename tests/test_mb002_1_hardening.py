@@ -959,7 +959,7 @@ def test_canonical_score_v1_0_to_v1_1_migration_and_stable_event_note_ids() -> N
     }
 
     migrated, mig_report = migrate_canonical_score_payload(legacy_v1_0)
-    assert migrated.schema_version == "1.1.0"
+    assert migrated.schema_version == "1.2.0"
     assert mig_report.events_migrated == 2
     assert mig_report.notes_migrated == 3
     assert mig_report.slur_spans_reconstructed == 1

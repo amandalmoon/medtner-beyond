@@ -1,7 +1,7 @@
 ---
 name: score-normalization
 description: >-
-  Parses MuseScore 3 (.mscx) and MusicXML (.musicxml/.xml) scores into CanonicalScore v1.1.0,
+  Parses MuseScore 3 (.mscx) and MusicXML (.musicxml/.xml) scores into CanonicalScore v1.2.0,
   exports lossless MusicXML 4.0, and runs 13-axis semantic round-trip verification with full
   source SHA-256, edition, part, voice, measure, and rational-time traceability. Use when
   normalizing corpus scores or verifying symbolic round-trip fidelity.
@@ -16,7 +16,7 @@ description: >-
 
 ## Commands
 
-1. **Normalize an `.mscx` or `.musicxml` score into `CanonicalScore` v1.1.0 JSON**:
+1. **Normalize an `.mscx` or `.musicxml` score into `CanonicalScore` v1.2.0 JSON**:
    ```powershell
    uv run --locked python -m medtner.corpus.cli normalize --input <INPUT_SCORE> --output <CANONICAL_JSON> --work-id <WORK_ID> --edition-id <EDITION_ID> --score-version-id <SCORE_VERSION_ID> --source-relpath <RAW_RELPATH>
    ```

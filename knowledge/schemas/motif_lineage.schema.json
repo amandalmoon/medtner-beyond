@@ -2,11 +2,41 @@
   "$defs": {
     "BenchmarkEvaluationMetrics": {
       "additionalProperties": false,
-      "description": "Precision, recall, F1, and trap-rejection metrics against a labeled benchmark.",
+      "description": "Precision, recall, F1, denominator definitions, and counterexample-to-trap reconciliation.",
       "properties": {
         "benchmark_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Benchmark Id",
+          "type": "string"
+        },
+        "benchmark_scope_classification": {
+          "default": "single_work_regression_smoke_not_held_out_generalization",
+          "enum": [
+            "single_work_regression_smoke_not_held_out_generalization",
+            "multi_work_held_out_benchmark"
+          ],
+          "title": "Benchmark Scope Classification",
+          "type": "string"
+        },
+        "counterexample_vs_trap_reconciliation": {
+          "additionalProperties": true,
+          "title": "Counterexample Vs Trap Reconciliation",
+          "type": "object"
+        },
+        "denominator_definitions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Denominator Definitions",
+          "type": "object"
+        },
+        "detector_benchmark_independence": {
+          "default": "in_sample_calibrated_regression_guard",
+          "enum": [
+            "in_sample_calibrated_regression_guard",
+            "blind_held_out_independent"
+          ],
+          "title": "Detector Benchmark Independence",
           "type": "string"
         },
         "evaluated_candidates_count": {
@@ -104,6 +134,61 @@
         "f1_score"
       ],
       "title": "BenchmarkEvaluationMetrics",
+      "type": "object"
+    },
+    "IndependentReviewRecord": {
+      "additionalProperties": false,
+      "description": "Independent human/reviewer adjudication separated from automated detector outputs.",
+      "properties": {
+        "decision": {
+          "enum": [
+            "pending",
+            "confirmed",
+            "rejected",
+            "needs_revision"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed At"
+        },
+        "reviewer_id": {
+          "minLength": 1,
+          "title": "Reviewer Id",
+          "type": "string"
+        },
+        "reviewer_role": {
+          "enum": [
+            "musicologist",
+            "composer_theorist",
+            "independent_auditor"
+          ],
+          "title": "Reviewer Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reviewer_id",
+        "reviewer_role",
+        "decision",
+        "rationale"
+      ],
+      "title": "IndependentReviewRecord",
       "type": "object"
     },
     "MotifContext": {
@@ -418,7 +503,7 @@
     },
     "MotifOccurrence": {
       "additionalProperties": false,
-      "description": "Single motif seed or candidate occurrence anchored to stable event_ids, note_ids, and source locators.",
+      "description": "Single motif seed or candidate occurrence separating detection, interpretation, and review.",
       "properties": {
         "analytical_note": {
           "default": "",
@@ -453,6 +538,17 @@
           "title": "Event Ids",
           "type": "array"
         },
+        "independent_review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IndependentReviewRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "measure_mc_end": {
           "minimum": 1,
           "title": "Measure Mc End",
@@ -477,6 +573,9 @@
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Motif Family Id",
           "type": "string"
+        },
+        "musicological_interpretation": {
+          "$ref": "#/$defs/MusicologicalInterpretationNote"
         },
         "note_ids": {
           "items": {
@@ -525,6 +624,9 @@
           "default": null,
           "title": "Source File Sha256"
         },
+        "structural_expressive_links": {
+          "$ref": "#/$defs/MotifStructuralExpressiveLinks"
+        },
         "work_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Work Id",
@@ -553,6 +655,182 @@
       "title": "MotifOccurrence",
       "type": "object"
     },
+    "MotifStructuralExpressiveLinks": {
+      "additionalProperties": false,
+      "description": "Extensible hooks connecting motif occurrences to harmony, phrase, form, breath, expression, affect, and long-range arcs.",
+      "properties": {
+        "affective_trajectory_ref": {
+          "additionalProperties": true,
+          "title": "Affective Trajectory Ref",
+          "type": "object"
+        },
+        "breath_context": {
+          "additionalProperties": true,
+          "title": "Breath Context",
+          "type": "object"
+        },
+        "cadential_role": {
+          "default": "unspecified",
+          "enum": [
+            "none",
+            "pre_cadential",
+            "cadential_arrival",
+            "post_cadential_extension",
+            "deceptive_deferral",
+            "unspecified"
+          ],
+          "title": "Cadential Role",
+          "type": "string"
+        },
+        "expression_markings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Expression Markings",
+          "type": "array"
+        },
+        "formal_role": {
+          "default": "unspecified",
+          "enum": [
+            "primary_theme",
+            "secondary_theme",
+            "transition",
+            "developmental_episode",
+            "retransition",
+            "recapitulation",
+            "culmination",
+            "coda",
+            "unspecified"
+          ],
+          "title": "Formal Role",
+          "type": "string"
+        },
+        "formal_section_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formal Section Id"
+        },
+        "hairpin_trajectory": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hairpin Trajectory",
+          "type": "array"
+        },
+        "local_dynamic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local Dynamic"
+        },
+        "local_tonal_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local Tonal Region"
+        },
+        "long_range_development_ref": {
+          "additionalProperties": true,
+          "title": "Long Range Development Ref",
+          "type": "object"
+        },
+        "phrase_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phrase Id"
+        },
+        "phrase_position": {
+          "default": "unspecified",
+          "enum": [
+            "anacrusis_head",
+            "initiation",
+            "continuation",
+            "climax_apex",
+            "cadential_tail",
+            "codetta",
+            "unspecified"
+          ],
+          "title": "Phrase Position",
+          "type": "string"
+        },
+        "project_harmonic_function_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Harmonic Function Ref"
+        }
+      },
+      "title": "MotifStructuralExpressiveLinks",
+      "type": "object"
+    },
+    "MusicologicalInterpretationNote": {
+      "additionalProperties": false,
+      "description": "Analytical interpretation layer explicitly separated from raw algorithmic motif detection.",
+      "properties": {
+        "interpretation_status": {
+          "default": "uninterpreted",
+          "enum": [
+            "uninterpreted",
+            "project_hypothesis",
+            "scholarly_claim_linked"
+          ],
+          "title": "Interpretation Status",
+          "type": "string"
+        },
+        "is_established_medtner_principle": {
+          "const": false,
+          "default": false,
+          "title": "Is Established Medtner Principle",
+          "type": "boolean"
+        },
+        "linked_claim_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Linked Claim Ids",
+          "type": "array"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "title": "MusicologicalInterpretationNote",
+      "type": "object"
+    },
     "RationalTime": {
       "additionalProperties": false,
       "description": "Exact rational quarter-note duration or offset (never floating point).",
@@ -576,7 +854,7 @@
     },
     "TransformationEdge": {
       "additionalProperties": false,
-      "description": "Directed parent -> child developmental lineage edge with explicit evidence and candidate status.",
+      "description": "Directed parent -> child developmental lineage edge separating algorithmic match from interpretation/review.",
       "properties": {
         "child_occurrence_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
@@ -593,6 +871,11 @@
           "title": "Detection Source",
           "type": "string"
         },
+        "developmental_function_hypothesis": {
+          "default": "unspecified",
+          "title": "Developmental Function Hypothesis",
+          "type": "string"
+        },
         "edge_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Edge Id",
@@ -603,10 +886,24 @@
           "title": "Evidence Summary",
           "type": "string"
         },
+        "independent_review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IndependentReviewRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "motif_family_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Motif Family Id",
           "type": "string"
+        },
+        "musicological_interpretation": {
+          "$ref": "#/$defs/MusicologicalInterpretationNote"
         },
         "parameters": {
           "additionalProperties": true,
@@ -671,7 +968,7 @@
       "type": "object"
     }
   },
-  "$id": "https://medtner-beyond.local/schemas/motif_lineage/1.0.0",
+  "$id": "https://medtner-beyond.local/schemas/motif_lineage/1.1.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "Deterministic serialized motif lineage graph artifact with strict scope and provenance guards.",
@@ -750,7 +1047,7 @@
       "type": "string"
     },
     "schema_version": {
-      "default": "1.0.0",
+      "default": "1.1.0",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "title": "Schema Version",
       "type": "string"

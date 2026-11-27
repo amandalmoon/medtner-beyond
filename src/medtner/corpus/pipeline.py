@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from medtner import CANONICAL_SCORE_SCHEMA_VERSION
 from medtner.knowledge.loader import serialize_canonical_json
 from medtner.registry.ingest import compute_file_sha256
 from medtner.rendering.musescore import render_score
@@ -19,6 +20,7 @@ from medtner.score.inventory import (
     verify_against_ms3_oracle,
     verify_ottava_four_way_collation,
 )
+from medtner.score.migration import migrate_canonical_score_payload
 from medtner.score.models import CanonicalScore
 from medtner.score.mscx_parser import parse_mscx_to_canonical
 from medtner.score.musicxml_io import export_canonical_to_musicxml, parse_musicxml_to_canonical
@@ -90,8 +92,11 @@ def save_canonical_score(score: CanonicalScore, output_path: Path) -> tuple[str,
 
 
 def load_canonical_score(path: Path) -> CanonicalScore:
-    """Load and validate a serialized CanonicalScore JSON file."""
+    """Load and validate a serialized CanonicalScore JSON file, migrating 1.0.0/1.1.0 payloads to 1.2.0."""
     raw = json.loads(path.read_text(encoding="utf-8"))
+    if raw.get("schema_version") != CANONICAL_SCORE_SCHEMA_VERSION:
+        migrated, _ = migrate_canonical_score_payload(raw)
+        return migrated
     return CanonicalScore.model_validate(raw)
 
 

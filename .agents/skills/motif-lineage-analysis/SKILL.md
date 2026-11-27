@@ -1,7 +1,7 @@
 ---
 name: motif-lineage-analysis
 description: >-
-  Extracts voice-stream interval/rhythm/context fingerprints over CanonicalScore v1.1.0, detects
+  Extracts voice-stream interval/rhythm/context fingerprints over CanonicalScore v1.2.0, detects
   candidate motivic transformations, logs accompaniment/scale false positives, builds a
   deterministic NetworkX lineage DAG, and evaluates precision/recall. Use when analyzing motivic
   lineage on repeat-free or explicitly scoped CanonicalScore artifacts.

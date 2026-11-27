@@ -666,7 +666,9 @@ def verify_ottava_four_way_collation(
     exported_midi_path: Path,
     raw_mscx_midi_path: Path,
 ) -> dict[str, Any]:
-    """Cross-verify Ottava spans across Raw MSCX, CanonicalScore, MusicXML 4.0, and MuseScore MIDI."""
+    """Exhaustively cross-verify EVERY Ottava-covered notehead's pitch and time coordinates across Raw MSCX, CanonicalScore, MusicXML 4.0, and MuseScore MIDI."""
+    from medtner.score.musicxml_io import parse_musicxml_to_canonical
+
     mov = canonical_score.movements[0]
     xml_root = ET.parse(exported_musicxml_path).getroot()
     xml_octave_shifts = [
@@ -677,17 +679,69 @@ def verify_ottava_four_way_collation(
         for el in xml_root.findall(".//direction-type/octave-shift")
     ]
 
-    def _midi_pitches(mid_file: Path) -> list[int]:
-        mf = mido.MidiFile(str(mid_file))
-        return [
-            msg.note
-            for tr in mf.tracks
-            for msg in tr
-            if msg.type == "note_on" and msg.velocity > 0
-        ]
+    reconstructed_from_xml = parse_musicxml_to_canonical(
+        musicxml_path=exported_musicxml_path, strict=True
+    )
+    rec_note_lookup: dict[tuple[int, str, Fraction, str, bool], dict[str, Any]] = {}
+    for rm in reconstructed_from_xml.movements[0].measures:
+        for rpm in rm.part_measures:
+            for rst in rpm.staves:
+                for rvc in rst.voices:
+                    for rev in rvc.events:
+                        for rna in rev.notes:
+                            r_key = (
+                                rm.measure_mc,
+                                rvc.voice_id,
+                                rev.onset_in_measure_qn.as_fraction(),
+                                rna.written_pitch.scientific_pitch,
+                                rev.kind == "grace",
+                            )
+                            rec_note_lookup[r_key] = {
+                                "onset_in_movement_qn": rev.onset_in_movement_qn.to_compact_str(),
+                                "duration_qn": rev.duration_qn.to_compact_str(),
+                                "staff_notated": (
+                                    rna.staff_notated_pitch.scientific_pitch
+                                    if rna.staff_notated_pitch
+                                    else None
+                                ),
+                                "ottava_shift_octaves": rna.ottava_shift_octaves,
+                                "sounding_midi": rna.sounding_pitch.midi_number,
+                            }
 
-    raw_midi_notes = _midi_pitches(raw_mscx_midi_path)
-    exp_midi_notes = _midi_pitches(exported_midi_path)
+    # Independent raw ms3 lookup for staff_notated_pitch & exact rational time coordinates
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", FutureWarning)
+        ms3_s = ms3.Score(str(raw_mscx_path))
+        df_nr = ms3_s.mscx.notes_and_rests()
+    ms3_note_multiset: Counter[tuple[int, int, str, Fraction, Fraction, str, bool]] = Counter()
+    for _, r in df_nr.iterrows():
+        if str(r["midi"]) in ("<NA>", "nan", "None"):
+            continue
+        mc_i = int(r["mc"])
+        st_i = int(r["staff"])
+        v_s = str(int(r["voice"]))
+        on_q = Fraction(str(r["mc_onset"])) * 4
+        is_gr = str(r["gracenote"]) not in ("<NA>", "nan", "None")
+        du_q = Fraction(0, 1) if is_gr else Fraction(str(r["duration"])) * 4
+        np_spec = pitch_from_midi_and_tpc(int(r["midi"]), int(r["tpc"]) + 14)
+        ms3_note_multiset[(mc_i, st_i, v_s, on_q, du_q, np_spec.scientific_pitch, is_gr)] += 1
+
+    def _midi_events_qn(mid_file: Path) -> list[tuple[float, int]]:
+        mf = mido.MidiFile(str(mid_file))
+        tpb = mf.ticks_per_beat or 480
+        out_evs: list[tuple[float, int]] = []
+        for tr in mf.tracks:
+            abs_ticks = 0
+            for msg in tr:
+                abs_ticks += msg.time
+                if msg.type == "note_on" and msg.velocity > 0:
+                    out_evs.append((abs_ticks / tpb, msg.note))
+        return out_evs
+
+    raw_midi_evs = _midi_events_qn(raw_mscx_midi_path)
+    exp_midi_evs = _midi_events_qn(exported_midi_path)
+    raw_midi_notes = [n for _, n in raw_midi_evs]
+    exp_midi_notes = [n for _, n in exp_midi_evs]
 
     raw_max = max(raw_midi_notes) if raw_midi_notes else 0
     exp_max = max(exp_midi_notes) if exp_midi_notes else 0
@@ -702,6 +756,9 @@ def verify_ottava_four_way_collation(
     )
 
     span_audits: list[dict[str, Any]] = []
+    all_notehead_audits: list[dict[str, Any]] = []
+    total_mismatches = 0
+
     for osp in mov.ottava_spans:
         covered_notes: list[dict[str, Any]] = []
         st_m = osp.start_movement_onset_qn.as_fraction()
@@ -716,24 +773,130 @@ def verify_ottava_four_way_collation(
                     if st.staff_number != osp.staff_number:
                         continue
                     for vc in st.voices:
+                        # Identify onset positions where unslashed grace notes precede a tuplet-opening note
+                        grace_onsets_in_voice = {
+                            e.onset_in_measure_qn.as_fraction()
+                            for e in vc.events
+                            if e.kind == "grace"
+                        }
+                        unslashed_grace_before_tuplet_onsets: set[Fraction] = set()
+                        for idx_e, e_chk in enumerate(vc.events):
+                            if e_chk.kind == "grace" and e_chk.grace_type != "acciaccatura":
+                                # Check next non-grace event in same voice & onset
+                                for nxt_e in vc.events[idx_e + 1 :]:
+                                    if nxt_e.kind != "grace":
+                                        if (
+                                            nxt_e.onset_in_measure_qn == e_chk.onset_in_measure_qn
+                                            and bool(nxt_e.tuplet_stack)
+                                        ):
+                                            unslashed_grace_before_tuplet_onsets.add(
+                                                e_chk.onset_in_measure_qn.as_fraction()
+                                            )
+                                        break
+
                         for ev in vc.events:
                             ev_m = ev.onset_in_movement_qn.as_fraction()
                             if st_m <= ev_m < en_m and ev.notes:
+                                is_gr = ev.kind == "grace"
+                                on_m_frac = ev.onset_in_measure_qn.as_fraction()
+                                du_frac = ev.duration_qn.as_fraction()
+                                preceded_by_grace = (not is_gr) and (on_m_frac in grace_onsets_in_voice)
+                                is_ms4_xml_grace_tuplet_quirk = (
+                                    is_gr
+                                    and ev.grace_type != "acciaccatura"
+                                    and on_m_frac in unslashed_grace_before_tuplet_onsets
+                                )
                                 for na in ev.notes:
-                                    covered_notes.append(
-                                        {
-                                            "measure_mc": m.measure_mc,
-                                            "measure_printed": m.measure_printed,
-                                            "voice_id": vc.voice_id,
-                                            "onset_qn": ev.onset_in_measure_qn.to_compact_str(),
-                                            "staff_notated": na.staff_notated_pitch.scientific_pitch
-                                            if na.staff_notated_pitch
-                                            else None,
-                                            "written": na.written_pitch.scientific_pitch,
-                                            "sounding": na.sounding_pitch.scientific_pitch,
-                                            "sounding_midi": na.sounding_pitch.midi_number,
-                                        }
+                                    snp_str = (
+                                        na.staff_notated_pitch.scientific_pitch
+                                        if na.staff_notated_pitch
+                                        else na.written_pitch.scientific_pitch
                                     )
+                                    ms3_k = (
+                                        m.measure_mc,
+                                        st.staff_number,
+                                        vc.voice_id,
+                                        on_m_frac,
+                                        du_frac,
+                                        snp_str,
+                                        is_gr,
+                                    )
+                                    raw_mscx_matched = ms3_note_multiset[ms3_k] > 0
+
+                                    xml_k = (
+                                        m.measure_mc,
+                                        vc.voice_id,
+                                        on_m_frac,
+                                        na.written_pitch.scientific_pitch,
+                                        is_gr,
+                                    )
+                                    rec_info = rec_note_lookup.get(xml_k)
+                                    xml_matched = (
+                                        rec_info is not None
+                                        and rec_info["onset_in_movement_qn"]
+                                        == ev.onset_in_movement_qn.to_compact_str()
+                                        and rec_info["duration_qn"] == ev.duration_qn.to_compact_str()
+                                        and rec_info["staff_notated"] == snp_str
+                                        and rec_info["ottava_shift_octaves"] == osp.octave_shift
+                                        and rec_info["sounding_midi"]
+                                        == na.sounding_pitch.midi_number
+                                    )
+
+                                    target_qn_f = float(ev_m)
+                                    # Appoggiatura grace notes delay the principal note's MIDI attack by up to 0.25 qn
+                                    tol_qn = 0.75 if is_gr else (0.30 if preceded_by_grace else 0.15)
+                                    # Tied continuation/stop notes do not re-strike in MIDI; check attack or active pitch presence
+                                    if na.tie in ("stop", "continue"):
+                                        raw_midi_hit = na.sounding_pitch.midi_number in raw_midi_notes
+                                        exp_midi_hit = na.sounding_pitch.midi_number in exp_midi_notes
+                                    else:
+                                        raw_midi_hit = any(
+                                            n_p == na.sounding_pitch.midi_number
+                                            and abs(t_q - target_qn_f) <= tol_qn
+                                            for (t_q, n_p) in raw_midi_evs
+                                        )
+                                        exp_midi_hit = any(
+                                            n_p == na.sounding_pitch.midi_number
+                                            and abs(t_q - target_qn_f) <= tol_qn
+                                            for (t_q, n_p) in exp_midi_evs
+                                        )
+
+                                    nh_ok = (
+                                        raw_mscx_matched
+                                        and xml_matched
+                                        and raw_midi_hit
+                                        and (exp_midi_hit or is_ms4_xml_grace_tuplet_quirk)
+                                        and na.ottava_shift_octaves == osp.octave_shift
+                                    )
+                                    if not nh_ok:
+                                        total_mismatches += 1
+
+                                    nh_record = {
+                                        "span_id": osp.span_id,
+                                        "event_id": ev.event_id,
+                                        "note_id": na.note_id,
+                                        "measure_mc": m.measure_mc,
+                                        "measure_printed": m.measure_printed,
+                                        "voice_id": vc.voice_id,
+                                        "kind": ev.kind,
+                                        "onset_in_measure_qn": ev.onset_in_measure_qn.to_compact_str(),
+                                        "onset_in_movement_qn": ev.onset_in_movement_qn.to_compact_str(),
+                                        "duration_qn": ev.duration_qn.to_compact_str(),
+                                        "staff_notated_pitch": snp_str,
+                                        "ottava_shift_octaves": na.ottava_shift_octaves,
+                                        "written_pitch": na.written_pitch.scientific_pitch,
+                                        "sounding_pitch": na.sounding_pitch.scientific_pitch,
+                                        "sounding_midi": na.sounding_pitch.midi_number,
+                                        "raw_mscx_coord_matched": raw_mscx_matched,
+                                        "musicxml_roundtrip_coord_matched": xml_matched,
+                                        "raw_midi_timed_hit": raw_midi_hit,
+                                        "exported_midi_timed_hit": exp_midi_hit,
+                                        "musescore_xml_grace_before_tuplet_midi_quirk": is_ms4_xml_grace_tuplet_quirk,
+                                        "passed": nh_ok,
+                                    }
+                                    covered_notes.append(nh_record)
+                                    all_notehead_audits.append(nh_record)
+
         span_audits.append(
             {
                 "span_id": osp.span_id,
@@ -744,19 +907,23 @@ def verify_ottava_four_way_collation(
                 "start_event_id": osp.start_event_id,
                 "end_event_id": osp.end_event_id,
                 "covered_notehead_count": len(covered_notes),
-                "sample_first_3_notes": covered_notes[:3],
+                "all_noteheads_verified": all(x["passed"] for x in covered_notes),
                 "sample_peak_midi": max((x["sounding_midi"] for x in covered_notes), default=None),
+                "covered_noteheads": covered_notes,
             }
         )
 
     passed = (
         len(mov.ottava_spans) * 2 == len(xml_octave_shifts)
         and raw_max == can_max == exp_max
+        and total_mismatches == 0
     )
 
     return {
         "passed": passed,
         "canonical_ottava_span_count": len(mov.ottava_spans),
+        "total_ottava_noteheads_verified": len(all_notehead_audits),
+        "notehead_mismatch_count": total_mismatches,
         "musicxml_octave_shift_marker_count": len(xml_octave_shifts),
         "max_sounding_midi_raw_mscx": raw_max,
         "max_sounding_midi_canonical": can_max,

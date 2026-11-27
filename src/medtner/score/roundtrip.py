@@ -189,7 +189,7 @@ def _effective_hairpin_spans(mov: Movement) -> list[HairpinSpan]:
     """Return explicit Movement.hairpin_spans or derive paired hairpin scopes from event markers."""
     if mov.hairpin_spans:
         return list(mov.hairpin_spans)
-    open_hp: dict[tuple[str, int, int], tuple[str, int, Fraction, str]] = {}
+    open_hp: dict[tuple[str, int, str, int], tuple[str, str | None, str, int, Fraction, str]] = {}
     spans: list[HairpinSpan] = []
     seq = 0
     for m in mov.measures:
@@ -199,26 +199,52 @@ def _effective_hairpin_spans(mov: Movement) -> list[HairpinSpan]:
                     for ev in vc.events:
                         on_q = ev.onset_in_measure_qn.as_fraction()
                         for hp in ev.hairpins:
-                            key = (pm.part_id, st.staff_number, hp.number)
+                            eff_v = (
+                                (hp.voice_id or vc.voice_id)
+                                if hp.voice_scope == "voice_specific"
+                                else None
+                            )
+                            v_key = eff_v or "*"
+                            key = (pm.part_id, st.staff_number, v_key, hp.number)
                             if hp.kind in ("crescendo", "diminuendo"):
-                                open_hp[key] = (hp.kind, m.measure_mc, on_q, ev.event_id)
-                            elif hp.kind == "stop" and key in open_hp:
-                                k_orig, st_mc, st_on, st_ev = open_hp.pop(key)
-                                seq += 1
-                                spans.append(
-                                    HairpinSpan(
-                                        span_id=f"hp.derived.{seq}",
-                                        part_id=pm.part_id,
-                                        staff_number=st.staff_number,
-                                        kind=k_orig,  # type: ignore[arg-type]
-                                        start_measure_mc=st_mc,
-                                        start_onset_qn=RationalTime(st_on),
-                                        start_event_id=st_ev,
-                                        end_measure_mc=m.measure_mc,
-                                        end_onset_qn=RationalTime(on_q),
-                                        end_event_id=ev.event_id,
-                                    )
+                                open_hp[key] = (
+                                    hp.kind,
+                                    eff_v,
+                                    hp.voice_scope,
+                                    m.measure_mc,
+                                    on_q,
+                                    ev.event_id,
                                 )
+                            elif hp.kind == "stop":
+                                popped = open_hp.pop(key, None)
+                                if popped is None:
+                                    for ck in list(open_hp.keys()):
+                                        if (
+                                            ck[0] == pm.part_id
+                                            and ck[1] == st.staff_number
+                                            and ck[3] == hp.number
+                                        ):
+                                            popped = open_hp.pop(ck)
+                                            break
+                                if popped is not None:
+                                    k_orig, orig_v, orig_scp, st_mc, st_on, st_ev = popped
+                                    seq += 1
+                                    spans.append(
+                                        HairpinSpan(
+                                            span_id=f"hp.derived.{seq}",
+                                            part_id=pm.part_id,
+                                            staff_number=st.staff_number,
+                                            voice_id=orig_v,
+                                            voice_scope=orig_scp,  # type: ignore[arg-type]
+                                            kind=k_orig,  # type: ignore[arg-type]
+                                            start_measure_mc=st_mc,
+                                            start_onset_qn=RationalTime(st_on),
+                                            start_event_id=st_ev,
+                                            end_measure_mc=m.measure_mc,
+                                            end_onset_qn=RationalTime(on_q),
+                                            end_event_id=ev.event_id,
+                                        )
+                                    )
     return spans
 
 
@@ -540,7 +566,7 @@ def compare_canonical_scores(
                 actual=f"start=(s{arc[1]}v{arc[2]} mc={arc[3]} @{arc[4]}) -> end=(s{arc[5]}v{arc[6]} mc={arc[7]} @{arc[8]})",
             )
 
-    # Hairpin comparison by (part_id, staff_number, kind, start_mc, start_onset, end_mc, end_onset) effective scope!
+    # Hairpin comparison by (part_id, staff_number, voice_id_if_voice_specific, voice_scope, kind, start_mc, start_onset, end_mc, end_onset)
     orig_hp_list = _effective_hairpin_spans(orig_mov)
     rec_hp_list = _effective_hairpin_spans(rec_mov)
     counters["hairpin_spans_compared"] = len(orig_hp_list)
@@ -548,6 +574,8 @@ def compare_canonical_scores(
         (
             h.part_id,
             h.staff_number,
+            h.voice_id if h.voice_scope == "voice_specific" else None,
+            h.voice_scope,
             h.kind,
             h.start_measure_mc,
             h.start_onset_qn.as_fraction(),
@@ -560,6 +588,8 @@ def compare_canonical_scores(
         (
             h.part_id,
             h.staff_number,
+            h.voice_id if h.voice_scope == "voice_specific" else None,
+            h.voice_scope,
             h.kind,
             h.start_measure_mc,
             h.start_onset_qn.as_fraction(),
@@ -575,9 +605,10 @@ def compare_canonical_scores(
                 "dynamic_pedal_mismatches",
                 part_id=hp_s[0],
                 staff=hp_s[1],
-                mc=hp_s[3],
-                onset=str(hp_s[4]),
-                expected=f"{hp_s[2]} mc={hp_s[3]}@{hp_s[4]}..mc={hp_s[5]}@{hp_s[6]}",
+                voice=hp_s[2],
+                mc=hp_s[5],
+                onset=str(hp_s[6]),
+                expected=f"{hp_s[4]}({hp_s[3]}:{hp_s[2]}) mc={hp_s[5]}@{hp_s[6]}..mc={hp_s[7]}@{hp_s[8]}",
                 actual=None,
             )
     for hp_s, diff_c in (rec_hp_scopes - orig_hp_scopes).items():
@@ -587,10 +618,11 @@ def compare_canonical_scores(
                 "dynamic_pedal_mismatches",
                 part_id=hp_s[0],
                 staff=hp_s[1],
-                mc=hp_s[3],
-                onset=str(hp_s[4]),
+                voice=hp_s[2],
+                mc=hp_s[5],
+                onset=str(hp_s[6]),
                 expected=None,
-                actual=f"{hp_s[2]} mc={hp_s[3]}@{hp_s[4]}..mc={hp_s[5]}@{hp_s[6]}",
+                actual=f"{hp_s[4]}({hp_s[3]}:{hp_s[2]}) mc={hp_s[5]}@{hp_s[6]}..mc={hp_s[7]}@{hp_s[8]}",
             )
 
     # Pedal span comparison by (part_id, staff_number, start_mc, start_onset, end_mc, end_onset)
@@ -1019,6 +1051,7 @@ def compare_canonical_scores(
                         or oev.fermata != rev.fermata
                         or oev.arpeggiated != rev.arpeggiated
                         or oev.beam_state != rev.beam_state
+                        or oev.secondary_beams != rev.secondary_beams
                         or oev.stem_direction != rev.stem_direction
                         or o_accs != r_accs
                         or o_cstaff != r_cstaff

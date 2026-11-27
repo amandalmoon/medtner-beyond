@@ -418,7 +418,7 @@
     },
     "HairpinMarker": {
       "additionalProperties": false,
-      "description": "Dynamic wedge (crescendo/diminuendo) boundary.",
+      "description": "Dynamic wedge (crescendo/diminuendo) boundary with explicit staff vs per-voice scope.",
       "properties": {
         "kind": {
           "enum": [
@@ -447,6 +447,27 @@
           ],
           "default": null,
           "title": "Span Id"
+        },
+        "voice_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice Id"
+        },
+        "voice_scope": {
+          "default": "staff",
+          "enum": [
+            "staff",
+            "voice_specific"
+          ],
+          "title": "Voice Scope",
+          "type": "string"
         }
       },
       "required": [
@@ -457,7 +478,7 @@
     },
     "HairpinSpan": {
       "additionalProperties": false,
-      "description": "Paired dynamic wedge effective scope on a part/staff.",
+      "description": "Paired dynamic wedge effective scope supporting both staff-wide and voice-specific hairpins.",
       "properties": {
         "end_event_id": {
           "anyOf": [
@@ -521,6 +542,27 @@
         },
         "start_onset_qn": {
           "$ref": "#/$defs/RationalTime"
+        },
+        "voice_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice Id"
+        },
+        "voice_scope": {
+          "default": "staff",
+          "enum": [
+            "staff",
+            "voice_specific"
+          ],
+          "title": "Voice Scope",
+          "type": "string"
         }
       },
       "required": [
@@ -1422,6 +1464,13 @@
           "title": "Project Functional Harmonies",
           "type": "array"
         },
+        "secondary_beams": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Secondary Beams",
+          "type": "object"
+        },
         "slur_ids": {
           "items": {
             "type": "string"
@@ -1448,7 +1497,8 @@
           "enum": [
             "none",
             "up",
-            "down"
+            "down",
+            "double"
           ],
           "title": "Stem Direction",
           "type": "string"
@@ -1813,7 +1863,7 @@
       "type": "object"
     }
   },
-  "$id": "https://medtner-beyond.local/schemas/canonical_score/1.1.0",
+  "$id": "https://medtner-beyond.local/schemas/canonical_score/1.2.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "Top-level versioned canonical symbolic score representation.",
@@ -1862,7 +1912,7 @@
       "type": "string"
     },
     "schema_version": {
-      "default": "1.1.0",
+      "default": "1.2.0",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "title": "Schema Version",
       "type": "string"
