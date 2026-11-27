@@ -426,6 +426,9 @@ def rebuild_sqlite_index(
                     )
 
                 for ann in _load_optional_json_records(annotations_dir):
+                    ann_id = ann.get("annotation_id") or ann.get("benchmark_id")
+                    if not ann_id:
+                        continue
                     conn.execute(
                         """
                         INSERT INTO annotations (
@@ -434,14 +437,14 @@ def rebuild_sqlite_index(
                         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
                         """,
                         (
-                            ann["annotation_id"],
+                            ann_id,
                             ann["work_id"],
                             ann["edition_id"],
                             ann["score_version_id"],
-                            ann["layer"],
-                            _json_str(ann["payload"]),
+                            ann.get("layer", "motif_benchmark"),
+                            _json_str(ann.get("payload", ann)),
                             ann.get("schema_version", "1.0.0"),
-                            ann["created_at"],
+                            ann.get("created_at", "2026-11-28T00:00:00Z"),
                         ),
                     )
 

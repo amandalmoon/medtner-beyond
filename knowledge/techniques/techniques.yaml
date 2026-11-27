@@ -9,12 +9,27 @@ techniques:
     category: theme_motif
     definition: Ontology slot tracking whether and how compact interval-rhythmic cells act as generative nuclei across sections.
     is_engineering_construct: false
+    applicability_scope:
+      genres:
+        - skazka_fairy_tale
+      instrumentations:
+        - solo_piano
+      work_ids:
+        - MEDTNER_OP26_NO1
+      conditions:
+        - candidate_prototype_scoped_to_op26_no1_not_generalized
+    counterexample_ids:
+      - CX_OP26_NO1_ACCOMP_TRIPLET_COLLISION
     coverage:
-      source_accessibility: unknown
+      source_accessibility: available
       literature_verification: unverified
       score_verification: unverified
-      code_implementation: not_started
-      regression_verification: untested
+      code_implementation: prototype
+      regression_verification: unit_tested
+    detector_modules:
+      - medtner.motif.lineage
+    test_paths:
+      - tests/test_motif_lineage_mb003.py
 
   - technique_id: melody.registral_climax_shaping
     name: Melodic Contour and Climax Placement

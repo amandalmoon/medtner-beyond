@@ -1,0 +1,437 @@
+{
+  "benchmark_id": "BENCH_MEDTNER_OP26_NO1_V1",
+  "cases": [
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc5.on7_2.chord.0",
+      "case_id": "pos.A.01",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "tonal_diatonic_transposition"
+      ],
+      "measure_mc_end": 6,
+      "measure_mc_start": 5,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Dominant-region tonal answer starting on Eb5 pickup (mc=5..6).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc6.on15_4.note.0",
+      "case_id": "pos.A.02",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "rhythmic_diminution",
+        "metric_displacement"
+      ],
+      "measure_mc_end": 7,
+      "measure_mc_start": 6,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "16th-pickup metric compression of dominant answer (mc=6..7).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc9.on10_3.note.0",
+      "case_id": "pos.A.03",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "registral_octave_shift",
+        "rhythmic_augmentation"
+      ],
+      "measure_mc_end": 10,
+      "measure_mc_start": 9,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Lower-octave -12 semitone statement with 2/3-qn triplet pickup (mc=9..10).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc11.on7_2.chord.0",
+      "case_id": "pos.A.04",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "tonal_diatonic_transposition"
+      ],
+      "measure_mc_end": 12,
+      "measure_mc_start": 11,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Compound-register octave-leaping dominant answer (mc=11..12).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc12.on15_4.chord.0",
+      "case_id": "pos.A.05",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "exact_recurrence"
+      ],
+      "measure_mc_end": 13,
+      "measure_mc_start": 12,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Upper-register dominant answer recurrence (mc=12..13).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc33.on7_2.note.0",
+      "case_id": "pos.A.06",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "registral_octave_shift"
+      ],
+      "measure_mc_end": 34,
+      "measure_mc_start": 33,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "High-register +12 octave ppp recapitulation (mc=33..34).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc35.on7_2.chord.0",
+      "case_id": "pos.A.07",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "registral_octave_shift"
+      ],
+      "measure_mc_end": 36,
+      "measure_mc_start": 35,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Pre-climax +17 answer leading into 8va (mc=35..36).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc14.on0_1.note.0",
+      "case_id": "pos.B.01",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "exact_recurrence"
+      ],
+      "measure_mc_end": 14,
+      "measure_mc_start": 14,
+      "motif_family_id": "MOTIF_OP26N01_B_REPEATED_TURN",
+      "part_id": "piano",
+      "rationale": "Exact soprano recurrence of repeated-Bb5 turn cell (mc=14).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v2.mc16.on0_1.note.0",
+      "case_id": "pos.B.02",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "registral_octave_shift",
+        "voice_exchange_inner_voice"
+      ],
+      "measure_mc_end": 16,
+      "measure_mc_start": 16,
+      "motif_family_id": "MOTIF_OP26N01_B_REPEATED_TURN",
+      "part_id": "piano",
+      "rationale": "Inner-voice alto transfer in S1V2 beneath cantabile countermelody (mc=16).",
+      "staff_number": 1,
+      "voice_id": "2"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc37.on0_1.note.0",
+      "case_id": "pos.B.03",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "registral_octave_shift",
+        "modal_inflection"
+      ],
+      "measure_mc_end": 37,
+      "measure_mc_start": 37,
+      "motif_family_id": "MOTIF_OP26N01_B_REPEATED_TURN",
+      "part_id": "piano",
+      "rationale": "8va climax Bb6..Cb7 modal inflection (mc=37).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc21.on1_2.chord.0",
+      "case_id": "pos.C.01",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "registral_octave_shift",
+        "contour_variant"
+      ],
+      "measure_mc_end": 21,
+      "measure_mc_start": 21,
+      "motif_family_id": "MOTIF_OP26N01_C_FIFTH_CASCADE",
+      "part_id": "piano",
+      "rationale": "Octave-expanded cascading fifths (mc=21).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc27.on1_2.note.0",
+      "case_id": "pos.C.02",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "tonal_diatonic_transposition"
+      ],
+      "measure_mc_end": 27,
+      "measure_mc_start": 27,
+      "motif_family_id": "MOTIF_OP26N01_C_FIFTH_CASCADE",
+      "part_id": "piano",
+      "rationale": "Tonal harmonic-adjustment variant on G4/D5/F4/D4 (mc=27).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc39.on1_2.note.0",
+      "case_id": "pos.C.03",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "exact_transposition"
+      ],
+      "measure_mc_end": 39,
+      "measure_mc_start": 39,
+      "motif_family_id": "MOTIF_OP26N01_C_FIFTH_CASCADE",
+      "part_id": "piano",
+      "rationale": "Enharmonic flat-region +6 semitone transposition Fb5/Cb6/Gb5/Db5 (mc=39).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc25.on1_2.chord.0",
+      "case_id": "pos.D.01",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "registral_octave_shift"
+      ],
+      "measure_mc_end": 25,
+      "measure_mc_start": 25,
+      "motif_family_id": "MOTIF_OP26N01_D_SYNCOPATED_ARCH",
+      "part_id": "piano",
+      "rationale": "Octave-higher statement D6-Eb6-D6-C6-G5 (mc=25).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc42.on1_2.chord.0",
+      "case_id": "pos.D.02",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "exact_transposition"
+      ],
+      "measure_mc_end": 42,
+      "measure_mc_start": 42,
+      "motif_family_id": "MOTIF_OP26N01_D_SYNCOPATED_ARCH",
+      "part_id": "piano",
+      "rationale": "Subdominant +5 transposition G5-Ab5-G5-F5-C5 (mc=42).",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s2.v1.mc43.on1_1.note.0",
+      "case_id": "pos.D.03",
+      "expected_label": "positive_candidate",
+      "expected_transformations": [
+        "exact_transposition",
+        "voice_exchange_inner_voice"
+      ],
+      "measure_mc_end": 43,
+      "measure_mc_start": 43,
+      "motif_family_id": "MOTIF_OP26N01_D_SYNCOPATED_ARCH",
+      "part_id": "piano",
+      "rationale": "Left-hand S2V1 contrapuntal imitation G3-Ab3-G3-F3-C3 under right-hand triplet transfer (mc=43).",
+      "staff_number": 2,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s2.v1.mc2.on0_1.note.0",
+      "case_id": "trap.A.accomp_mc2",
+      "expected_label": "false_positive_trap",
+      "expected_transformations": [],
+      "measure_mc_end": 2,
+      "measure_mc_start": 2,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Opening bass 1/3-qn triplet accompaniment figuration prior to theme entry.",
+      "staff_number": 2,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s2.v1.mc34.on0_1.note.0",
+      "case_id": "trap.A.accomp_mc34",
+      "expected_label": "false_positive_trap",
+      "expected_transformations": [],
+      "measure_mc_end": 34,
+      "measure_mc_start": 34,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Recapitulation bass 1/3-qn triplet accompaniment figuration.",
+      "staff_number": 2,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc43.on0_1.note.0",
+      "case_id": "trap.A.rh_accomp_mc43",
+      "expected_label": "false_positive_trap",
+      "expected_transformations": [],
+      "measure_mc_end": 43,
+      "measure_mc_start": 43,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Isochronous 1/3-qn rolling arpeggio accompaniment transferred to right hand in mc=43.",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "anchor_start_event_id": "ev.mov_1.piano.s1.v1.mc45.on0_1.note.0",
+      "case_id": "trap.A.scale_mc45",
+      "expected_label": "false_positive_trap",
+      "expected_transformations": [],
+      "measure_mc_end": 45,
+      "measure_mc_start": 45,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "part_id": "piano",
+      "rationale": "Continuous unidirectional Eb-major ascending scale sweep in mc=45.",
+      "staff_number": 1,
+      "voice_id": "1"
+    }
+  ],
+  "edition_id": "ED_OP26_NO1_DCML_V2_3",
+  "score_version_id": "dcml_medtner_tales@v2.3:1d2e58ba:MS3/op26n01.mscx",
+  "seeds": [
+    {
+      "analytical_description": "Anacrusis repeated tone plunging a 5th then rising by triplet steps to an upper 3rd arch (mc=3..4).",
+      "event_ids": [
+        "ev.mov_1.piano.s1.v1.mc3.on7_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc4.on0_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc4.on1_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc4.on1_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc4.on4_3.note.0",
+        "ev.mov_1.piano.s1.v1.mc4.on5_3.note.0",
+        "ev.mov_1.piano.s1.v1.mc4.on2_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc4.on5_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc4.on3_1.note.0"
+      ],
+      "family_name": "Primary Lyrical Fourth-Step-Arch Theme",
+      "min_composite_similarity": 0.74,
+      "motif_family_id": "MOTIF_OP26N01_A_LYRICAL_THEME",
+      "note_ids": [
+        "nt.ev.mov_1.piano.s1.v1.mc3.on7_2.note.0.i0.Bm1o4",
+        "nt.ev.mov_1.piano.s1.v1.mc4.on0_1.note.0.i0.Bm1o4",
+        "nt.ev.mov_1.piano.s1.v1.mc4.on1_2.note.0.i0.Em1o4",
+        "nt.ev.mov_1.piano.s1.v1.mc4.on1_1.note.0.i0.Fn0o4",
+        "nt.ev.mov_1.piano.s1.v1.mc4.on4_3.note.0.i0.Gn0o4",
+        "nt.ev.mov_1.piano.s1.v1.mc4.on5_3.note.0.i0.Am1o4",
+        "nt.ev.mov_1.piano.s1.v1.mc4.on2_1.note.0.i0.Cn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc4.on5_2.note.0.i0.Am1o4",
+        "nt.ev.mov_1.piano.s1.v1.mc4.on3_1.note.0.i0.Bm1o4"
+      ],
+      "part_id": "piano",
+      "seed_id": "seed.op26n01.A",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "analytical_description": "Five repeated eighth-note pedal tones followed by 1/6+1/3 neighbor turn and leap (mc=8).",
+      "event_ids": [
+        "ev.mov_1.piano.s1.v1.mc8.on0_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc8.on1_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc8.on1_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc8.on3_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc8.on2_1.chord.0",
+        "ev.mov_1.piano.s1.v1.mc8.on5_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc8.on8_3.note.0",
+        "ev.mov_1.piano.s1.v1.mc8.on3_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc8.on7_2.note.0"
+      ],
+      "family_name": "Repeated-Tone Dotted-Triplet Turn Cell",
+      "min_composite_similarity": 0.75,
+      "motif_family_id": "MOTIF_OP26N01_B_REPEATED_TURN",
+      "note_ids": [
+        "nt.ev.mov_1.piano.s1.v1.mc8.on0_1.note.0.i0.Bm1o5",
+        "nt.ev.mov_1.piano.s1.v1.mc8.on1_2.note.0.i0.Bm1o5",
+        "nt.ev.mov_1.piano.s1.v1.mc8.on1_1.note.0.i0.Bm1o5",
+        "nt.ev.mov_1.piano.s1.v1.mc8.on3_2.note.0.i0.Bm1o5",
+        "nt.ev.mov_1.piano.s1.v1.mc8.on2_1.chord.0.i1.Bm1o5",
+        "nt.ev.mov_1.piano.s1.v1.mc8.on5_2.note.0.i0.An0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc8.on8_3.note.0.i0.Gn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc8.on3_1.note.0.i0.Bm1o5",
+        "nt.ev.mov_1.piano.s1.v1.mc8.on7_2.note.0.i0.Fn0o5"
+      ],
+      "part_id": "piano",
+      "seed_id": "seed.op26n01.B",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "analytical_description": "Syncopated offbeat head descending through repeated 16th-note fourths/fifths (mc=19).",
+      "event_ids": [
+        "ev.mov_1.piano.s1.v1.mc19.on1_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on1_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on5_4.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on3_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on7_4.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on2_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on9_4.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on5_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on11_4.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on3_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on13_4.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on7_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc19.on15_4.note.0"
+      ],
+      "family_name": "Middle-Section Cascading Fifths",
+      "min_composite_similarity": 0.75,
+      "motif_family_id": "MOTIF_OP26N01_C_FIFTH_CASCADE",
+      "note_ids": [
+        "nt.ev.mov_1.piano.s1.v1.mc19.on1_2.note.0.i0.Bm1o4",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on1_1.note.0.i0.Bm1o4",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on5_4.note.0.i0.Fn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on3_2.note.0.i0.Fn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on7_4.note.0.i0.Fn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on2_1.note.0.i0.Fn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on9_4.note.0.i0.Cn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on5_2.note.0.i0.Cn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on11_4.note.0.i0.Cn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on3_1.note.0.i0.Cn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on13_4.note.0.i0.Gn0o4",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on7_2.note.0.i0.Gn0o4",
+        "nt.ev.mov_1.piano.s1.v1.mc19.on15_4.note.0.i0.Gn0o4"
+      ],
+      "part_id": "piano",
+      "seed_id": "seed.op26n01.C",
+      "staff_number": 1,
+      "voice_id": "1"
+    },
+    {
+      "analytical_description": "Offbeat quarter-eighth-eighth-quarter-eighth upper-neighbor arch descending a fourth (mc=23).",
+      "event_ids": [
+        "ev.mov_1.piano.s1.v1.mc23.on1_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc23.on3_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc23.on2_1.note.0",
+        "ev.mov_1.piano.s1.v1.mc23.on5_2.note.0",
+        "ev.mov_1.piano.s1.v1.mc23.on7_2.note.0"
+      ],
+      "family_name": "Syncopated Neighbor Arch",
+      "min_composite_similarity": 0.78,
+      "motif_family_id": "MOTIF_OP26N01_D_SYNCOPATED_ARCH",
+      "note_ids": [
+        "nt.ev.mov_1.piano.s1.v1.mc23.on1_2.note.0.i0.Dn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc23.on3_2.note.0.i0.Em1o5",
+        "nt.ev.mov_1.piano.s1.v1.mc23.on2_1.note.0.i0.Dn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc23.on5_2.note.0.i0.Cn0o5",
+        "nt.ev.mov_1.piano.s1.v1.mc23.on7_2.note.0.i0.Gn0o4"
+      ],
+      "part_id": "piano",
+      "seed_id": "seed.op26n01.D",
+      "staff_number": 1,
+      "voice_id": "1"
+    }
+  ],
+  "source_file_sha256": "5c1514755ae4f5be1d0babc1dd8c0abd04ccae8571f067c25fcf03fbc74306f3",
+  "work_id": "MEDTNER_OP26_NO1"
+}

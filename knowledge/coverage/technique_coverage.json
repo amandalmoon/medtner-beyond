@@ -1,23 +1,26 @@
 {
-  "derived_from_knowledge_tree_sha256": "85bba28c7915a90f4af2243b47711ee5095ad0cfcfb2739c4bd93d0cf061718e",
+  "derived_from_knowledge_tree_sha256": "1d91cba03259ae370e61e4402d8d633b46f1bdce64cc7853411e88e122e4d809",
   "orthogonal_axis_counts": {
     "code_implementation": {
-      "not_started": 18
+      "not_started": 17,
+      "prototype": 1
     },
     "literature_verification": {
       "not_applicable": 1,
       "unverified": 17
     },
     "regression_verification": {
-      "untested": 18
+      "unit_tested": 1,
+      "untested": 17
     },
     "score_verification": {
       "not_applicable": 1,
       "unverified": 17
     },
     "source_accessibility": {
+      "available": 1,
       "not_applicable": 1,
-      "unknown": 17
+      "unknown": 16
     }
   },
   "project_completion_claim_permitted": false,
@@ -292,22 +295,22 @@
     },
     {
       "category": "theme_motif",
-      "counterexample_count": 0,
+      "counterexample_count": 1,
       "coverage": {
-        "code_implementation": "not_started",
+        "code_implementation": "prototype",
         "literature_verification": "unverified",
-        "regression_verification": "untested",
+        "regression_verification": "unit_tested",
         "score_verification": "unverified",
-        "source_accessibility": "unknown"
+        "source_accessibility": "available"
       },
-      "detector_count": 0,
+      "detector_count": 1,
       "generator_count": 0,
       "is_engineering_construct": false,
       "name": "Motive Kernel Germination",
       "qualifying_evidence_count": 0,
       "supporting_evidence_count": 0,
       "technique_id": "theme.motive_kernel_germination",
-      "test_count": 0
+      "test_count": 1
     },
     {
       "category": "tonality",
@@ -369,7 +372,7 @@
   ],
   "totals": {
     "claims_registered": 0,
-    "counterexamples_registered": 0,
+    "counterexamples_registered": 1,
     "editions_registered": 1,
     "sources_registered": 1,
     "techniques_registered": 18,

@@ -11,7 +11,11 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from medtner import CANONICAL_SCORE_SCHEMA_VERSION, KNOWLEDGE_LEDGER_SCHEMA_VERSION
+from medtner import (
+    CANONICAL_SCORE_SCHEMA_VERSION,
+    KNOWLEDGE_LEDGER_SCHEMA_VERSION,
+    MOTIF_LINEAGE_SCHEMA_VERSION,
+)
 from medtner.exceptions import SchemaValidationError
 from medtner.knowledge.models import (
     CounterexampleRecord,
@@ -194,9 +198,18 @@ def generate_json_schemas() -> dict[str, dict[str, Any]]:
         f"https://medtner-beyond.local/schemas/knowledge_ledger/{KNOWLEDGE_LEDGER_SCHEMA_VERSION}"
     )
 
+    from medtner.motif.models import MotifLineageArtifact
+
+    motif_schema = MotifLineageArtifact.model_json_schema()
+    motif_schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+    motif_schema["$id"] = (
+        f"https://medtner-beyond.local/schemas/motif_lineage/{MOTIF_LINEAGE_SCHEMA_VERSION}"
+    )
+
     return {
         "canonical_score.schema.json": score_schema,
         "knowledge_ledger.schema.json": ledger_schema,
+        "motif_lineage.schema.json": motif_schema,
     }
 
 

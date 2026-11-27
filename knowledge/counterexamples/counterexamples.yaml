@@ -1,3 +1,18 @@
 # Canonical Counterexamples Registry (SSOT)
 # Records verified passages or statements that bound or qualify a compositional rule.
-counterexamples: []
+counterexamples:
+  - counterexample_id: CX_OP26_NO1_ACCOMP_TRIPLET_COLLISION
+    technique_id: theme.motive_kernel_germination
+    work_id: MEDTNER_OP26_NO1
+    edition_id: ED_OP26_NO1_DCML_V2_3
+    score_location_id: LOC_OP26_NO1_ACCOMP_TRAP_MC2
+    source_id: SRC_DCML_TALES_V2_3_OP26N01
+    source_locator: "MS3/op26n01.mscx, Staff 2 Voice 1, mc=2 (mn=1)"
+    description: >-
+      Rolling 1/3-qn bass triplet accompaniment (Eb2-Bb2-G3-Ab3-Bb3-C4...) shares 3-note stepwise
+      diatonic cells ([+1, +1] at 1/3 qn) and coarse contour overlap with the primary lyrical seed
+      (mc=3..4), yet enters as non-thematic harmonic figuration before the theme appears.
+    rule_qualification: >-
+      Do not classify isochronous accompaniment figuration or generic scalar runs as motivic kernel
+      germination solely from short diatonic step sub-cells without rhythmic differentiation or
+      exact intervallic identity.

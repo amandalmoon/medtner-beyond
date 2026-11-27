@@ -23,7 +23,7 @@ import pytest
 from pydantic import ValidationError
 
 from medtner.config import ProjectPaths
-from medtner.corpus.pipeline import load_canonical_score
+from medtner.corpus.pipeline import load_canonical_score, run_vertical_slice_pipeline
 from medtner.rendering.musescore import render_score
 from medtner.score.diagnostics import FUNCTIONAL_ELEMENT_CLASSIFICATION
 from medtner.score.inventory import (
@@ -65,6 +65,34 @@ from medtner.score.musicxml_io import (
 from medtner.score.roundtrip import compare_canonical_scores
 
 SYNTH_HASH = "c" * 64
+
+
+def _get_or_build_op26n01_artifacts(paths: ProjectPaths, fallback_dir: Path) -> tuple[Path, Path, Path, Path]:
+    """Return existing Op. 26 No. 1 derived artifacts or materialize into fallback_dir on clean checkout."""
+    can_path = paths.canonical_scores_dir / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json"
+    xml_path = paths.artifacts_dir / "musicxml/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.musicxml"
+    mid_path = paths.artifacts_dir / "midi/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.mid"
+    rt_path = paths.reports_dir / "MEDTNER_OP26_NO1_roundtrip_report.json"
+    if can_path.is_file() and xml_path.is_file() and mid_path.is_file() and rt_path.is_file():
+        return can_path, xml_path, mid_path, rt_path
+
+    raw_mscx = paths.raw_dir / "dcml_medtner_tales_v2_3/op26n01.mscx"
+    t_can = fallback_dir / "op26n01.canonical.json"
+    t_xml = fallback_dir / "op26n01.musicxml"
+    t_mid = fallback_dir / "op26n01.mid"
+    t_rt = fallback_dir / "op26n01_roundtrip.json"
+    run_vertical_slice_pipeline(
+        input_score_path=raw_mscx,
+        work_id="MEDTNER_OP26_NO1",
+        edition_id="ED_OP26_NO1_DCML_V2_3",
+        score_version_id="dcml_medtner_tales@v2.3:1d2e58ba:MS3/op26n01.mscx",
+        source_relpath="dcml_medtner_tales_v2_3/op26n01.mscx",
+        canonical_out_path=t_can,
+        musicxml_out_path=t_xml,
+        roundtrip_report_out_path=t_rt,
+        midi_out_path=t_mid,
+    )
+    return t_can, t_xml, t_mid, t_rt
 
 
 def _witness(part_id: str, staff: int, voice: str, mc: int, mn: str, onset: str) -> EditionWitnessLocator:
@@ -343,9 +371,7 @@ def test_op26n01_ottava_four_way_collation_and_feature_inventory_and_ms3_oracle(
     """Cross-verify Op. 26 No. 1 across raw MSCX, CanonicalScore, MusicXML 4.0 XSD, ms3 oracle, and MuseScore MIDI."""
     paths = ProjectPaths.from_root()
     raw_mscx = paths.raw_dir / "dcml_medtner_tales_v2_3/op26n01.mscx"
-    can_path = paths.canonical_scores_dir / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json"
-    xml_path = paths.artifacts_dir / "musicxml/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.musicxml"
-    mid_path = paths.artifacts_dir / "midi/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.mid"
+    can_path, xml_path, mid_path, _ = _get_or_build_op26n01_artifacts(paths, tmp_path)
 
     canonical = load_canonical_score(can_path)
     xsd_res = validate_musicxml_4_0_xsd(xml_path)
@@ -387,7 +413,7 @@ def test_op26n01_ottava_four_way_collation_and_feature_inventory_and_ms3_oracle(
     assert otv_coll["max_sounding_midi_exported_musicxml"] == 103
 
 
-def test_functional_loss_classification_beams_accidentals_stems_cross_staff_and_dcml_harmony_separation() -> None:
+def test_functional_loss_classification_beams_accidentals_stems_cross_staff_and_dcml_harmony_separation(tmp_path: Path) -> None:
     """Ensure Beam, Accidental, StemDirection, and staffMove are preserved_semantic and never engraving_only."""
     for elem in ("Ottava", "Beam", "BeamMode", "Accidental", "StemDirection", "staffMove"):
         assert FUNCTIONAL_ELEMENT_CLASSIFICATION[elem] == "preserved_semantic"
@@ -395,9 +421,8 @@ def test_functional_loss_classification_beams_accidentals_stems_cross_staff_and_
     assert FUNCTIONAL_ELEMENT_CLASSIFICATION["offset"] == "pure_graphical_engraving_stripped"
 
     paths = ProjectPaths.from_root()
-    canonical = load_canonical_score(
-        paths.canonical_scores_dir / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json"
-    )
+    can_path, _, _, _ = _get_or_build_op26n01_artifacts(paths, tmp_path)
+    canonical = load_canonical_score(can_path)
     assert canonical.diagnostics is not None
     eng_keys = set(canonical.diagnostics.engraving_only_tag_counts.keys())
     for forbidden in ("Beam", "BeamMode", "Accidental", "StemDirection", "staffMove", "Ottava", "LayoutBreak"):
@@ -959,12 +984,11 @@ def test_canonical_score_v1_0_to_v1_1_migration_and_stable_event_note_ids() -> N
     assert reconstructed.movements[0].hairpin_spans[0].start_event_id == expected_ev0_id
 
 
-def test_manual_collation_of_op26n01_complex_passages() -> None:
+def test_manual_collation_of_op26n01_complex_passages(tmp_path: Path) -> None:
     """Manual spot-check of Op. 26 No. 1 complex passages (mc=1..2, 15..16, 37..38, 45..46) against raw source."""
     paths = ProjectPaths.from_root()
-    score = load_canonical_score(
-        paths.canonical_scores_dir / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json"
-    )
+    can_path, _, _, rt_path = _get_or_build_op26n01_artifacts(paths, tmp_path)
+    score = load_canonical_score(can_path)
     measures = score.movements[0].measures
 
     # 1. Opening pickup (mc=1, mn="0") & bar 1 (mc=2, mn="1"): Eb4+Bb4 open fifth call over triplet bass
@@ -1027,8 +1051,6 @@ def test_manual_collation_of_op26n01_complex_passages() -> None:
     assert climax_note.sounding_pitch.midi_number == 103
 
     # Verify 13 formal dimension specifications are emitted in round-trip report
-    rt_report_json = json.loads(
-        (paths.reports_dir / "MEDTNER_OP26_NO1_roundtrip_report.json").read_text(encoding="utf-8")
-    )
+    rt_report_json = json.loads(rt_path.read_text(encoding="utf-8"))
     assert len(rt_report_json["dimension_specifications"]) == 13
     assert all(d["mismatch_count"] == 0 for d in rt_report_json["dimension_specifications"])

@@ -1,0 +1,807 @@
+{
+  "$defs": {
+    "BenchmarkEvaluationMetrics": {
+      "additionalProperties": false,
+      "description": "Precision, recall, F1, and trap-rejection metrics against a labeled benchmark.",
+      "properties": {
+        "benchmark_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Benchmark Id",
+          "type": "string"
+        },
+        "evaluated_candidates_count": {
+          "minimum": 0,
+          "title": "Evaluated Candidates Count",
+          "type": "integer"
+        },
+        "f1_score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "F1 Score",
+          "type": "number"
+        },
+        "false_negatives": {
+          "minimum": 0,
+          "title": "False Negatives",
+          "type": "integer"
+        },
+        "false_positives": {
+          "minimum": 0,
+          "title": "False Positives",
+          "type": "integer"
+        },
+        "ground_truth_positive_count": {
+          "minimum": 0,
+          "title": "Ground Truth Positive Count",
+          "type": "integer"
+        },
+        "labeled_false_positive_trap_count": {
+          "minimum": 0,
+          "title": "Labeled False Positive Trap Count",
+          "type": "integer"
+        },
+        "leaked_trap_case_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Leaked Trap Case Ids",
+          "type": "array"
+        },
+        "matched_case_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Matched Case Ids",
+          "type": "array"
+        },
+        "missed_positive_case_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missed Positive Case Ids",
+          "type": "array"
+        },
+        "precision": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Precision",
+          "type": "number"
+        },
+        "recall": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Recall",
+          "type": "number"
+        },
+        "traps_correctly_rejected": {
+          "minimum": 0,
+          "title": "Traps Correctly Rejected",
+          "type": "integer"
+        },
+        "traps_leaked_as_candidates": {
+          "minimum": 0,
+          "title": "Traps Leaked As Candidates",
+          "type": "integer"
+        },
+        "true_positives": {
+          "minimum": 0,
+          "title": "True Positives",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "benchmark_id",
+        "evaluated_candidates_count",
+        "ground_truth_positive_count",
+        "labeled_false_positive_trap_count",
+        "true_positives",
+        "false_positives",
+        "false_negatives",
+        "traps_correctly_rejected",
+        "traps_leaked_as_candidates",
+        "precision",
+        "recall",
+        "f1_score"
+      ],
+      "title": "BenchmarkEvaluationMetrics",
+      "type": "object"
+    },
+    "MotifContext": {
+      "additionalProperties": false,
+      "description": "Comprehensive pitch, interval, rhythm, meter, voice, staff, harmony, slur, beam, and register context.",
+      "properties": {
+        "active_slur_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Active Slur Ids",
+          "type": "array"
+        },
+        "articulations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Articulations",
+          "type": "array"
+        },
+        "beam_states": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Beam States",
+          "type": "array"
+        },
+        "chromatic_intervals": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Chromatic Intervals",
+          "type": "array"
+        },
+        "contour_parsons": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Contour Parsons",
+          "type": "array"
+        },
+        "diatonic_intervals": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Diatonic Intervals",
+          "type": "array"
+        },
+        "durations_qn": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Durations Qn",
+          "type": "array"
+        },
+        "external_dcml_harmony_context": {
+          "items": {
+            "type": "string"
+          },
+          "title": "External Dcml Harmony Context",
+          "type": "array"
+        },
+        "ioi_qn": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ioi Qn",
+          "type": "array"
+        },
+        "metric_onset_in_measure_qn": {
+          "minLength": 1,
+          "title": "Metric Onset In Measure Qn",
+          "type": "string"
+        },
+        "midi_pitches": {
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Midi Pitches",
+          "type": "array"
+        },
+        "normalized_duration_ratios": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Normalized Duration Ratios",
+          "type": "array"
+        },
+        "ottava_shifts": {
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Ottava Shifts",
+          "type": "array"
+        },
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "phrase_slur_coverage_ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Phrase Slur Coverage Ratio",
+          "type": "number"
+        },
+        "register_max_midi": {
+          "title": "Register Max Midi",
+          "type": "integer"
+        },
+        "register_min_midi": {
+          "title": "Register Min Midi",
+          "type": "integer"
+        },
+        "register_span_semitones": {
+          "minimum": 0,
+          "title": "Register Span Semitones",
+          "type": "integer"
+        },
+        "sounding_pitches": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Sounding Pitches",
+          "type": "array"
+        },
+        "spans_barline": {
+          "default": false,
+          "title": "Spans Barline",
+          "type": "boolean"
+        },
+        "staff_notated_pitches": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Staff Notated Pitches",
+          "type": "array"
+        },
+        "staff_number": {
+          "minimum": 1,
+          "title": "Staff Number",
+          "type": "integer"
+        },
+        "stem_directions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Stem Directions",
+          "type": "array"
+        },
+        "time_signature": {
+          "minLength": 1,
+          "title": "Time Signature",
+          "type": "string"
+        },
+        "voice_id": {
+          "minLength": 1,
+          "title": "Voice Id",
+          "type": "string"
+        },
+        "written_pitches": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Written Pitches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "written_pitches",
+        "sounding_pitches",
+        "staff_notated_pitches",
+        "midi_pitches",
+        "ottava_shifts",
+        "durations_qn",
+        "normalized_duration_ratios",
+        "time_signature",
+        "metric_onset_in_measure_qn",
+        "part_id",
+        "staff_number",
+        "voice_id",
+        "register_min_midi",
+        "register_max_midi",
+        "register_span_semitones",
+        "phrase_slur_coverage_ratio"
+      ],
+      "title": "MotifContext",
+      "type": "object"
+    },
+    "MotifFalsePositiveRecord": {
+      "additionalProperties": false,
+      "description": "Explicit counterexample / false-positive record preventing accompaniment or scale over-claiming.",
+      "properties": {
+        "category": {
+          "enum": [
+            "accompaniment_figuration_collision",
+            "generic_scalar_passage",
+            "non_thematic_chordal_repetition",
+            "cross_phrase_boundary_artifact"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "event_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Event Ids",
+          "type": "array"
+        },
+        "matched_surface_features": {
+          "additionalProperties": true,
+          "title": "Matched Surface Features",
+          "type": "object"
+        },
+        "measure_mc_end": {
+          "minimum": 1,
+          "title": "Measure Mc End",
+          "type": "integer"
+        },
+        "measure_mc_start": {
+          "minimum": 1,
+          "title": "Measure Mc Start",
+          "type": "integer"
+        },
+        "measure_printed_end": {
+          "minLength": 1,
+          "title": "Measure Printed End",
+          "type": "string"
+        },
+        "measure_printed_start": {
+          "minLength": 1,
+          "title": "Measure Printed Start",
+          "type": "string"
+        },
+        "motif_family_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Motif Family Id",
+          "type": "string"
+        },
+        "note_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Note Ids",
+          "type": "array"
+        },
+        "parent_seed_occurrence_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Parent Seed Occurrence Id",
+          "type": "string"
+        },
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "rejection_rationale": {
+          "minLength": 1,
+          "title": "Rejection Rationale",
+          "type": "string"
+        },
+        "review_status": {
+          "const": "rejected_false_positive",
+          "default": "rejected_false_positive",
+          "title": "Review Status",
+          "type": "string"
+        },
+        "staff_number": {
+          "minimum": 1,
+          "title": "Staff Number",
+          "type": "integer"
+        },
+        "voice_id": {
+          "minLength": 1,
+          "title": "Voice Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_id",
+        "motif_family_id",
+        "parent_seed_occurrence_id",
+        "category",
+        "measure_mc_start",
+        "measure_mc_end",
+        "measure_printed_start",
+        "measure_printed_end",
+        "part_id",
+        "staff_number",
+        "voice_id",
+        "event_ids",
+        "note_ids",
+        "rejection_rationale"
+      ],
+      "title": "MotifFalsePositiveRecord",
+      "type": "object"
+    },
+    "MotifOccurrence": {
+      "additionalProperties": false,
+      "description": "Single motif seed or candidate occurrence anchored to stable event_ids, note_ids, and source locators.",
+      "properties": {
+        "analytical_note": {
+          "default": "",
+          "title": "Analytical Note",
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/$defs/MotifContext"
+        },
+        "detection_source": {
+          "enum": [
+            "manual_seed",
+            "automated_detector",
+            "independent_human_review"
+          ],
+          "title": "Detection Source",
+          "type": "string"
+        },
+        "edition_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Edition Id",
+          "type": "string"
+        },
+        "end_in_movement_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "event_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Event Ids",
+          "type": "array"
+        },
+        "measure_mc_end": {
+          "minimum": 1,
+          "title": "Measure Mc End",
+          "type": "integer"
+        },
+        "measure_mc_start": {
+          "minimum": 1,
+          "title": "Measure Mc Start",
+          "type": "integer"
+        },
+        "measure_printed_end": {
+          "minLength": 1,
+          "title": "Measure Printed End",
+          "type": "string"
+        },
+        "measure_printed_start": {
+          "minLength": 1,
+          "title": "Measure Printed Start",
+          "type": "string"
+        },
+        "motif_family_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Motif Family Id",
+          "type": "string"
+        },
+        "note_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Note Ids",
+          "type": "array"
+        },
+        "occurrence_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Occurrence Id",
+          "type": "string"
+        },
+        "onset_start_in_measure_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "onset_start_in_movement_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "review_status": {
+          "enum": [
+            "curated_seed",
+            "candidate",
+            "human_reviewed_confirmed",
+            "rejected_false_positive"
+          ],
+          "title": "Review Status",
+          "type": "string"
+        },
+        "score_version_id": {
+          "minLength": 1,
+          "title": "Score Version Id",
+          "type": "string"
+        },
+        "source_file_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source File Sha256"
+        },
+        "work_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Work Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "occurrence_id",
+        "motif_family_id",
+        "work_id",
+        "edition_id",
+        "score_version_id",
+        "detection_source",
+        "review_status",
+        "event_ids",
+        "note_ids",
+        "measure_mc_start",
+        "measure_mc_end",
+        "measure_printed_start",
+        "measure_printed_end",
+        "onset_start_in_measure_qn",
+        "onset_start_in_movement_qn",
+        "end_in_movement_qn",
+        "context"
+      ],
+      "title": "MotifOccurrence",
+      "type": "object"
+    },
+    "RationalTime": {
+      "additionalProperties": false,
+      "description": "Exact rational quarter-note duration or offset (never floating point).",
+      "properties": {
+        "den": {
+          "exclusiveMinimum": 0,
+          "title": "Den",
+          "type": "integer"
+        },
+        "num": {
+          "title": "Num",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "title": "RationalTime",
+      "type": "object"
+    },
+    "TransformationEdge": {
+      "additionalProperties": false,
+      "description": "Directed parent -> child developmental lineage edge with explicit evidence and candidate status.",
+      "properties": {
+        "child_occurrence_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Child Occurrence Id",
+          "type": "string"
+        },
+        "detection_source": {
+          "default": "automated_detector",
+          "enum": [
+            "manual_seed",
+            "automated_detector",
+            "independent_human_review"
+          ],
+          "title": "Detection Source",
+          "type": "string"
+        },
+        "edge_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "evidence_summary": {
+          "minLength": 1,
+          "title": "Evidence Summary",
+          "type": "string"
+        },
+        "motif_family_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Motif Family Id",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        },
+        "parent_occurrence_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Parent Occurrence Id",
+          "type": "string"
+        },
+        "review_status": {
+          "default": "candidate",
+          "enum": [
+            "curated_seed",
+            "candidate",
+            "human_reviewed_confirmed",
+            "rejected_false_positive"
+          ],
+          "title": "Review Status",
+          "type": "string"
+        },
+        "similarity_scores": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Similarity Scores",
+          "type": "object"
+        },
+        "transformation_types": {
+          "items": {
+            "enum": [
+              "exact_recurrence",
+              "exact_transposition",
+              "tonal_diatonic_transposition",
+              "registral_octave_shift",
+              "modal_inflection",
+              "inversion",
+              "rhythmic_augmentation",
+              "rhythmic_diminution",
+              "metric_displacement",
+              "voice_exchange_inner_voice",
+              "fragmentation",
+              "contour_variant"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Transformation Types",
+          "type": "array"
+        }
+      },
+      "required": [
+        "edge_id",
+        "motif_family_id",
+        "parent_occurrence_id",
+        "child_occurrence_id",
+        "transformation_types",
+        "evidence_summary"
+      ],
+      "title": "TransformationEdge",
+      "type": "object"
+    }
+  },
+  "$id": "https://medtner-beyond.local/schemas/motif_lineage/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Deterministic serialized motif lineage graph artifact with strict scope and provenance guards.",
+  "properties": {
+    "active_repeat_volta_jump_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Active Repeat Volta Jump Count",
+      "type": "integer"
+    },
+    "applicability_scope": {
+      "additionalProperties": true,
+      "title": "Applicability Scope",
+      "type": "object"
+    },
+    "benchmark_evaluation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BenchmarkEvaluationMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "candidate_occurrences": {
+      "items": {
+        "$ref": "#/$defs/MotifOccurrence"
+      },
+      "title": "Candidate Occurrences",
+      "type": "array"
+    },
+    "canonical_score_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Canonical Score Sha256"
+    },
+    "edition_id": {
+      "pattern": "^[A-Za-z0-9_.:-]+$",
+      "title": "Edition Id",
+      "type": "string"
+    },
+    "false_positives_and_counterexamples": {
+      "items": {
+        "$ref": "#/$defs/MotifFalsePositiveRecord"
+      },
+      "title": "False Positives And Counterexamples",
+      "type": "array"
+    },
+    "four_way_sample_collation": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Four Way Sample Collation",
+      "type": "array"
+    },
+    "graph_topology_summary": {
+      "additionalProperties": true,
+      "title": "Graph Topology Summary",
+      "type": "object"
+    },
+    "schema_name": {
+      "const": "medtner.motif_lineage",
+      "default": "medtner.motif_lineage",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "score_version_id": {
+      "minLength": 1,
+      "title": "Score Version Id",
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "$ref": "#/$defs/MotifOccurrence"
+      },
+      "minItems": 1,
+      "title": "Seeds",
+      "type": "array"
+    },
+    "source_file_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source File Sha256"
+    },
+    "transformation_edges": {
+      "items": {
+        "$ref": "#/$defs/TransformationEdge"
+      },
+      "title": "Transformation Edges",
+      "type": "array"
+    },
+    "work_id": {
+      "pattern": "^[A-Za-z0-9_.:-]+$",
+      "title": "Work Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "work_id",
+    "edition_id",
+    "score_version_id",
+    "applicability_scope",
+    "seeds",
+    "graph_topology_summary"
+  ],
+  "title": "MotifLineageArtifact",
+  "type": "object"
+}

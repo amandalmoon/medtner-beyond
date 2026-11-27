@@ -37,3 +37,5 @@ artifacts/synthetic_smoke/*
 !artifacts/synthetic_smoke/.gitkeep
 artifacts/reports/*
 !artifacts/reports/.gitkeep
+artifacts/motif/*
+!artifacts/motif/.gitkeep

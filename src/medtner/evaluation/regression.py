@@ -15,6 +15,7 @@ from typing import Any
 from medtner import (
     CANONICAL_SCORE_SCHEMA_VERSION,
     KNOWLEDGE_LEDGER_SCHEMA_VERSION,
+    MOTIF_LINEAGE_SCHEMA_VERSION,
     SQLITE_INDEX_SCHEMA_VERSION,
     __version__,
 )
@@ -514,9 +515,31 @@ def run_regression_gate(
 
     roundtrip_and_oracle = _collect_roundtrip_and_oracle_summaries(paths)
 
+    motif_evidence: dict[str, Any] = {"available": False}
+    motif_json_path = paths.artifacts_dir / "motif/MEDTNER_OP26_NO1_motif_lineage.json"
+    if motif_json_path.is_file():
+        m_data = json.loads(motif_json_path.read_text(encoding="utf-8"))
+        motif_evidence = {
+            "available": True,
+            "work_id": m_data.get("work_id"),
+            "edition_id": m_data.get("edition_id"),
+            "active_repeat_volta_jump_count": m_data.get("active_repeat_volta_jump_count"),
+            "generalization_to_medtner_corpus_permitted": m_data.get(
+                "applicability_scope", {}
+            ).get("generalization_to_medtner_corpus_permitted"),
+            "seeds_count": len(m_data.get("seeds", [])),
+            "candidate_occurrences_count": len(m_data.get("candidate_occurrences", [])),
+            "transformation_edges_count": len(m_data.get("transformation_edges", [])),
+            "false_positives_recorded": len(m_data.get("false_positives_and_counterexamples", [])),
+            "benchmark_evaluation": m_data.get("benchmark_evaluation"),
+            "four_way_sample_collation_all_passed": all(
+                x.get("passed") for x in m_data.get("four_way_sample_collation", [])
+            ),
+        }
+
     report: dict[str, Any] = {
         "schema_name": "medtner.regression_gate_report",
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "gate_id": gate_id,
         "gate_passed": overall_passed,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -530,6 +553,7 @@ def run_regression_gate(
         "schema_versions": {
             "canonical_score": CANONICAL_SCORE_SCHEMA_VERSION,
             "knowledge_ledger": KNOWLEDGE_LEDGER_SCHEMA_VERSION,
+            "motif_lineage": MOTIF_LINEAGE_SCHEMA_VERSION,
             "sqlite_index": SQLITE_INDEX_SCHEMA_VERSION,
         },
         "ssot_hashes": {
@@ -539,6 +563,7 @@ def run_regression_gate(
         },
         "migration_verification": migration_summary,
         "score_verification_evidence": roundtrip_and_oracle,
+        "motif_lineage_evidence": motif_evidence,
         "checks": checks,
         "pytest_summary": pytest_summary,
         "artifact_hashes": artifact_hashes,

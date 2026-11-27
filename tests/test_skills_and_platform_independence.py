@@ -36,8 +36,8 @@ def test_all_active_skills_have_implemented_and_runnable_python_modules() -> Non
     assert skills_root.is_dir()
 
     skill_dirs = sorted(p for p in skills_root.iterdir() if p.is_dir())
-    assert len(skill_dirs) == 5, (
-        f"Expected exactly 5 implemented skills (MB-001 + MB-002), found {[p.name for p in skill_dirs]}"
+    assert len(skill_dirs) == 6, (
+        f"Expected exactly 6 implemented skills (MB-001 + MB-002.1 + MB-003), found {[p.name for p in skill_dirs]}"
     )
 
     module_pattern = re.compile(r"python\s+-m\s+([a-zA-Z0-9_.]+)")

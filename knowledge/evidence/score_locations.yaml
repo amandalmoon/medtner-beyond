@@ -1,3 +1,32 @@
 # Canonical Score Locations (SSOT)
 # Every entry requires work_id, edition_id, score_version_id, monotonic measure_mc, and printed measure string.
-score_locations: []
+score_locations:
+  - location_id: LOC_OP26_NO1_SEED_A_MC3_4
+    work_id: MEDTNER_OP26_NO1
+    edition_id: ED_OP26_NO1_DCML_V2_3
+    score_version_id: "dcml_medtner_tales@v2.3:1d2e58ba:MS3/op26n01.mscx"
+    movement_id: mov_1
+    part_id: piano
+    staff_number: 1
+    voice_id: "1"
+    measure_mc_start: 3
+    measure_mc_end: 4
+    measure_printed_start: "2"
+    measure_printed_end: "3"
+    beat_offset_start_qn: "7/2"
+    beat_offset_end_qn: "7/2"
+
+  - location_id: LOC_OP26_NO1_ACCOMP_TRAP_MC2
+    work_id: MEDTNER_OP26_NO1
+    edition_id: ED_OP26_NO1_DCML_V2_3
+    score_version_id: "dcml_medtner_tales@v2.3:1d2e58ba:MS3/op26n01.mscx"
+    movement_id: mov_1
+    part_id: piano
+    staff_number: 2
+    voice_id: "1"
+    measure_mc_start: 2
+    measure_mc_end: 2
+    measure_printed_start: "1"
+    measure_printed_end: "1"
+    beat_offset_start_qn: "0/1"
+    beat_offset_end_qn: "4/1"
