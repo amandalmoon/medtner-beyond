@@ -1,4 +1,4 @@
-"""Versioned CanonicalScore schema (v1.1.0) supporting solo, chamber, concerto, and symphonic scores."""
+"""Versioned CanonicalScore schema (v1.1.0) with 4-way pitch, spans, beams, accidentals, and stable IDs."""
 
 from __future__ import annotations
 
@@ -67,6 +67,24 @@ GraceType = Literal[
     "grace32",
     "grace",
 ]
+
+BeamState = Literal[
+    "none",
+    "auto",
+    "begin",
+    "continue",
+    "end",
+    "no_beam",
+]
+
+OttavaSubtype = Literal["8va", "8vb", "15ma", "15mb"]
+
+OTTAVA_SUBTYPE_TO_OCTAVES: dict[str, int] = {
+    "8va": 1,
+    "8vb": -1,
+    "15ma": 2,
+    "15mb": -2,
+}
 
 
 class ScoreStrictModel(BaseModel):
@@ -159,6 +177,55 @@ class PitchSpec(ScoreStrictModel):
         return PitchSpec(step=target_step, alter=target_alter, octave=target_octave)
 
 
+def make_stable_event_id(
+    *,
+    movement_id: str,
+    part_id: str,
+    staff_number: int,
+    voice_id: str,
+    measure_mc: int,
+    onset_qn: RationalTime,
+    kind: str,
+    ordinal_at_onset: int = 0,
+) -> str:
+    """Build a coordinate-addressed deterministic event ID invariant under re-serialization."""
+    safe_v = "".join(ch if ch.isalnum() or ch in "_-" else "_" for ch in voice_id)
+    onset_tok = f"{onset_qn.num}_{onset_qn.den}"
+    return (
+        f"ev.{movement_id}.{part_id}.s{staff_number}.v{safe_v}."
+        f"mc{measure_mc}.on{onset_tok}.{kind}.{ordinal_at_onset}"
+    )
+
+
+def make_stable_note_id(event_id: str, atom_index: int, written_pitch: PitchSpec) -> str:
+    """Build a deterministic chord-internal note ID."""
+    alt_tok = (
+        f"p{written_pitch.alter}"
+        if written_pitch.alter > 0
+        else f"m{abs(written_pitch.alter)}"
+        if written_pitch.alter < 0
+        else "n0"
+    )
+    oct_tok = f"o{written_pitch.octave}" if written_pitch.octave >= 0 else f"om{abs(written_pitch.octave)}"
+    return f"nt.{event_id}.i{atom_index}.{written_pitch.step}{alt_tok}{oct_tok}"
+
+
+class AccidentalDisplaySpec(ScoreStrictModel):
+    """Explicit, cautionary, or editorial accidental notation preserved from the source score."""
+
+    alter_name: str = Field(min_length=1)
+    role: Literal["explicit", "cautionary", "editorial"] = "explicit"
+    bracket_style: Literal["none", "parentheses", "brackets"] = "none"
+
+
+class ExternalHarmonyAnnotation(ScoreStrictModel):
+    """Verbatim external corpus harmony annotation separated from project functional analysis."""
+
+    corpus_source: str = Field(min_length=1)
+    raw_label: str = Field(min_length=1)
+    is_project_functional_interpretation: Literal[False] = False
+
+
 class TranspositionSpec(ScoreStrictModel):
     """Exact chromatic and diatonic transposition (sounding minus written)."""
 
@@ -195,7 +262,7 @@ class PartDefinition(ScoreStrictModel):
 
 
 class EditionWitnessLocator(ScoreStrictModel):
-    """Full provenance link from a canonical event to source hash, edition, part, voice, measure, and time."""
+    """Full provenance link from a canonical event/note to source hash, edition, part, voice, measure, and time."""
 
     edition_id: str = Field(pattern=ID_PATTERN)
     score_version_id: str = Field(min_length=1)
@@ -206,6 +273,7 @@ class EditionWitnessLocator(ScoreStrictModel):
     source_measure_mc: int = Field(ge=1)
     source_measure_printed: str = Field(min_length=1)
     source_onset_in_measure_qn: RationalTime | None = None
+    note_index_in_chord: int | None = Field(default=None, ge=0)
     source_page: int | None = Field(default=None, ge=1)
     source_system: int | None = Field(default=None, ge=1)
     source_bbox: tuple[float, float, float, float] | None = None
@@ -222,7 +290,7 @@ class TupletRatio(ScoreStrictModel):
 
 
 class SlurMarker(ScoreStrictModel):
-    """Explicit slur start/stop boundary supporting nested/overlapping slurs via number."""
+    """Event-attached slur boundary marker."""
 
     slur_id: str = Field(min_length=1)
     boundary: Literal["start", "stop"]
@@ -234,17 +302,130 @@ class HairpinMarker(ScoreStrictModel):
 
     kind: Literal["crescendo", "diminuendo", "stop"]
     number: int = Field(default=1, ge=1, le=8)
+    span_id: str | None = None
+
+
+class PedalMarker(ScoreStrictModel):
+    """Explicit pedal boundary marker preserving 1:1 source pedal starts/changes/stops."""
+
+    kind: Literal["start", "change", "stop"]
+    placement: Literal["before", "after"] = "after"
+    span_id: str | None = None
+
+
+class OttavaSpan(ScoreStrictModel):
+    """Lossless Ottava (8va/8vb/15ma/15mb) span with exact measure/onset and event endpoints."""
+
+    span_id: str = Field(pattern=ID_PATTERN)
+    part_id: str = Field(pattern=ID_PATTERN)
+    staff_number: int = Field(ge=1)
+    subtype: OttavaSubtype
+    octave_shift: int = Field(ge=-2, le=2)
+    start_measure_mc: int = Field(ge=1)
+    start_measure_printed: str = Field(min_length=1)
+    start_onset_qn: RationalTime
+    start_movement_onset_qn: RationalTime
+    start_event_id: str | None = None
+    end_measure_mc: int = Field(ge=1)
+    end_measure_printed: str = Field(min_length=1)
+    end_onset_qn: RationalTime
+    end_movement_onset_qn: RationalTime
+    end_event_id: str | None = None
+
+    @model_validator(mode="after")
+    def _validate_ottava_span(self) -> OttavaSpan:
+        expected_shift = OTTAVA_SUBTYPE_TO_OCTAVES[self.subtype]
+        if self.octave_shift != expected_shift:
+            raise ValueError(
+                f"OttavaSpan {self.span_id!r} subtype={self.subtype!r} requires "
+                f"octave_shift={expected_shift}, got {self.octave_shift}."
+            )
+        if self.end_movement_onset_qn.as_fraction() < self.start_movement_onset_qn.as_fraction():
+            raise ValueError(f"OttavaSpan {self.span_id!r} ends before it starts.")
+        return self
+
+
+class SlurSpan(ScoreStrictModel):
+    """Paired slur connectivity span independent of MusicXML slur slot number."""
+
+    slur_id: str = Field(pattern=ID_PATTERN)
+    part_id: str = Field(pattern=ID_PATTERN)
+    start_staff: int = Field(ge=1)
+    start_voice: str = Field(min_length=1)
+    start_measure_mc: int = Field(ge=1)
+    start_onset_qn: RationalTime
+    start_event_id: str | None = None
+    end_staff: int = Field(ge=1)
+    end_voice: str = Field(min_length=1)
+    end_measure_mc: int = Field(ge=1)
+    end_onset_qn: RationalTime
+    end_event_id: str | None = None
+
+
+class HairpinSpan(ScoreStrictModel):
+    """Paired dynamic wedge effective scope on a part/staff."""
+
+    span_id: str = Field(pattern=ID_PATTERN)
+    part_id: str = Field(pattern=ID_PATTERN)
+    staff_number: int = Field(ge=1)
+    kind: Literal["crescendo", "diminuendo"]
+    start_measure_mc: int = Field(ge=1)
+    start_onset_qn: RationalTime
+    start_event_id: str | None = None
+    end_measure_mc: int = Field(ge=1)
+    end_onset_qn: RationalTime
+    end_event_id: str | None = None
+
+
+class PedalSpan(ScoreStrictModel):
+    """Paired damper pedal span with exact start and release coordinates."""
+
+    span_id: str = Field(pattern=ID_PATTERN)
+    part_id: str = Field(pattern=ID_PATTERN)
+    staff_number: int = Field(ge=1)
+    start_measure_mc: int = Field(ge=1)
+    start_onset_qn: RationalTime
+    start_event_id: str | None = None
+    end_measure_mc: int = Field(ge=1)
+    end_onset_qn: RationalTime
+    end_event_id: str | None = None
 
 
 class NoteAtom(ScoreStrictModel):
-    """Individual notehead inside a single note, grace note, or multi-note chord/double-stop."""
+    """Individual notehead verifying 4-way pitch consistency (staff_notated -> written -> sounding)."""
 
+    note_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    staff_notated_pitch: PitchSpec | None = None
+    ottava_shift_octaves: int = Field(default=0, ge=-3, le=3)
     written_pitch: PitchSpec
     sounding_pitch: PitchSpec
+    accidental_display: AccidentalDisplaySpec | None = None
     tie: Literal["none", "start", "continue", "stop"] = "none"
+    tie_target_note_id: str | None = None
     fingering: str | None = None
     string_number: int | None = Field(default=None, ge=1, le=7)
     bowing: Literal["none", "up", "down"] = "none"
+    staff_override: int | None = Field(default=None, ge=1, le=4)
+    note_locator: EditionWitnessLocator | None = None
+
+    @model_validator(mode="after")
+    def _validate_ottava_pitch_relation(self) -> NoteAtom:
+        if self.staff_notated_pitch is not None:
+            expected_written = self.staff_notated_pitch.transpose(
+                diatonic_steps=7 * self.ottava_shift_octaves,
+                chromatic_semitones=12 * self.ottava_shift_octaves,
+            )
+            if expected_written != self.written_pitch:
+                raise ValueError(
+                    f"NoteAtom ottava mismatch: staff_notated_pitch={self.staff_notated_pitch.scientific_pitch} "
+                    f"with ottava_shift_octaves={self.ottava_shift_octaves} implies "
+                    f"written_pitch={expected_written.scientific_pitch}, got {self.written_pitch.scientific_pitch}."
+                )
+        elif self.ottava_shift_octaves != 0:
+            raise ValueError(
+                "NoteAtom with non-zero ottava_shift_octaves must record staff_notated_pitch."
+            )
+        return self
 
 
 class ScoreEvent(ScoreStrictModel):
@@ -259,6 +440,9 @@ class ScoreEvent(ScoreStrictModel):
     grace_type: GraceType = "none"
     grace_note_type: str | None = None
     tuplet_stack: list[TupletRatio] = Field(default_factory=list)
+    beam_state: BeamState = "none"
+    stem_direction: Literal["none", "up", "down"] = "none"
+    cross_staff_offset: int = 0
     articulations: list[str] = Field(default_factory=list)
     ornaments: list[str] = Field(default_factory=list)
     fermata: Literal["none", "upright", "inverted"] = "none"
@@ -268,8 +452,11 @@ class ScoreEvent(ScoreStrictModel):
     slur_ids: list[str] = Field(default_factory=list)
     slurs: list[SlurMarker] = Field(default_factory=list)
     pedal_state: Literal["none", "down", "change", "up", "half"] = "none"
+    pedal_markers: list[PedalMarker] = Field(default_factory=list)
     playing_technique: str | None = None
     staff_text: list[str] = Field(default_factory=list)
+    external_harmony_labels: list[ExternalHarmonyAnnotation] = Field(default_factory=list)
+    project_functional_harmonies: list[str] = Field(default_factory=list)
     harmony_labels: list[str] = Field(default_factory=list)
     witness_locators: list[EditionWitnessLocator] = Field(min_length=1)
 
@@ -312,12 +499,22 @@ class VoiceStream(ScoreStrictModel):
     events: list[ScoreEvent] = Field(default_factory=list)
 
 
+class TimedStaffAnnotation(ScoreStrictModel):
+    """Staff-level timed direction/harmony/text occurring at an exact rational onset without requiring a coinciding note onset."""
+
+    kind: Literal["dynamic", "external_harmony", "staff_text"]
+    onset_in_measure_qn: RationalTime
+    value: str = Field(min_length=1)
+    corpus_source: str | None = None
+
+
 class StaffMeasure(ScoreStrictModel):
     """Single staff slice inside one measure of a part."""
 
     staff_number: int = Field(ge=1)
     clef: str | None = None
     voices: list[VoiceStream] = Field(default_factory=list)
+    timed_annotations: list[TimedStaffAnnotation] = Field(default_factory=list)
 
 
 class PartMeasure(ScoreStrictModel):
@@ -357,6 +554,7 @@ class Measure(ScoreStrictModel):
     key_mode: Literal["major", "minor"] | None = None
     tempo_text: str | None = None
     tempo_bpm_qn: float | None = Field(default=None, gt=0)
+    system_texts: list[str] = Field(default_factory=list)
     barline_right: str | None = None
     part_measures: list[PartMeasure] = Field(min_length=1)
 
@@ -368,13 +566,17 @@ class Measure(ScoreStrictModel):
 
 
 class Movement(ScoreStrictModel):
-    """Movement container supporting cyclic multi-movement and attacca structures."""
+    """Movement container supporting cyclic multi-movement, spans, and attacca structures."""
 
     movement_id: str = Field(pattern=ID_PATTERN)
     movement_number: int = Field(ge=1)
     title: str = Field(min_length=1)
     attacca_next: bool = False
     measures: list[Measure] = Field(min_length=1)
+    ottava_spans: list[OttavaSpan] = Field(default_factory=list)
+    slur_spans: list[SlurSpan] = Field(default_factory=list)
+    hairpin_spans: list[HairpinSpan] = Field(default_factory=list)
+    pedal_spans: list[PedalSpan] = Field(default_factory=list)
 
 
 class CanonicalScore(ScoreStrictModel):
@@ -402,7 +604,9 @@ class CanonicalScore(ScoreStrictModel):
             parts_map[part.part_id] = part
 
         seen_event_ids: set[str] = set()
+        seen_note_ids: set[str] = set()
         for mov in self.movements:
+            mov_event_ids: set[str] = set()
             cumulative_qn = Fraction(0, 1)
             expected_mc = 1
             for measure in mov.measures:
@@ -432,6 +636,7 @@ class CanonicalScore(ScoreStrictModel):
                                 if ev.event_id in seen_event_ids:
                                     raise ValueError(f"Duplicate event_id {ev.event_id!r} in score.")
                                 seen_event_ids.add(ev.event_id)
+                                mov_event_ids.add(ev.event_id)
 
                                 onset_m = ev.onset_in_measure_qn.as_fraction()
                                 onset_mov = ev.onset_in_movement_qn.as_fraction()
@@ -450,6 +655,11 @@ class CanonicalScore(ScoreStrictModel):
                                     )
 
                                 for note in ev.notes:
+                                    if note.note_id is not None:
+                                        if note.note_id in seen_note_ids:
+                                            raise ValueError(f"Duplicate note_id {note.note_id!r}.")
+                                        seen_note_ids.add(note.note_id)
+
                                     semitone_diff = (
                                         note.sounding_pitch.midi_number
                                         - note.written_pitch.midi_number
@@ -472,4 +682,15 @@ class CanonicalScore(ScoreStrictModel):
                                             "Check enharmonic spelling."
                                         )
                 cumulative_qn += m_dur
+
+            # Validate span endpoint event references belong to this movement when populated
+            for sp in [*mov.ottava_spans, *mov.slur_spans, *mov.hairpin_spans, *mov.pedal_spans]:
+                if sp.start_event_id is not None and sp.start_event_id not in mov_event_ids:
+                    raise ValueError(
+                        f"Span start_event_id {sp.start_event_id!r} not found in movement {mov.movement_id!r}."
+                    )
+                if sp.end_event_id is not None and sp.end_event_id not in mov_event_ids:
+                    raise ValueError(
+                        f"Span end_event_id {sp.end_event_id!r} not found in movement {mov.movement_id!r}."
+                    )
         return self

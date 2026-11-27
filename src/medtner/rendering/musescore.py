@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
 from medtner.config import find_musescore_bin
 from medtner.exceptions import RenderingError
 from medtner.registry.ingest import compute_file_sha256
+from medtner.score.musicxml_io import convert_musicxml_to_musescore_voice_compat
 
 SUPPORTED_EXPORT_SUFFIXES: frozenset[str] = frozenset(
     {".pdf", ".mid", ".midi", ".wav", ".mp3", ".musicxml", ".xml", ".mscz", ".png"}
@@ -68,13 +71,40 @@ def render_score(
     if output_path.exists():
         output_path.unlink()
 
-    proc = subprocess.run(
-        [str(binary), "-o", str(output_path), str(input_path)],
-        capture_output=True,
-        text=True,
-        timeout=timeout_seconds,
-        check=False,
-    )
+    # Isolated MuseScore 4 C++ MusicXML exporter/importer compatibility layer:
+    # Standard MusicXML allows arbitrary xs:string <voice> IDs, whereas MuseScore 4 requires
+    # positive integer <voice> numbers. Convert in an ephemeral file only when needed for MuseScore CLI.
+    effective_input = input_path
+    temp_compat_file: Path | None = None
+    if input_path.suffix.lower() in (".musicxml", ".xml"):
+        raw_txt = input_path.read_text(encoding="utf-8")
+        try:
+            xml_r = ET.fromstring(raw_txt)
+            has_non_int_voice = any(
+                not (v_el.text or "1").strip().isdigit()
+                for v_el in xml_r.findall(".//voice")
+            )
+        except ET.ParseError:
+            has_non_int_voice = False
+
+        if has_non_int_voice:
+            compat_xml = convert_musicxml_to_musescore_voice_compat(raw_txt)
+            fd_path = Path(tempfile.gettempdir()) / f"ms4_compat_{input_path.stem}_{id(raw_txt)}.musicxml"
+            fd_path.write_text(compat_xml, encoding="utf-8", newline="\n")
+            temp_compat_file = fd_path
+            effective_input = fd_path
+
+    try:
+        proc = subprocess.run(
+            [str(binary), "-o", str(output_path), str(effective_input)],
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    finally:
+        if temp_compat_file is not None and temp_compat_file.exists():
+            temp_compat_file.unlink(missing_ok=True)
     if proc.returncode != 0 or not output_path.is_file():
         stderr_snippet = (proc.stderr or proc.stdout or "").strip()
         raise RenderingError(

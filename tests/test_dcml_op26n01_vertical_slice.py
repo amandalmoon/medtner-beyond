@@ -40,14 +40,12 @@ def test_dcml_op26n01_mscx_parse_normalize_and_semantic_roundtrip(tmp_path: Path
     assert mov.measures[-1].measure_mc == 48
     assert mov.measures[-1].measure_printed == "47"
 
-    # Verify Ottava analytical note at mc=36 was recorded transparently with zero critical losses
+    # Verify Ottava spans at mc=36 and mc=45 are preserved losslessly in Movement.ottava_spans (not lost as analytical warnings)
     assert canonical.diagnostics is not None
     assert canonical.diagnostics.critical_issues == []
-    ottava_warnings = [
-        w for w in canonical.diagnostics.analytical_warnings
-        if w.code == "OTTAVA_SPANNER_NORMALIZED_TO_TRUE_PITCH"
-    ]
-    assert [w.measure_mc for w in ottava_warnings] == [36, 45]
+    assert [s.start_measure_mc for s in mov.ottava_spans] == [36, 45]
+    assert [s.end_measure_mc for s in mov.ottava_spans] == [38, 46]
+    assert all(s.subtype == "8va" and s.octave_shift == 1 for s in mov.ottava_spans)
     assert len(canonical.diagnostics.engraving_only_tag_counts) > 0
 
     # Export MusicXML -> Reconstruct -> Semantic Comparison

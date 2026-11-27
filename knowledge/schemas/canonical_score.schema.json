@@ -1,8 +1,44 @@
 {
   "$defs": {
+    "AccidentalDisplaySpec": {
+      "additionalProperties": false,
+      "description": "Explicit, cautionary, or editorial accidental notation preserved from the source score.",
+      "properties": {
+        "alter_name": {
+          "minLength": 1,
+          "title": "Alter Name",
+          "type": "string"
+        },
+        "bracket_style": {
+          "default": "none",
+          "enum": [
+            "none",
+            "parentheses",
+            "brackets"
+          ],
+          "title": "Bracket Style",
+          "type": "string"
+        },
+        "role": {
+          "default": "explicit",
+          "enum": [
+            "explicit",
+            "cautionary",
+            "editorial"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alter_name"
+      ],
+      "title": "AccidentalDisplaySpec",
+      "type": "object"
+    },
     "ConversionDiagnostics": {
       "additionalProperties": false,
-      "description": "Complete ledger of warnings, critical losses, and stripped engraving tags for one conversion.",
+      "description": "Complete ledger of warnings, critical losses, pagination breaks, and pure graphical tags.",
       "properties": {
         "engraving_only_tag_counts": {
           "additionalProperties": {
@@ -17,6 +53,13 @@
           },
           "title": "Issues",
           "type": "array"
+        },
+        "layout_pagination_tag_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Layout Pagination Tag Counts",
+          "type": "object"
         },
         "source_file_sha256": {
           "anyOf": [
@@ -54,6 +97,18 @@
         "element_tag": {
           "minLength": 1,
           "title": "Element Tag",
+          "type": "string"
+        },
+        "loss_classification": {
+          "default": "analytical_metadata_warning",
+          "enum": [
+            "preserved_semantic",
+            "musicological_critical_loss",
+            "analytical_metadata_warning",
+            "layout_pagination_stripped",
+            "pure_graphical_engraving_stripped"
+          ],
+          "title": "Loss Classification",
           "type": "string"
         },
         "measure_mc": {
@@ -113,6 +168,7 @@
           "enum": [
             "musicological_critical",
             "analytical_warning",
+            "layout_pagination",
             "engraving_only"
           ],
           "title": "Severity",
@@ -165,7 +221,7 @@
     },
     "EditionWitnessLocator": {
       "additionalProperties": false,
-      "description": "Full provenance link from a canonical event to source hash, edition, part, voice, measure, and time.",
+      "description": "Full provenance link from a canonical event/note to source hash, edition, part, voice, measure, and time.",
       "properties": {
         "edition_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
@@ -178,6 +234,19 @@
           "minimum": 0.0,
           "title": "Extraction Confidence",
           "type": "number"
+        },
+        "note_index_in_chord": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note Index In Chord"
         },
         "part_id": {
           "anyOf": [
@@ -319,6 +388,34 @@
       "title": "EditionWitnessLocator",
       "type": "object"
     },
+    "ExternalHarmonyAnnotation": {
+      "additionalProperties": false,
+      "description": "Verbatim external corpus harmony annotation separated from project functional analysis.",
+      "properties": {
+        "corpus_source": {
+          "minLength": 1,
+          "title": "Corpus Source",
+          "type": "string"
+        },
+        "is_project_functional_interpretation": {
+          "const": false,
+          "default": false,
+          "title": "Is Project Functional Interpretation",
+          "type": "boolean"
+        },
+        "raw_label": {
+          "minLength": 1,
+          "title": "Raw Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "corpus_source",
+        "raw_label"
+      ],
+      "title": "ExternalHarmonyAnnotation",
+      "type": "object"
+    },
     "HairpinMarker": {
       "additionalProperties": false,
       "description": "Dynamic wedge (crescendo/diminuendo) boundary.",
@@ -338,12 +435,105 @@
           "minimum": 1,
           "title": "Number",
           "type": "integer"
+        },
+        "span_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Span Id"
         }
       },
       "required": [
         "kind"
       ],
       "title": "HairpinMarker",
+      "type": "object"
+    },
+    "HairpinSpan": {
+      "additionalProperties": false,
+      "description": "Paired dynamic wedge effective scope on a part/staff.",
+      "properties": {
+        "end_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Event Id"
+        },
+        "end_measure_mc": {
+          "minimum": 1,
+          "title": "End Measure Mc",
+          "type": "integer"
+        },
+        "end_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "kind": {
+          "enum": [
+            "crescendo",
+            "diminuendo"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "span_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Span Id",
+          "type": "string"
+        },
+        "staff_number": {
+          "minimum": 1,
+          "title": "Staff Number",
+          "type": "integer"
+        },
+        "start_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Event Id"
+        },
+        "start_measure_mc": {
+          "minimum": 1,
+          "title": "Start Measure Mc",
+          "type": "integer"
+        },
+        "start_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        }
+      },
+      "required": [
+        "span_id",
+        "part_id",
+        "staff_number",
+        "kind",
+        "start_measure_mc",
+        "start_onset_qn",
+        "end_measure_mc",
+        "end_onset_qn"
+      ],
+      "title": "HairpinSpan",
       "type": "object"
     },
     "Measure": {
@@ -418,6 +608,13 @@
           "title": "Part Measures",
           "type": "array"
         },
+        "system_texts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "System Texts",
+          "type": "array"
+        },
         "tempo_bpm_qn": {
           "anyOf": [
             {
@@ -459,12 +656,19 @@
     },
     "Movement": {
       "additionalProperties": false,
-      "description": "Movement container supporting cyclic multi-movement and attacca structures.",
+      "description": "Movement container supporting cyclic multi-movement, spans, and attacca structures.",
       "properties": {
         "attacca_next": {
           "default": false,
           "title": "Attacca Next",
           "type": "boolean"
+        },
+        "hairpin_spans": {
+          "items": {
+            "$ref": "#/$defs/HairpinSpan"
+          },
+          "title": "Hairpin Spans",
+          "type": "array"
         },
         "measures": {
           "items": {
@@ -484,6 +688,27 @@
           "title": "Movement Number",
           "type": "integer"
         },
+        "ottava_spans": {
+          "items": {
+            "$ref": "#/$defs/OttavaSpan"
+          },
+          "title": "Ottava Spans",
+          "type": "array"
+        },
+        "pedal_spans": {
+          "items": {
+            "$ref": "#/$defs/PedalSpan"
+          },
+          "title": "Pedal Spans",
+          "type": "array"
+        },
+        "slur_spans": {
+          "items": {
+            "$ref": "#/$defs/SlurSpan"
+          },
+          "title": "Slur Spans",
+          "type": "array"
+        },
         "title": {
           "minLength": 1,
           "title": "Title",
@@ -501,8 +726,19 @@
     },
     "NoteAtom": {
       "additionalProperties": false,
-      "description": "Individual notehead inside a single note, grace note, or multi-note chord/double-stop.",
+      "description": "Individual notehead verifying 4-way pitch consistency (staff_notated -> written -> sounding).",
       "properties": {
+        "accidental_display": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccidentalDisplaySpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "bowing": {
           "default": "none",
           "enum": [
@@ -525,8 +761,64 @@
           "default": null,
           "title": "Fingering"
         },
+        "note_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note Id"
+        },
+        "note_locator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EditionWitnessLocator"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ottava_shift_octaves": {
+          "default": 0,
+          "maximum": 3,
+          "minimum": -3,
+          "title": "Ottava Shift Octaves",
+          "type": "integer"
+        },
         "sounding_pitch": {
           "$ref": "#/$defs/PitchSpec"
+        },
+        "staff_notated_pitch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PitchSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "staff_override": {
+          "anyOf": [
+            {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Staff Override"
         },
         "string_number": {
           "anyOf": [
@@ -553,6 +845,18 @@
           "title": "Tie",
           "type": "string"
         },
+        "tie_target_note_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tie Target Note Id"
+        },
         "written_pitch": {
           "$ref": "#/$defs/PitchSpec"
         }
@@ -562,6 +866,116 @@
         "sounding_pitch"
       ],
       "title": "NoteAtom",
+      "type": "object"
+    },
+    "OttavaSpan": {
+      "additionalProperties": false,
+      "description": "Lossless Ottava (8va/8vb/15ma/15mb) span with exact measure/onset and event endpoints.",
+      "properties": {
+        "end_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Event Id"
+        },
+        "end_measure_mc": {
+          "minimum": 1,
+          "title": "End Measure Mc",
+          "type": "integer"
+        },
+        "end_measure_printed": {
+          "minLength": 1,
+          "title": "End Measure Printed",
+          "type": "string"
+        },
+        "end_movement_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "end_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "octave_shift": {
+          "maximum": 2,
+          "minimum": -2,
+          "title": "Octave Shift",
+          "type": "integer"
+        },
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "span_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Span Id",
+          "type": "string"
+        },
+        "staff_number": {
+          "minimum": 1,
+          "title": "Staff Number",
+          "type": "integer"
+        },
+        "start_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Event Id"
+        },
+        "start_measure_mc": {
+          "minimum": 1,
+          "title": "Start Measure Mc",
+          "type": "integer"
+        },
+        "start_measure_printed": {
+          "minLength": 1,
+          "title": "Start Measure Printed",
+          "type": "string"
+        },
+        "start_movement_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "start_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "subtype": {
+          "enum": [
+            "8va",
+            "8vb",
+            "15ma",
+            "15mb"
+          ],
+          "title": "Subtype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "span_id",
+        "part_id",
+        "staff_number",
+        "subtype",
+        "octave_shift",
+        "start_measure_mc",
+        "start_measure_printed",
+        "start_onset_qn",
+        "start_movement_onset_qn",
+        "end_measure_mc",
+        "end_measure_printed",
+        "end_onset_qn",
+        "end_movement_onset_qn"
+      ],
+      "title": "OttavaSpan",
       "type": "object"
     },
     "PartDefinition": {
@@ -658,6 +1072,119 @@
       "title": "PartMeasure",
       "type": "object"
     },
+    "PedalMarker": {
+      "additionalProperties": false,
+      "description": "Explicit pedal boundary marker preserving 1:1 source pedal starts/changes/stops.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "start",
+            "change",
+            "stop"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "placement": {
+          "default": "after",
+          "enum": [
+            "before",
+            "after"
+          ],
+          "title": "Placement",
+          "type": "string"
+        },
+        "span_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Span Id"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "PedalMarker",
+      "type": "object"
+    },
+    "PedalSpan": {
+      "additionalProperties": false,
+      "description": "Paired damper pedal span with exact start and release coordinates.",
+      "properties": {
+        "end_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Event Id"
+        },
+        "end_measure_mc": {
+          "minimum": 1,
+          "title": "End Measure Mc",
+          "type": "integer"
+        },
+        "end_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "span_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Span Id",
+          "type": "string"
+        },
+        "staff_number": {
+          "minimum": 1,
+          "title": "Staff Number",
+          "type": "integer"
+        },
+        "start_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Event Id"
+        },
+        "start_measure_mc": {
+          "minimum": 1,
+          "title": "Start Measure Mc",
+          "type": "integer"
+        },
+        "start_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        }
+      },
+      "required": [
+        "span_id",
+        "part_id",
+        "staff_number",
+        "start_measure_mc",
+        "start_onset_qn",
+        "end_measure_mc",
+        "end_onset_qn"
+      ],
+      "title": "PedalSpan",
+      "type": "object"
+    },
     "PitchSpec": {
       "additionalProperties": false,
       "description": "Exact enharmonically spelled musical pitch.",
@@ -733,6 +1260,24 @@
           "title": "Articulations",
           "type": "array"
         },
+        "beam_state": {
+          "default": "none",
+          "enum": [
+            "none",
+            "auto",
+            "begin",
+            "continue",
+            "end",
+            "no_beam"
+          ],
+          "title": "Beam State",
+          "type": "string"
+        },
+        "cross_staff_offset": {
+          "default": 0,
+          "title": "Cross Staff Offset",
+          "type": "integer"
+        },
         "duration_qn": {
           "$ref": "#/$defs/RationalTime"
         },
@@ -752,6 +1297,13 @@
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Event Id",
           "type": "string"
+        },
+        "external_harmony_labels": {
+          "items": {
+            "$ref": "#/$defs/ExternalHarmonyAnnotation"
+          },
+          "title": "External Harmony Labels",
+          "type": "array"
         },
         "fermata": {
           "default": "none",
@@ -832,6 +1384,13 @@
           "title": "Ornaments",
           "type": "array"
         },
+        "pedal_markers": {
+          "items": {
+            "$ref": "#/$defs/PedalMarker"
+          },
+          "title": "Pedal Markers",
+          "type": "array"
+        },
         "pedal_state": {
           "default": "none",
           "enum": [
@@ -856,6 +1415,13 @@
           "default": null,
           "title": "Playing Technique"
         },
+        "project_functional_harmonies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Project Functional Harmonies",
+          "type": "array"
+        },
         "slur_ids": {
           "items": {
             "type": "string"
@@ -876,6 +1442,16 @@
           },
           "title": "Staff Text",
           "type": "array"
+        },
+        "stem_direction": {
+          "default": "none",
+          "enum": [
+            "none",
+            "up",
+            "down"
+          ],
+          "title": "Stem Direction",
+          "type": "string"
         },
         "tuplet_stack": {
           "items": {
@@ -906,7 +1482,7 @@
     },
     "SlurMarker": {
       "additionalProperties": false,
-      "description": "Explicit slur start/stop boundary supporting nested/overlapping slurs via number.",
+      "description": "Event-attached slur boundary marker.",
       "properties": {
         "boundary": {
           "enum": [
@@ -936,6 +1512,96 @@
       "title": "SlurMarker",
       "type": "object"
     },
+    "SlurSpan": {
+      "additionalProperties": false,
+      "description": "Paired slur connectivity span independent of MusicXML slur slot number.",
+      "properties": {
+        "end_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Event Id"
+        },
+        "end_measure_mc": {
+          "minimum": 1,
+          "title": "End Measure Mc",
+          "type": "integer"
+        },
+        "end_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "end_staff": {
+          "minimum": 1,
+          "title": "End Staff",
+          "type": "integer"
+        },
+        "end_voice": {
+          "minLength": 1,
+          "title": "End Voice",
+          "type": "string"
+        },
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "slur_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Slur Id",
+          "type": "string"
+        },
+        "start_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Event Id"
+        },
+        "start_measure_mc": {
+          "minimum": 1,
+          "title": "Start Measure Mc",
+          "type": "integer"
+        },
+        "start_onset_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "start_staff": {
+          "minimum": 1,
+          "title": "Start Staff",
+          "type": "integer"
+        },
+        "start_voice": {
+          "minLength": 1,
+          "title": "Start Voice",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slur_id",
+        "part_id",
+        "start_staff",
+        "start_voice",
+        "start_measure_mc",
+        "start_onset_qn",
+        "end_staff",
+        "end_voice",
+        "end_measure_mc",
+        "end_onset_qn"
+      ],
+      "title": "SlurSpan",
+      "type": "object"
+    },
     "StaffMeasure": {
       "additionalProperties": false,
       "description": "Single staff slice inside one measure of a part.",
@@ -956,6 +1622,13 @@
           "minimum": 1,
           "title": "Staff Number",
           "type": "integer"
+        },
+        "timed_annotations": {
+          "items": {
+            "$ref": "#/$defs/TimedStaffAnnotation"
+          },
+          "title": "Timed Annotations",
+          "type": "array"
         },
         "voices": {
           "items": {
@@ -991,6 +1664,48 @@
         "beat_type"
       ],
       "title": "TimeSignatureSpec",
+      "type": "object"
+    },
+    "TimedStaffAnnotation": {
+      "additionalProperties": false,
+      "description": "Staff-level timed direction/harmony/text occurring at an exact rational onset without requiring a coinciding note onset.",
+      "properties": {
+        "corpus_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Corpus Source"
+        },
+        "kind": {
+          "enum": [
+            "dynamic",
+            "external_harmony",
+            "staff_text"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "onset_in_measure_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "onset_in_measure_qn",
+        "value"
+      ],
+      "title": "TimedStaffAnnotation",
       "type": "object"
     },
     "TranspositionSpec": {

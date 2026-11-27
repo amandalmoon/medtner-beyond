@@ -1,8 +1,9 @@
-"""End-to-end symbolic score normalization, MusicXML export, rendering, and round-trip pipeline."""
+"""End-to-end symbolic score normalization, MusicXML 4.0 XSD check, inventory, oracle, and round-trip."""
 
 from __future__ import annotations
 
 import json
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,14 @@ from typing import Any
 from medtner.knowledge.loader import serialize_canonical_json
 from medtner.registry.ingest import compute_file_sha256
 from medtner.rendering.musescore import render_score
+from medtner.score.inventory import (
+    extract_canonical_feature_inventory,
+    extract_mscx_feature_inventory,
+    reconcile_feature_inventories,
+    validate_musicxml_4_0_xsd,
+    verify_against_ms3_oracle,
+    verify_ottava_four_way_collation,
+)
 from medtner.score.models import CanonicalScore
 from medtner.score.mscx_parser import parse_mscx_to_canonical
 from medtner.score.musicxml_io import export_canonical_to_musicxml, parse_musicxml_to_canonical
@@ -28,6 +37,10 @@ class VerticalSliceOutputs:
     roundtrip_report_sha256: str
     roundtrip_report: RoundTripReport
     rendered_artifacts: dict[str, dict[str, Any]]
+    feature_inventory_reconciliation: dict[str, Any] | None
+    ms3_oracle_report: dict[str, Any] | None
+    musicxml_xsd_report: dict[str, Any]
+    ottava_collation_report: dict[str, Any] | None
 
 
 def normalize_score_file(
@@ -97,7 +110,7 @@ def run_vertical_slice_pipeline(
     midi_out_path: Path | None = None,
     wav_out_path: Path | None = None,
 ) -> VerticalSliceOutputs:
-    """Run parse -> CanonicalScore -> MusicXML -> Reconstruct -> Semantic Round-Trip (+ CLI renders)."""
+    """Run parse -> CanonicalScore -> MusicXML (XSD valid) -> Reconstruct -> Round-Trip + Oracle + Inventory."""
     original_canonical = normalize_score_file(
         input_path=input_score_path,
         work_id=work_id,
@@ -109,10 +122,12 @@ def run_vertical_slice_pipeline(
     )
     can_sha, _ = save_canonical_score(original_canonical, canonical_out_path)
 
-    xml_str = export_canonical_to_musicxml(original_canonical)
+    # Export standard MusicXML 4.0 (with standard xs:string <voice>) and validate against W3C 4.0 XSD
+    xml_str = export_canonical_to_musicxml(original_canonical, voice_encoding="standard_string")
     musicxml_out_path.parent.mkdir(parents=True, exist_ok=True)
     musicxml_out_path.write_text(xml_str, encoding="utf-8", newline="\n")
     xml_sha, _ = compute_file_sha256(musicxml_out_path)
+    xsd_report = validate_musicxml_4_0_xsd(musicxml_out_path)
 
     reconstructed_canonical = parse_musicxml_to_canonical(
         musicxml_path=musicxml_out_path,
@@ -124,6 +139,20 @@ def run_vertical_slice_pipeline(
         require_source_sha256=True,
     )
     rt_report.assert_passed()
+
+    inv_reconciliation: dict[str, Any] | None = None
+    ms3_oracle: dict[str, Any] | None = None
+    if input_score_path.suffix.lower() == ".mscx":
+        src_inv = extract_mscx_feature_inventory(input_score_path)
+        can_inv = extract_canonical_feature_inventory(original_canonical)
+        inv_reconciliation = reconcile_feature_inventories(src_inv, can_inv)
+        if not inv_reconciliation["all_exact_features_matched"]:
+            raise ValueError(
+                f"Feature inventory reconciliation failed: {inv_reconciliation['discrepancies']}"
+            )
+        ms3_oracle = verify_against_ms3_oracle(input_score_path, original_canonical)
+        if not ms3_oracle["passed"]:
+            raise ValueError(f"Independent ms3 oracle check failed: {ms3_oracle}")
 
     rendered: dict[str, dict[str, Any]] = {}
     for fmt_label, target_p in (
@@ -140,8 +169,29 @@ def run_vertical_slice_pipeline(
                 "musescore_version": res.musescore_version,
             }
 
+    ottava_collation: dict[str, Any] | None = None
+    if input_score_path.suffix.lower() == ".mscx" and midi_out_path is not None and midi_out_path.is_file():
+        tmp_raw_mid = Path(tempfile.gettempdir()) / f"raw_ref_{input_score_path.stem}.mid"
+        try:
+            render_score(input_path=input_score_path, output_path=tmp_raw_mid)
+            ottava_collation = verify_ottava_four_way_collation(
+                raw_mscx_path=input_score_path,
+                canonical_score=original_canonical,
+                exported_musicxml_path=musicxml_out_path,
+                exported_midi_path=midi_out_path,
+                raw_mscx_midi_path=tmp_raw_mid,
+            )
+            if not ottava_collation["passed"]:
+                raise ValueError(f"4-way Ottava collation failed: {ottava_collation}")
+        finally:
+            tmp_raw_mid.unlink(missing_ok=True)
+
     roundtrip_report_out_path.parent.mkdir(parents=True, exist_ok=True)
     rt_payload = rt_report.model_dump(mode="json")
+    rt_payload["musicxml_4_0_xsd_validation"] = xsd_report
+    rt_payload["feature_inventory_reconciliation"] = inv_reconciliation
+    rt_payload["ms3_independent_oracle"] = ms3_oracle
+    rt_payload["ottava_four_way_collation"] = ottava_collation
     rt_payload["pipeline_artifacts"] = {
         "canonical_score_sha256": can_sha,
         "exported_musicxml_sha256": xml_sha,
@@ -163,4 +213,8 @@ def run_vertical_slice_pipeline(
         roundtrip_report_sha256=rt_sha,
         roundtrip_report=rt_report,
         rendered_artifacts=rendered,
+        feature_inventory_reconciliation=inv_reconciliation,
+        ms3_oracle_report=ms3_oracle,
+        musicxml_xsd_report=xsd_report,
+        ottava_collation_report=ottava_collation,
     )

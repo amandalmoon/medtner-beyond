@@ -1,4 +1,4 @@
-"""Bidirectional lossless converter between CanonicalScore v1.1.0 and MusicXML 4.0."""
+"""Bidirectional lossless MusicXML 4.0 converter with standard string <voice> and isolated MuseScore compat."""
 
 from __future__ import annotations
 
@@ -7,31 +7,48 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
+from typing import Any, Literal
 
 from medtner.registry.ingest import compute_file_sha256
 from medtner.score.diagnostics import ConversionDiagnostics, ConversionIssue
 from medtner.score.models import (
+    OTTAVA_SUBTYPE_TO_OCTAVES,
+    AccidentalDisplaySpec,
+    BeamState,
     CanonicalScore,
     EditionWitnessLocator,
     EnsembleRole,
+    ExternalHarmonyAnnotation,
     GraceType,
     HairpinMarker,
+    HairpinSpan,
     InstrumentFamily,
     Measure,
     Movement,
     NoteAtom,
+    OttavaSpan,
+    OttavaSubtype,
     PartDefinition,
     PartMeasure,
+    PedalMarker,
+    PedalSpan,
     PitchSpec,
     RationalTime,
     ScoreEvent,
     SlurMarker,
+    SlurSpan,
     StaffMeasure,
+    TimedStaffAnnotation,
     TimeSignatureSpec,
     TranspositionSpec,
     TupletRatio,
     VoiceStream,
+    make_stable_event_id,
+    make_stable_note_id,
 )
+from medtner.score.mscx_parser import _find_nearest_event_id_at_or_before, _link_tied_note_ids
+
+VoiceEncodingMode = Literal["standard_string", "musescore_compat"]
 
 BASE_QN_TO_XML_TYPE: tuple[tuple[Fraction, str], ...] = (
     (Fraction(16, 1), "long"),
@@ -46,8 +63,6 @@ BASE_QN_TO_XML_TYPE: tuple[tuple[Fraction, str], ...] = (
     (Fraction(1, 32), "128th"),
     (Fraction(1, 64), "256th"),
 )
-
-XML_TYPE_TO_BASE_QN: dict[str, Fraction] = {name: qn for qn, name in BASE_QN_TO_XML_TYPE}
 
 CANONICAL_TO_XML_ARTIC: dict[str, str] = {
     "accent": "accent",
@@ -70,12 +85,28 @@ CANONICAL_TO_XML_ORNAMENT: dict[str, str] = {
 }
 XML_TO_CANONICAL_ORNAMENT: dict[str, str] = {v: k for k, v in CANONICAL_TO_XML_ORNAMENT.items()}
 
+VALID_XML_ACCIDENTALS: frozenset[str] = frozenset(
+    {
+        "sharp",
+        "natural",
+        "flat",
+        "double-sharp",
+        "sharp-sharp",
+        "flat-flat",
+        "natural-sharp",
+        "natural-flat",
+        "triple-sharp",
+        "triple-flat",
+    }
+)
+
 STANDARD_DYNAMICS: frozenset[str] = frozenset(
     {"pppp", "ppp", "pp", "p", "mp", "mf", "f", "ff", "fff", "ffff", "sf", "sfz", "sfp", "fp", "rfz", "fz"}
 )
 
-ENGRAVING_XML_TAGS: frozenset[str] = frozenset(
-    {"print", "sound", "stem", "beam", "notehead", "accidental", "lyric"}
+# Strictly pure graphical tags in MusicXML (NOT stem, beam, or accidental!)
+PURE_GRAPHICAL_XML_TAGS: frozenset[str] = frozenset(
+    {"print", "sound", "notehead", "lyric"}
 )
 
 
@@ -84,7 +115,6 @@ def _lcm(a: int, b: int) -> int:
 
 
 def _decompose_unmodified_qn_to_type_and_dots(unmodified_qn: Fraction) -> tuple[str | None, int]:
-    """Find exact MusicXML <type> and dot count (0..3) for an unmodified duration in quarter notes."""
     for base_qn, xml_type in BASE_QN_TO_XML_TYPE:
         for dots in range(0, 4):
             mult = Fraction((1 << (dots + 1)) - 1, 1 << dots)
@@ -115,8 +145,59 @@ def _sign_and_line_to_clef(sign: str, line: str) -> str:
     return "treble"
 
 
-def export_canonical_to_musicxml(score: CanonicalScore) -> str:
-    """Export CanonicalScore v1.1.0 to MusicXML 4.0 preserving exact polyphony, tuplets, and enharmonics."""
+def _ottava_subtype_to_xml_type_and_size(subtype: OttavaSubtype) -> tuple[str, str]:
+    # In MusicXML 4.0: 8va alta shifts visual display DOWN 8 steps ("down", "8"); 8vb shifts display UP ("up", "8")
+    if subtype == "8va":
+        return "down", "8"
+    if subtype == "8vb":
+        return "up", "8"
+    if subtype == "15ma":
+        return "down", "15"
+    return "up", "15"
+
+
+def _xml_octave_shift_to_subtype(shift_type: str, size_str: str) -> OttavaSubtype:
+    size = int(size_str or "8")
+    if shift_type == "down":
+        return "15ma" if size >= 15 else "8va"
+    return "15mb" if size >= 15 else "8vb"
+
+
+def _encode_xml_voice(
+    *,
+    staff_number: int,
+    voice_pos: int,
+    voice_stream: VoiceStream,
+    mode: VoiceEncodingMode,
+) -> tuple[str, bool]:
+    """Encode <voice> either as standard MusicXML xs:string or isolated MuseScore integer compat."""
+    if mode == "standard_string":
+        if voice_stream.divisi_group:
+            return f"S{staff_number}V{voice_stream.voice_id}__DIV__{voice_stream.divisi_group}", False
+        return f"S{staff_number}V{voice_stream.voice_id}", False
+
+    # Isolated MuseScore 4 C++ integer voice compatibility layer
+    if voice_stream.voice_id.isdigit() and 1 <= int(voice_stream.voice_id) <= 4:
+        local_v_int = int(voice_stream.voice_id)
+        needs_meta = bool(voice_stream.divisi_group)
+    else:
+        local_v_int = voice_pos
+        needs_meta = True
+    return str((staff_number - 1) * 4 + local_v_int), needs_meta
+
+
+def convert_musicxml_to_musescore_voice_compat(musicxml_text: str) -> str:
+    """Isolated compatibility adapter converting standard string <voice> MusicXML for MuseScore 4 CLI."""
+    score = parse_musicxml_to_canonical(musicxml_text=musicxml_text, strict=False)
+    return export_canonical_to_musicxml(score, voice_encoding="musescore_compat")
+
+
+def export_canonical_to_musicxml(
+    score: CanonicalScore,
+    *,
+    voice_encoding: VoiceEncodingMode = "standard_string",
+) -> str:
+    """Export CanonicalScore v1.1.0 to W3C-valid MusicXML 4.0."""
     mov = score.movements[0]
     root = ET.Element("score-partwise", {"version": "4.0"})
 
@@ -131,6 +212,7 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
         "medtner:work_id": score.work_id,
         "medtner:edition_id": score.edition_id,
         "medtner:score_version_id": score.score_version_id,
+        "medtner:movement_id": mov.movement_id,
         "medtner:is_synthetic_fixture": str(score.is_synthetic_fixture).lower(),
     }
     if score.source_file_sha256:
@@ -148,14 +230,23 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
         ET.SubElement(sp_el, "part-name").text = part_def.display_name
         if part_def.abbreviation:
             ET.SubElement(sp_el, "part-abbreviation").text = part_def.abbreviation
-        # Preserve family & role metadata cleanly
         si_el = ET.SubElement(sp_el, "score-instrument", {"id": f"{part_def.part_id}-I1"})
         ET.SubElement(si_el, "instrument-name").text = part_def.instrument_code
+
+    # Index OttavaSpan start & stop boundaries by (part_id, staff_number, measure_mc)
+    ottava_starts_by_ms: dict[tuple[str, int, int], list[tuple[Fraction, OttavaSpan]]] = defaultdict(list)
+    ottava_stops_by_ms: dict[tuple[str, int, int], list[tuple[Fraction, OttavaSpan]]] = defaultdict(list)
+    for osp in mov.ottava_spans:
+        ottava_starts_by_ms[(osp.part_id, osp.staff_number, osp.start_measure_mc)].append(
+            (osp.start_onset_qn.as_fraction(), osp)
+        )
+        ottava_stops_by_ms[(osp.part_id, osp.staff_number, osp.end_measure_mc)].append(
+            (osp.end_onset_qn.as_fraction(), osp)
+        )
 
     for part_def in score.parts:
         part_el = ET.SubElement(root, "part", {"id": part_def.part_id})
 
-        # Compute exact LCM divisions across the whole part
         divisions = 1
         for m in mov.measures:
             divisions = _lcm(divisions, m.actual_duration_qn.den)
@@ -163,10 +254,16 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                 if pm.part_id != part_def.part_id:
                     continue
                 for st in pm.staves:
+                    for ta in st.timed_annotations:
+                        divisions = _lcm(divisions, ta.onset_in_measure_qn.den)
                     for vc in st.voices:
                         for ev in vc.events:
                             divisions = _lcm(divisions, ev.onset_in_measure_qn.den)
                             divisions = _lcm(divisions, ev.duration_qn.den)
+        for osp in mov.ottava_spans:
+            if osp.part_id == part_def.part_id:
+                divisions = _lcm(divisions, osp.start_onset_qn.den)
+                divisions = _lcm(divisions, osp.end_onset_qn.den)
 
         prev_key_fifths: int | None = None
         prev_ts: tuple[int, int] | None = None
@@ -229,29 +326,49 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
             if m.tempo_text or m.tempo_bpm_qn:
                 dir_el = ET.SubElement(m_el, "direction", {"placement": "above"})
                 dt_el = ET.SubElement(dir_el, "direction-type")
-                if m.tempo_text:
-                    ET.SubElement(dt_el, "words").text = m.tempo_text
+                ET.SubElement(dt_el, "words").text = m.tempo_text or ""
                 if m.tempo_bpm_qn:
                     ET.SubElement(dir_el, "sound", {"tempo": f"{m.tempo_bpm_qn:.2f}"})
 
+            for sys_txt in m.system_texts:
+                dir_el = ET.SubElement(m_el, "direction", {"placement": "above"})
+                dt_el = ET.SubElement(dir_el, "direction-type")
+                ET.SubElement(
+                    dt_el,
+                    "other-direction",
+                    {"print-object": "yes"},
+                ).text = f"medtner-system-text:{sys_txt}"
+
             cursor_div = 0
             for st in staves_list:
+                # Track ottava starts/stops to emit on primary voice of this staff
+                pending_otv_starts = list(
+                    sorted(
+                        ottava_starts_by_ms.get((part_def.part_id, st.staff_number, m.measure_mc), []),
+                        key=lambda x: x[0],
+                    )
+                )
+                pending_otv_stops = list(
+                    sorted(
+                        ottava_stops_by_ms.get((part_def.part_id, st.staff_number, m.measure_mc), []),
+                        key=lambda x: x[0],
+                    )
+                )
+
                 for v_pos, v_stream in enumerate(st.voices, start=1):
-                    # MuseScore 4 requires positive integer <voice> tags: 1..4 for staff 1, 5..8 for staff 2, etc.
-                    if v_stream.voice_id.isdigit() and 1 <= int(v_stream.voice_id) <= 4:
-                        local_v_int = int(v_stream.voice_id)
-                        needs_voice_alias = False
-                    else:
-                        local_v_int = v_pos
-                        needs_voice_alias = True
-                    xml_voice_str = str((st.staff_number - 1) * 4 + local_v_int)
+                    xml_voice_str, needs_voice_meta = _encode_xml_voice(
+                        staff_number=st.staff_number,
+                        voice_pos=v_pos,
+                        voice_stream=v_stream,
+                        mode=voice_encoding,
+                    )
 
                     if cursor_div > 0:
                         bk_el = ET.SubElement(m_el, "backup")
                         ET.SubElement(bk_el, "duration").text = str(cursor_div)
                         cursor_div = 0
 
-                    if needs_voice_alias or v_stream.divisi_group:
+                    if needs_voice_meta:
                         d_el = ET.SubElement(m_el, "direction", {"placement": "above"})
                         dt_el = ET.SubElement(d_el, "direction-type")
                         div_part = v_stream.divisi_group or ""
@@ -266,7 +383,9 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
 
                     evs = v_stream.events
                     for ev_i, ev in enumerate(evs):
-                        target_onset_div = int(ev.onset_in_measure_qn.as_fraction() * divisions)
+                        ev_onset_frac = ev.onset_in_measure_qn.as_fraction()
+                        target_onset_div = int(ev_onset_frac * divisions)
+
                         if target_onset_div > cursor_div:
                             fw_el = ET.SubElement(m_el, "forward")
                             ET.SubElement(fw_el, "duration").text = str(target_onset_div - cursor_div)
@@ -279,7 +398,36 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                             ET.SubElement(bk_el, "duration").text = str(cursor_div - target_onset_div)
                             cursor_div = target_onset_div
 
-                        # Emit directions attached at this event onset
+                        # Emit Ottava stops/starts occurring at or before this onset on voice 1 of this staff
+                        if v_pos == 1:
+                            while pending_otv_stops and pending_otv_stops[0][0] <= ev_onset_frac:
+                                _, osp = pending_otv_stops.pop(0)
+                                _, o_size = _ottava_subtype_to_xml_type_and_size(osp.subtype)
+                                d_el = ET.SubElement(m_el, "direction", {"placement": "above"})
+                                dt_el = ET.SubElement(d_el, "direction-type")
+                                ET.SubElement(
+                                    dt_el,
+                                    "octave-shift",
+                                    {"type": "stop", "size": o_size, "number": "1"},
+                                )
+                                ET.SubElement(d_el, "voice").text = xml_voice_str
+                                if part_def.staves_count > 1:
+                                    ET.SubElement(d_el, "staff").text = str(st.staff_number)
+
+                            while pending_otv_starts and pending_otv_starts[0][0] <= ev_onset_frac:
+                                _, osp = pending_otv_starts.pop(0)
+                                o_type, o_size = _ottava_subtype_to_xml_type_and_size(osp.subtype)
+                                d_el = ET.SubElement(m_el, "direction", {"placement": "above"})
+                                dt_el = ET.SubElement(d_el, "direction-type")
+                                ET.SubElement(
+                                    dt_el,
+                                    "octave-shift",
+                                    {"type": o_type, "size": o_size, "number": "1"},
+                                )
+                                ET.SubElement(d_el, "voice").text = xml_voice_str
+                                if part_def.staves_count > 1:
+                                    ET.SubElement(d_el, "staff").text = str(st.staff_number)
+
                         if ev.dynamic_context:
                             d_el = ET.SubElement(m_el, "direction", {"placement": "below"})
                             dt_el = ET.SubElement(d_el, "direction-type")
@@ -304,7 +452,21 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                             if part_def.staves_count > 1:
                                 ET.SubElement(d_el, "staff").text = str(st.staff_number)
 
-                        if ev.pedal_state in ("down", "change", "half"):
+                        # Emit before-note pedal markers (starts, changes, or pre-onset stops)
+                        if ev.pedal_markers:
+                            for pm_mark in ev.pedal_markers:
+                                if pm_mark.kind in ("start", "change") or (
+                                    pm_mark.kind == "stop" and pm_mark.placement == "before"
+                                ):
+                                    d_el = ET.SubElement(m_el, "direction", {"placement": "below"})
+                                    dt_el = ET.SubElement(d_el, "direction-type")
+                                    ET.SubElement(
+                                        dt_el, "pedal", {"type": pm_mark.kind, "line": "yes"}
+                                    )
+                                    ET.SubElement(d_el, "voice").text = xml_voice_str
+                                    if part_def.staves_count > 1:
+                                        ET.SubElement(d_el, "staff").text = str(st.staff_number)
+                        elif ev.pedal_state in ("down", "change", "half"):
                             d_el = ET.SubElement(m_el, "direction", {"placement": "below"})
                             dt_el = ET.SubElement(d_el, "direction-type")
                             p_type = "start" if ev.pedal_state in ("down", "half") else "change"
@@ -321,14 +483,14 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                             if part_def.staves_count > 1:
                                 ET.SubElement(d_el, "staff").text = str(st.staff_number)
 
-                        for h_lbl in ev.harmony_labels:
+                        for ext_h in ev.external_harmony_labels:
                             d_el = ET.SubElement(m_el, "direction", {"placement": "below"})
                             dt_el = ET.SubElement(d_el, "direction-type")
                             ET.SubElement(
                                 dt_el,
                                 "other-direction",
                                 {"print-object": "no"},
-                            ).text = f"medtner-harmony:{h_lbl}"
+                            ).text = f"medtner-ext-harmony:{ext_h.corpus_source}|{ext_h.raw_label}"
                             ET.SubElement(d_el, "voice").text = xml_voice_str
                             if part_def.staves_count > 1:
                                 ET.SubElement(d_el, "staff").text = str(st.staff_number)
@@ -345,7 +507,18 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                             if part_def.staves_count > 1:
                                 ET.SubElement(d_el, "staff").text = str(st.staff_number)
 
-                        # Compute tuplet start/stop markers relative to neighbor non-grace events
+                        if ev.cross_staff_offset != 0:
+                            d_el = ET.SubElement(m_el, "direction", {"placement": "above"})
+                            dt_el = ET.SubElement(d_el, "direction-type")
+                            ET.SubElement(
+                                dt_el,
+                                "other-direction",
+                                {"print-object": "no"},
+                            ).text = f"medtner-cross-staff:{ev.cross_staff_offset}"
+                            ET.SubElement(d_el, "voice").text = xml_voice_str
+                            if part_def.staves_count > 1:
+                                ET.SubElement(d_el, "staff").text = str(st.staff_number)
+
                         prev_ts_stack: list[TupletRatio] = []
                         for prev_k in range(ev_i - 1, -1, -1):
                             if evs[prev_k].kind != "grace":
@@ -405,11 +578,14 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                                     ET.SubElement(not_el, "fermata", {"type": ev.fermata})
                             cursor_div += dur_div
                         else:
-                            # Pitched event: note, chord, or grace
                             is_grace = ev.kind == "grace"
                             if is_grace:
                                 xml_type = ev.grace_note_type or (
-                                    "16th" if ev.grace_type == "grace16" else "32nd" if ev.grace_type == "grace32" else "eighth"
+                                    "16th"
+                                    if ev.grace_type == "grace16"
+                                    else "32nd"
+                                    if ev.grace_type == "grace32"
+                                    else "eighth"
                                 )
                                 dots = 0
                             else:
@@ -448,13 +624,40 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                                     for _ in range(dots):
                                         ET.SubElement(n_el, "dot")
 
+                                # W3C MusicXML 4.0 XSD child order: <accidental> before <time-modification>, <stem>, <staff>, <beam>, <notations>
+                                if atom.accidental_display is not None:
+                                    ad = atom.accidental_display
+                                    if ad.alter_name not in VALID_XML_ACCIDENTALS:
+                                        raise ValueError(
+                                            f"Unsupported MusicXML accidental alter_name {ad.alter_name!r} "
+                                            f"on event {ev.event_id!r}."
+                                        )
+                                    acc_val = ad.alter_name
+                                    acc_attr: dict[str, str] = {}
+                                    if ad.role == "cautionary":
+                                        acc_attr["cautionary"] = "yes"
+                                    elif ad.role == "editorial":
+                                        acc_attr["editorial"] = "yes"
+                                    if ad.bracket_style == "parentheses":
+                                        acc_attr["parentheses"] = "yes"
+                                    elif ad.bracket_style == "brackets":
+                                        acc_attr["bracket"] = "yes"
+                                    ET.SubElement(n_el, "accidental", acc_attr).text = acc_val
+
                                 if not is_grace and ev.tuplet_stack:
                                     tm_el = ET.SubElement(n_el, "time-modification")
                                     ET.SubElement(tm_el, "actual-notes").text = str(total_actual)
                                     ET.SubElement(tm_el, "normal-notes").text = str(total_normal)
 
+                                if atom_idx == 0 and ev.stem_direction in ("up", "down"):
+                                    ET.SubElement(n_el, "stem").text = ev.stem_direction
+
+                                effective_staff = atom.staff_override or st.staff_number
                                 if part_def.staves_count > 1:
-                                    ET.SubElement(n_el, "staff").text = str(st.staff_number)
+                                    ET.SubElement(n_el, "staff").text = str(effective_staff)
+
+                                if atom_idx == 0 and ev.beam_state in ("begin", "continue", "end"):
+                                    ET.SubElement(n_el, "beam", {"number": "1"}).text = ev.beam_state
 
                                 need_notations = (
                                     atom.tie != "none"
@@ -499,7 +702,9 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                                                 if xml_art:
                                                     ET.SubElement(art_box, xml_art)
                                                 else:
-                                                    ET.SubElement(art_box, "other-articulation").text = art
+                                                    ET.SubElement(
+                                                        art_box, "other-articulation"
+                                                    ).text = art
                                         if ev.ornaments:
                                             orn_box = ET.SubElement(not_el, "ornaments")
                                             for orn in ev.ornaments:
@@ -507,7 +712,9 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                                                 if xml_orn:
                                                     ET.SubElement(orn_box, xml_orn)
                                                 else:
-                                                    ET.SubElement(orn_box, "other-ornament").text = orn
+                                                    ET.SubElement(
+                                                        orn_box, "other-ornament"
+                                                    ).text = orn
                                         if ev.fermata != "none":
                                             ET.SubElement(not_el, "fermata", {"type": ev.fermata})
                                         if ev.arpeggiated:
@@ -518,7 +725,9 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
                                         if atom.fingering:
                                             ET.SubElement(tech_box, "fingering").text = atom.fingering
                                         if atom.string_number:
-                                            ET.SubElement(tech_box, "string").text = str(atom.string_number)
+                                            ET.SubElement(tech_box, "string").text = str(
+                                                atom.string_number
+                                            )
                                         if atom.bowing == "up":
                                             ET.SubElement(tech_box, "up-bow")
                                         elif atom.bowing == "down":
@@ -526,11 +735,102 @@ def export_canonical_to_musicxml(score: CanonicalScore) -> str:
 
                             cursor_div += dur_div
 
-                        if ev.pedal_state == "up":
+                        # Emit post-note pedal stop markers after event advance
+                        after_ped_stops = (
+                            sum(
+                                1
+                                for pm_m in ev.pedal_markers
+                                if pm_m.kind == "stop" and pm_m.placement == "after"
+                            )
+                            if ev.pedal_markers
+                            else (1 if ev.pedal_state == "up" else 0)
+                        )
+                        for _ in range(after_ped_stops):
                             d_el = ET.SubElement(m_el, "direction", {"placement": "below"})
                             dt_el = ET.SubElement(d_el, "direction-type")
                             ET.SubElement(dt_el, "pedal", {"type": "stop", "line": "yes"})
                             ET.SubElement(d_el, "voice").text = xml_voice_str
+                            if part_def.staves_count > 1:
+                                ET.SubElement(d_el, "staff").text = str(st.staff_number)
+
+                        if ev.beam_state == "no_beam":
+                            d_el = ET.SubElement(m_el, "direction", {"placement": "above"})
+                            dt_el = ET.SubElement(d_el, "direction-type")
+                            ET.SubElement(
+                                dt_el, "other-direction", {"print-object": "no"}
+                            ).text = "medtner-beam:no_beam"
+                            ET.SubElement(d_el, "voice").text = xml_voice_str
+                            if part_def.staves_count > 1:
+                                ET.SubElement(d_el, "staff").text = str(st.staff_number)
+
+                    # Emit any trailing Ottava stops occurring at measure end on voice 1
+                    if v_pos == 1 and pending_otv_stops:
+                        cur_qn_now = Fraction(cursor_div, divisions)
+                        while pending_otv_stops and pending_otv_stops[0][0] <= cur_qn_now:
+                            _, osp = pending_otv_stops.pop(0)
+                            _, o_size = _ottava_subtype_to_xml_type_and_size(osp.subtype)
+                            d_el = ET.SubElement(m_el, "direction", {"placement": "above"})
+                            dt_el = ET.SubElement(d_el, "direction-type")
+                            ET.SubElement(
+                                dt_el,
+                                "octave-shift",
+                                {"type": "stop", "size": o_size, "number": "1"},
+                            )
+                            ET.SubElement(d_el, "voice").text = xml_voice_str
+                            if part_def.staves_count > 1:
+                                ET.SubElement(d_el, "staff").text = str(st.staff_number)
+
+                # Emit detached TimedStaffAnnotations on this staff at their exact rational onsets
+                if st.timed_annotations:
+                    base_v_stream = st.voices[0] if st.voices else VoiceStream(voice_id="1")
+                    ta_voice_str, _ = _encode_xml_voice(
+                        staff_number=st.staff_number,
+                        voice_pos=1,
+                        voice_stream=base_v_stream,
+                        mode=voice_encoding,
+                    )
+                    for ta in st.timed_annotations:
+                        ta_div = int(ta.onset_in_measure_qn.as_fraction() * divisions)
+                        if ta_div > cursor_div:
+                            fw_el = ET.SubElement(m_el, "forward")
+                            ET.SubElement(fw_el, "duration").text = str(ta_div - cursor_div)
+                            ET.SubElement(fw_el, "voice").text = ta_voice_str
+                            if part_def.staves_count > 1:
+                                ET.SubElement(fw_el, "staff").text = str(st.staff_number)
+                            cursor_div = ta_div
+                        elif ta_div < cursor_div:
+                            bk_el = ET.SubElement(m_el, "backup")
+                            ET.SubElement(bk_el, "duration").text = str(cursor_div - ta_div)
+                            cursor_div = ta_div
+
+                        if ta.kind == "dynamic":
+                            d_el = ET.SubElement(m_el, "direction", {"placement": "below"})
+                            dt_el = ET.SubElement(d_el, "direction-type")
+                            dyn_el = ET.SubElement(dt_el, "dynamics")
+                            if ta.value.lower() in STANDARD_DYNAMICS:
+                                ET.SubElement(dyn_el, ta.value.lower())
+                            else:
+                                ET.SubElement(dyn_el, "other-dynamics").text = ta.value
+                            ET.SubElement(d_el, "voice").text = ta_voice_str
+                            if part_def.staves_count > 1:
+                                ET.SubElement(d_el, "staff").text = str(st.staff_number)
+                        elif ta.kind == "external_harmony":
+                            d_el = ET.SubElement(m_el, "direction", {"placement": "below"})
+                            dt_el = ET.SubElement(d_el, "direction-type")
+                            c_src = ta.corpus_source or "external_corpus"
+                            ET.SubElement(
+                                dt_el,
+                                "other-direction",
+                                {"print-object": "no"},
+                            ).text = f"medtner-ext-harmony:{c_src}|{ta.value}"
+                            ET.SubElement(d_el, "voice").text = ta_voice_str
+                            if part_def.staves_count > 1:
+                                ET.SubElement(d_el, "staff").text = str(st.staff_number)
+                        elif ta.kind == "staff_text":
+                            d_el = ET.SubElement(m_el, "direction", {"placement": "above"})
+                            dt_el = ET.SubElement(d_el, "direction-type")
+                            ET.SubElement(dt_el, "words", {"xml:lang": "it"}).text = ta.value
+                            ET.SubElement(d_el, "voice").text = ta_voice_str
                             if part_def.staves_count > 1:
                                 ET.SubElement(d_el, "staff").text = str(st.staff_number)
 
@@ -579,34 +879,41 @@ def _decode_xml_voice_token(
     staff_num: int,
     voice_meta_map: dict[tuple[int, str], tuple[str, str | None]],
 ) -> tuple[str, str | None]:
-    """Decode canonical voice_id and optional divisi_group from MusicXML integer <voice>."""
+    """Decode standard MusicXML xs:string <voice> (or compat integer) into (voice_id, divisi_group)."""
     v_clean = raw_voice.strip() or "1"
     if (staff_num, v_clean) in voice_meta_map:
         return voice_meta_map[(staff_num, v_clean)]
-    if v_clean.isdigit():
-        v_int = int(v_clean)
-        offset = (staff_num - 1) * 4
-        if v_int > offset:
-            return str(v_int - offset), None
-        return str(v_int), None
     divisi: str | None = None
     if "__DIV__" in v_clean:
         v_clean, divisi = v_clean.split("__DIV__", 1)
     prefix = f"S{staff_num}V"
     if v_clean.startswith(prefix):
-        v_clean = v_clean[len(prefix) :]
-    return v_clean or "1", divisi
+        return (v_clean[len(prefix) :] or "1"), divisi
+    if v_clean.isdigit():
+        v_int = int(v_clean)
+        offset = (staff_num - 1) * 4
+        if staff_num > 1 and v_int > offset:
+            return str(v_int - offset), divisi
+        return str(v_int), divisi
+    return v_clean, divisi
 
 
-def _infer_family_and_role_xml(name: str, inst_code: str, total_parts: int) -> tuple[InstrumentFamily, EnsembleRole]:
+def _infer_family_and_role_xml(
+    name: str, inst_code: str, total_parts: int
+) -> tuple[InstrumentFamily, EnsembleRole]:
     low = f"{name} {inst_code}".lower()
     if any(k in low for k in ("piano", "klavier", "harpsichord", "organ")):
         fam: InstrumentFamily = "keyboard"
     elif "harp" in low:
         fam = "harp_plucked"
-    elif any(k in low for k in ("violin", "vln", "viola", "vla", "cello", "contrabass", "double bass", "string")):
+    elif any(
+        k in low
+        for k in ("violin", "vln", "viola", "vla", "cello", "contrabass", "double bass", "string")
+    ):
         fam = "strings"
-    elif any(k in low for k in ("flute", "piccolo", "oboe", "english horn", "clarinet", "cl_", "bassoon")):
+    elif any(
+        k in low for k in ("flute", "piccolo", "oboe", "english horn", "clarinet", "cl_", "bassoon")
+    ):
         fam = "woodwinds"
     elif any(k in low for k in ("horn", "hn_", "trumpet", "trombone", "tuba")):
         fam = "brass"
@@ -619,11 +926,91 @@ def _infer_family_and_role_xml(name: str, inst_code: str, total_parts: int) -> t
 
     if total_parts == 1 or "solo" in low:
         role: EnsembleRole = "soloist"
-    elif any(k in low for k in ("violins i", "violins ii", "violas", "cellos", "section", "vln_i", "vln_ii")):
+    elif any(
+        k in low
+        for k in ("violins i", "violins ii", "violas", "cellos", "section", "vln_i", "vln_ii")
+    ):
         role = "orchestra_section"
     else:
         role = "orchestra_principal"
     return fam, role
+
+
+def _prescan_musicxml_ottava_spans(
+    *,
+    part_id: str,
+    measure_els: list[ET.Element],
+    movement_id: str,
+) -> list[dict[str, Any]]:
+    """Pre-scan <octave-shift> directions in a MusicXML <part> to build exact OttavaSpan intervals."""
+    divisions = 1
+    cum_mov_qn = Fraction(0, 1)
+    open_by_staff: dict[tuple[int, int], dict[str, Any]] = {}
+    completed: list[dict[str, Any]] = []
+    seq = 0
+
+    for m_idx, m_el in enumerate(measure_els):
+        mc = m_idx + 1
+        mn_printed = m_el.attrib.get("number", str(mc))
+        cursor_qn = Fraction(0, 1)
+        max_reach_qn = Fraction(0, 1)
+
+        for child in m_el:
+            if child.tag == "attributes":
+                dt = child.findtext("divisions")
+                if dt:
+                    divisions = int(dt)
+            elif child.tag == "backup":
+                cursor_qn -= Fraction(int(child.findtext("duration") or "0"), divisions)
+            elif child.tag == "forward":
+                cursor_qn += Fraction(int(child.findtext("duration") or "0"), divisions)
+                if cursor_qn > max_reach_qn:
+                    max_reach_qn = cursor_qn
+            elif child.tag == "direction":
+                s_num = int(child.findtext("staff") or "1")
+                for os_el in child.findall("./direction-type/octave-shift"):
+                    os_type = os_el.attrib.get("type", "down")
+                    os_num = int(os_el.attrib.get("number", "1"))
+                    os_size = os_el.attrib.get("size", "8")
+                    mov_on = cum_mov_qn + cursor_qn
+                    if os_type in ("down", "up"):
+                        subtype = _xml_octave_shift_to_subtype(os_type, os_size)
+                        seq += 1
+                        open_by_staff[(s_num, os_num)] = {
+                            "span_id": f"otv.{movement_id}.{part_id}.s{s_num}.{seq}",
+                            "part_id": part_id,
+                            "staff_number": s_num,
+                            "subtype": subtype,
+                            "octave_shift": OTTAVA_SUBTYPE_TO_OCTAVES[subtype],
+                            "start_measure_mc": mc,
+                            "start_measure_printed": mn_printed,
+                            "start_onset_qn": RationalTime(cursor_qn),
+                            "start_movement_onset_qn": RationalTime(mov_on),
+                            "start_event_id": None,
+                            "end_measure_mc": mc,
+                            "end_measure_printed": mn_printed,
+                            "end_onset_qn": RationalTime(cursor_qn),
+                            "end_movement_onset_qn": RationalTime(mov_on),
+                            "end_event_id": None,
+                        }
+                    elif os_type == "stop":
+                        sp = open_by_staff.pop((s_num, os_num), None)
+                        if sp is not None:
+                            sp["end_measure_mc"] = mc
+                            sp["end_measure_printed"] = mn_printed
+                            sp["end_onset_qn"] = RationalTime(cursor_qn)
+                            sp["end_movement_onset_qn"] = RationalTime(mov_on)
+                            completed.append(sp)
+            elif child.tag == "note":
+                if child.find("grace") is None and child.find("chord") is None:
+                    d_val = int(child.findtext("duration") or "0")
+                    cursor_qn += Fraction(d_val, divisions)
+                    if cursor_qn > max_reach_qn:
+                        max_reach_qn = cursor_qn
+
+        cum_mov_qn += max_reach_qn
+
+    return completed
 
 
 def parse_musicxml_to_canonical(
@@ -637,7 +1024,7 @@ def parse_musicxml_to_canonical(
     is_synthetic_fixture: bool | None = None,
     strict: bool = True,
 ) -> CanonicalScore:
-    """Parse a MusicXML 3.x/4.0 document into CanonicalScore v1.1.0 with full loss diagnostics."""
+    """Parse a MusicXML 3.x/4.0 document into CanonicalScore v1.1.0 with spans, beams, and stable IDs."""
     if musicxml_path is not None:
         source_sha256, _ = compute_file_sha256(musicxml_path)
         raw_xml = musicxml_path.read_text(encoding="utf-8")
@@ -649,7 +1036,9 @@ def parse_musicxml_to_canonical(
 
     root = ET.fromstring(raw_xml)
     if root.tag != "score-partwise":
-        raise ValueError(f"Unsupported root MusicXML element <{root.tag}>; expected <score-partwise>.")
+        raise ValueError(
+            f"Unsupported root MusicXML element <{root.tag}>; expected <score-partwise>."
+        )
 
     misc_meta: dict[str, str] = {}
     for mf in root.findall("./identification/miscellaneous/miscellaneous-field"):
@@ -657,16 +1046,29 @@ def parse_musicxml_to_canonical(
         if k and mf.text is not None:
             misc_meta[k] = mf.text.strip()
 
-    resolved_work_id = work_id or misc_meta.get("medtner:work_id") or (root.findtext("./work/work-number") or "UNKNOWN_WORK").strip()
-    resolved_edition_id = edition_id or misc_meta.get("medtner:edition_id") or "EDITION_MUSICXML"
-    resolved_version_id = score_version_id or misc_meta.get("medtner:score_version_id") or "musicxml@1.0.0"
+    resolved_work_id = (
+        work_id
+        or misc_meta.get("medtner:work_id")
+        or (root.findtext("./work/work-number") or "UNKNOWN_WORK").strip()
+    )
+    resolved_edition_id = (
+        edition_id or misc_meta.get("medtner:edition_id") or "EDITION_MUSICXML"
+    )
+    resolved_version_id = (
+        score_version_id or misc_meta.get("medtner:score_version_id") or "musicxml@1.1.0"
+    )
+    resolved_mov_id = misc_meta.get("medtner:movement_id") or "mov_1"
     resolved_source_sha = misc_meta.get("medtner:source_file_sha256") or source_sha256
     resolved_synthetic = (
         is_synthetic_fixture
         if is_synthetic_fixture is not None
         else (misc_meta.get("medtner:is_synthetic_fixture") == "true")
     )
-    mov_title = (root.findtext("./work/work-title") or root.findtext("./movement-title") or "Movement 1").strip()
+    mov_title = (
+        root.findtext("./work/work-title")
+        or root.findtext("./movement-title")
+        or "Movement 1"
+    ).strip()
 
     issues: list[ConversionIssue] = []
     engraving_counts: Counter[str] = Counter()
@@ -675,16 +1077,17 @@ def parse_musicxml_to_canonical(
     part_xml_map: dict[str, ET.Element] = {p.attrib["id"]: p for p in root.findall("./part")}
     total_parts = len(score_part_els)
 
-    # First pass over part headers + measure 1 attributes to build PartDefinition list
     parts: list[PartDefinition] = []
     part_transpositions: dict[str, TranspositionSpec] = {}
-    part_staves_counts: dict[str, int] = {}
 
     for sp_el in score_part_els:
         pid = sp_el.attrib["id"]
         pname = (sp_el.findtext("part-name") or pid).strip()
         pabbr = (sp_el.findtext("part-abbreviation") or "").strip()
-        inst_code = (sp_el.findtext("./score-instrument/instrument-name") or pname.lower().replace(" ", "_")).strip()
+        inst_code = (
+            sp_el.findtext("./score-instrument/instrument-name")
+            or pname.lower().replace(" ", "_")
+        ).strip()
 
         p_body = part_xml_map.get(pid)
         staves_cnt = 1
@@ -719,43 +1122,64 @@ def parse_musicxml_to_canonical(
         )
         parts.append(part_def)
         part_transpositions[pid] = trans_spec
-        part_staves_counts[pid] = staves_cnt
 
-    # Parse measures per part
-    first_part_measures = part_xml_map[parts[0].part_id].findall("./measure")
-    num_measures = len(first_part_measures)
+    all_part_measure_els: dict[str, list[ET.Element]] = {
+        p.part_id: part_xml_map[p.part_id].findall("./measure") for p in parts
+    }
+    num_measures = len(all_part_measure_els[parts[0].part_id])
     for p in parts[1:]:
-        p_m_len = len(part_xml_map[p.part_id].findall("./measure"))
+        p_m_len = len(all_part_measure_els[p.part_id])
         if p_m_len != num_measures:
             issues.append(
                 ConversionIssue(
                     code="PART_MEASURE_COUNT_MISMATCH",
                     severity="musicological_critical",
+                    loss_classification="musicological_critical_loss",
                     stage="reconstruct",
                     element_tag="measure",
-                    message=f"Part {p.part_id!r} has {p_m_len} measures vs {num_measures} in part {parts[0].part_id!r}.",
+                    message=(
+                        f"Part {p.part_id!r} has {p_m_len} measures vs "
+                        f"{num_measures} in part {parts[0].part_id!r}."
+                    ),
                     part_id=p.part_id,
                 )
             )
 
-    # Per-part persistent state across measures
+    # Pre-scan <octave-shift> spans per part
+    raw_ottavas_by_part: dict[str, list[dict[str, Any]]] = {
+        p.part_id: _prescan_musicxml_ottava_spans(
+            part_id=p.part_id,
+            measure_els=all_part_measure_els[p.part_id],
+            movement_id=resolved_mov_id,
+        )
+        for p in parts
+    }
+
     part_divisions: dict[str, int] = {p.part_id: 1 for p in parts}
-    part_ts: dict[str, TimeSignatureSpec] = {p.part_id: TimeSignatureSpec(beats=4, beat_type=4) for p in parts}
+    part_ts: dict[str, TimeSignatureSpec] = {
+        p.part_id: TimeSignatureSpec(beats=4, beat_type=4) for p in parts
+    }
     part_key_fifths: dict[str, int | None] = {p.part_id: None for p in parts}
     part_key_mode: dict[str, str | None] = {p.part_id: None for p in parts}
     part_clefs: dict[tuple[str, int], str] = {}
+
     part_slur_counters: Counter[str] = Counter()
-    open_slur_ids: dict[tuple[str, int, int], str] = {}
+    open_slur_records: dict[tuple[str, int], tuple[str, int, str, int, Fraction, str]] = {}
+    slur_spans_out: list[SlurSpan] = []
+
+    hp_counter = 0
+    open_hairpins: dict[tuple[str, int, int], tuple[str, str, int, Fraction, str | None]] = {}
+    hairpin_spans_out: list[HairpinSpan] = []
+
+    ped_counter = 0
+    open_pedals: dict[tuple[str, int], tuple[str, int, Fraction, str | None]] = {}
+    pedal_spans_out: list[PedalSpan] = []
+
+    staff_pitched_timeline: dict[tuple[str, int], list[tuple[Fraction, str]]] = defaultdict(list)
     active_tuplet_levels: dict[tuple[str, int, str], dict[int, TupletRatio]] = defaultdict(dict)
 
-    event_seq = 0
     measures_out: list[Measure] = []
     cumulative_mov_qn = Fraction(0, 1)
-
-    # Prepare per-part measure lists
-    all_part_measure_els: dict[str, list[ET.Element]] = {
-        p.part_id: part_xml_map[p.part_id].findall("./measure") for p in parts
-    }
 
     for m_idx in range(num_measures):
         mc = m_idx + 1
@@ -765,6 +1189,7 @@ def parse_musicxml_to_canonical(
 
         measure_tempo_text: str | None = None
         measure_tempo_bpm: float | None = None
+        measure_sys_texts: list[str] = []
         measure_barline_right: str | None = None
         measure_max_dur_qn = Fraction(0, 1)
         part_measures_raw: dict[str, tuple[list[StaffMeasure], Fraction]] = {}
@@ -775,13 +1200,13 @@ def parse_musicxml_to_canonical(
             trans_spec = part_transpositions[pid]
             m_el = all_part_measure_els[pid][m_idx]
 
-            # Check repeat barlines first
             for bl in m_el.findall("./barline"):
                 if bl.find("repeat") is not None or bl.find("ending") is not None:
                     issues.append(
                         ConversionIssue(
                             code="UNSUPPORTED_MUSICXML_REPEAT_OR_VOLTA",
                             severity="musicological_critical",
+                            loss_classification="musicological_critical_loss",
                             stage="reconstruct",
                             element_tag="repeat",
                             message=f"Measure mc={mc} contains repeat/volta markup without unfolding policy.",
@@ -797,25 +1222,60 @@ def parse_musicxml_to_canonical(
 
             cursor_qn = Fraction(0, 1)
             max_reach_qn = Fraction(0, 1)
-            last_note_onset_qn = Fraction(0, 1)
-
-            # Group events per (staff_number, voice_id) preserving order
             voice_meta_map: dict[tuple[int, str], tuple[str, str | None]] = {}
             voice_divisi_map: dict[tuple[int, str], str | None] = {}
             voice_events: dict[tuple[int, str], list[ScoreEvent]] = defaultdict(list)
+            onset_ord_by_sv: dict[tuple[int, str], Counter[tuple[int, int, str]]] = defaultdict(
+                Counter
+            )
             tuplet_seq_counter = 0
 
-            # Pending direction attachments keyed by (staff_num, voice_id_or_None)
             pending_dyn: dict[int, str | None] = defaultdict(lambda: None)
             pending_hp: dict[int, list[HairpinMarker]] = defaultdict(list)
-            pending_pedal: dict[int, str] = defaultdict(lambda: "none")
+            pending_pedal_state: dict[int, str] = defaultdict(lambda: "none")
+            pending_pedal_marks: dict[int, list[PedalMarker]] = defaultdict(list)
             pending_words: dict[int, list[str]] = defaultdict(list)
-            pending_harm: dict[int, list[str]] = defaultdict(list)
+            pending_ext_harm: dict[int, list[ExternalHarmonyAnnotation]] = defaultdict(list)
             pending_tech: dict[int, str | None] = defaultdict(lambda: None)
+            pending_cross_staff: dict[int, int] = defaultdict(int)
+            pending_no_beam: dict[int, bool] = defaultdict(bool)
+            timed_ann_by_staff: dict[int, list[TimedStaffAnnotation]] = defaultdict(list)
+
+            def flush_unconsumed_directions_xml(at_qn: Fraction) -> None:
+                on_rt = RationalTime(at_qn)
+                for st_k in range(1, staves_cnt + 1):
+                    if pending_dyn[st_k] is not None:
+                        timed_ann_by_staff[st_k].append(
+                            TimedStaffAnnotation(
+                                kind="dynamic",
+                                onset_in_measure_qn=on_rt,
+                                value=pending_dyn[st_k] or "",
+                            )
+                        )
+                        pending_dyn[st_k] = None
+                    for w_v in pending_words[st_k]:
+                        timed_ann_by_staff[st_k].append(
+                            TimedStaffAnnotation(
+                                kind="staff_text",
+                                onset_in_measure_qn=on_rt,
+                                value=w_v,
+                            )
+                        )
+                    pending_words[st_k] = []
+                    for eh_v in pending_ext_harm[st_k]:
+                        timed_ann_by_staff[st_k].append(
+                            TimedStaffAnnotation(
+                                kind="external_harmony",
+                                onset_in_measure_qn=on_rt,
+                                value=eh_v.raw_label,
+                                corpus_source=eh_v.corpus_source,
+                            )
+                        )
+                    pending_ext_harm[st_k] = []
 
             for child in m_el:
                 ctag = child.tag
-                if ctag in ENGRAVING_XML_TAGS:
+                if ctag in PURE_GRAPHICAL_XML_TAGS:
                     engraving_counts[ctag] += 1
                     continue
 
@@ -832,7 +1292,9 @@ def parse_musicxml_to_canonical(
                     beats_txt = child.findtext("./time/beats")
                     bt_txt = child.findtext("./time/beat-type")
                     if beats_txt and bt_txt:
-                        part_ts[pid] = TimeSignatureSpec(beats=int(beats_txt), beat_type=int(bt_txt))
+                        part_ts[pid] = TimeSignatureSpec(
+                            beats=int(beats_txt), beat_type=int(bt_txt)
+                        )
                     for c_el in child.findall("./clef"):
                         s_num = int(c_el.attrib.get("number", "1"))
                         sign = c_el.findtext("sign") or "G"
@@ -842,11 +1304,15 @@ def parse_musicxml_to_canonical(
 
                 if ctag == "backup":
                     d_val = int(child.findtext("duration") or "0")
+                    if d_val != 0:
+                        flush_unconsumed_directions_xml(cursor_qn)
                     cursor_qn -= Fraction(d_val, part_divisions[pid])
                     continue
 
                 if ctag == "forward":
                     d_val = int(child.findtext("duration") or "0")
+                    if d_val != 0:
+                        flush_unconsumed_directions_xml(cursor_qn)
                     cursor_qn += Fraction(d_val, part_divisions[pid])
                     if cursor_qn > max_reach_qn:
                         max_reach_qn = cursor_qn
@@ -863,43 +1329,158 @@ def parse_musicxml_to_canonical(
                         for dt_child in dt:
                             if dt_child.tag == "dynamics":
                                 for d_sub in dt_child:
-                                    if d_sub.tag == "other-dynamics":
-                                        pending_dyn[s_num] = (d_sub.text or "").strip() or None
-                                    else:
-                                        pending_dyn[s_num] = d_sub.tag
+                                    val_d = (
+                                        (d_sub.text or "").strip() or None
+                                        if d_sub.tag == "other-dynamics"
+                                        else d_sub.tag
+                                    )
+                                    if val_d:
+                                        if pending_dyn[s_num] is not None:
+                                            timed_ann_by_staff[s_num].append(
+                                                TimedStaffAnnotation(
+                                                    kind="dynamic",
+                                                    onset_in_measure_qn=RationalTime(cursor_qn),
+                                                    value=pending_dyn[s_num] or "",
+                                                )
+                                            )
+                                        pending_dyn[s_num] = val_d
                             elif dt_child.tag == "wedge":
                                 w_type = dt_child.attrib.get("type", "crescendo")
                                 w_num = int(dt_child.attrib.get("number", "1"))
-                                if w_type in ("crescendo", "diminuendo", "stop"):
-                                    pending_hp[s_num].append(
-                                        HairpinMarker(kind=w_type, number=w_num)  # type: ignore[arg-type]
+                                if w_type in ("crescendo", "diminuendo"):
+                                    hp_counter += 1
+                                    sp_id = f"hp.{resolved_mov_id}.{pid}.s{s_num}.{hp_counter}"
+                                    open_hairpins[(pid, s_num, w_num)] = (
+                                        sp_id,
+                                        w_type,
+                                        mc,
+                                        cursor_qn,
+                                        None,
                                     )
+                                    pending_hp[s_num].append(
+                                        HairpinMarker(
+                                            kind=w_type,  # type: ignore[arg-type]
+                                            number=w_num,
+                                            span_id=sp_id,
+                                        )
+                                    )
+                                elif w_type == "stop":
+                                    open_hp = open_hairpins.pop((pid, s_num, w_num), None)
+                                    sp_id = open_hp[0] if open_hp else None
+                                    pending_hp[s_num].append(
+                                        HairpinMarker(kind="stop", number=w_num, span_id=sp_id)
+                                    )
+                                    if open_hp is not None:
+                                        _, k_orig, st_mc, st_on, st_ev = open_hp
+                                        # Find preceding event on this staff if any
+                                        last_ev_id = None
+                                        for (es, _), ev_l in reversed(list(voice_events.items())):
+                                            if es == s_num and ev_l:
+                                                last_ev_id = ev_l[-1].event_id
+                                                break
+                                        hairpin_spans_out.append(
+                                            HairpinSpan(
+                                                span_id=open_hp[0],
+                                                part_id=pid,
+                                                staff_number=s_num,
+                                                kind=k_orig,  # type: ignore[arg-type]
+                                                start_measure_mc=st_mc,
+                                                start_onset_qn=RationalTime(st_on),
+                                                start_event_id=st_ev,
+                                                end_measure_mc=mc,
+                                                end_onset_qn=RationalTime(cursor_qn),
+                                                end_event_id=last_ev_id,
+                                            )
+                                        )
                             elif dt_child.tag == "pedal":
                                 p_type = dt_child.attrib.get("type", "")
                                 if p_type == "start":
-                                    pending_pedal[s_num] = "down"
+                                    ped_counter += 1
+                                    ped_id = f"ped.{resolved_mov_id}.{pid}.s{s_num}.{ped_counter}"
+                                    open_pedals[(pid, s_num)] = (ped_id, mc, cursor_qn, None)
+                                    pending_pedal_state[s_num] = "down"
+                                    pending_pedal_marks[s_num].append(
+                                        PedalMarker(kind="start", placement="before", span_id=ped_id)
+                                    )
                                 elif p_type == "change":
-                                    pending_pedal[s_num] = "change"
+                                    open_p = open_pedals.pop((pid, s_num), None)
+                                    if open_p is not None:
+                                        last_ev_id = None
+                                        for (es, _), ev_l in reversed(list(voice_events.items())):
+                                            if es == s_num and ev_l:
+                                                last_ev_id = ev_l[-1].event_id
+                                                break
+                                        pedal_spans_out.append(
+                                            PedalSpan(
+                                                span_id=open_p[0],
+                                                part_id=pid,
+                                                staff_number=s_num,
+                                                start_measure_mc=open_p[1],
+                                                start_onset_qn=RationalTime(open_p[2]),
+                                                start_event_id=open_p[3],
+                                                end_measure_mc=mc,
+                                                end_onset_qn=RationalTime(cursor_qn),
+                                                end_event_id=last_ev_id,
+                                            )
+                                        )
+                                    ped_counter += 1
+                                    new_ped_id = f"ped.{resolved_mov_id}.{pid}.s{s_num}.{ped_counter}"
+                                    open_pedals[(pid, s_num)] = (new_ped_id, mc, cursor_qn, None)
+                                    pending_pedal_state[s_num] = "change"
+                                    pending_pedal_marks[s_num].append(
+                                        PedalMarker(kind="change", placement="before", span_id=new_ped_id)
+                                    )
                                 elif p_type == "stop":
-                                    # Attach pedal up to the immediately preceding event on this staff if at cursor end
+                                    open_p = open_pedals.pop((pid, s_num), None)
+                                    ped_id = open_p[0] if open_p else None
                                     attached = False
-                                    for (es, ev_vid), ev_list in reversed(list(voice_events.items())):
+                                    last_ev_id = None
+                                    for (es, _), ev_list in reversed(list(voice_events.items())):
                                         if es == s_num and ev_list:
                                             last_e = ev_list[-1]
+                                            last_ev_id = last_e.event_id
                                             end_qn = (
                                                 last_e.onset_in_measure_qn.as_fraction()
                                                 + last_e.duration_qn.as_fraction()
                                             )
-                                            if end_qn == cursor_qn and last_e.pedal_state == "none":
-                                                ev_list[-1] = last_e.model_copy(update={"pedal_state": "up"})
+                                            if end_qn == cursor_qn:
+                                                new_marks = list(last_e.pedal_markers) + [
+                                                    PedalMarker(kind="stop", placement="after", span_id=ped_id)
+                                                ]
+                                                upd_p: dict[str, Any] = {"pedal_markers": new_marks}
+                                                if last_e.pedal_state == "none":
+                                                    upd_p["pedal_state"] = "up"
+                                                ev_list[-1] = last_e.model_copy(update=upd_p)
                                                 attached = True
                                                 break
+                                    if open_p is not None:
+                                        pedal_spans_out.append(
+                                            PedalSpan(
+                                                span_id=open_p[0],
+                                                part_id=pid,
+                                                staff_number=s_num,
+                                                start_measure_mc=open_p[1],
+                                                start_onset_qn=RationalTime(open_p[2]),
+                                                start_event_id=open_p[3],
+                                                end_measure_mc=mc,
+                                                end_onset_qn=RationalTime(cursor_qn),
+                                                end_event_id=last_ev_id,
+                                            )
+                                        )
                                     if not attached:
-                                        pending_pedal[s_num] = "up"
+                                        pending_pedal_state[s_num] = "up"
+                                        pending_pedal_marks[s_num].append(
+                                            PedalMarker(kind="stop", placement="before", span_id=ped_id)
+                                        )
                             elif dt_child.tag == "words":
                                 w_txt = (dt_child.text or "").strip()
                                 if w_txt:
-                                    if cursor_qn == 0 and snd is not None and "tempo" in snd.attrib and measure_tempo_text is None:
+                                    if (
+                                        cursor_qn == 0
+                                        and snd is not None
+                                        and "tempo" in snd.attrib
+                                        and measure_tempo_text is None
+                                    ):
                                         measure_tempo_text = w_txt
                                     else:
                                         pending_words[s_num].append(w_txt)
@@ -912,33 +1493,44 @@ def parse_musicxml_to_canonical(
                                         orig_vid,
                                         orig_div or None,
                                     )
+                                elif od_txt.startswith("medtner-ext-harmony:"):
+                                    payload_h = od_txt.split(":", 1)[1]
+                                    c_src, r_lbl = payload_h.split("|", 1)
+                                    pending_ext_harm[s_num].append(
+                                        ExternalHarmonyAnnotation(
+                                            corpus_source=c_src,
+                                            raw_label=r_lbl,
+                                            is_project_functional_interpretation=False,
+                                        )
+                                    )
                                 elif od_txt.startswith("medtner-harmony:"):
-                                    pending_harm[s_num].append(od_txt.split(":", 1)[1])
+                                    r_lbl = od_txt.split(":", 1)[1]
+                                    pending_ext_harm[s_num].append(
+                                        ExternalHarmonyAnnotation(
+                                            corpus_source="musicxml_direction",
+                                            raw_label=r_lbl,
+                                            is_project_functional_interpretation=False,
+                                        )
+                                    )
                                 elif od_txt.startswith("medtner-tech:"):
                                     pending_tech[s_num] = od_txt.split(":", 1)[1]
+                                elif od_txt.startswith("medtner-cross-staff:"):
+                                    pending_cross_staff[s_num] = int(od_txt.split(":", 1)[1])
+                                elif od_txt.startswith("medtner-system-text:"):
+                                    measure_sys_texts.append(od_txt.split(":", 1)[1])
+                                elif od_txt == "medtner-beam:no_beam":
+                                    pending_no_beam[s_num] = True
                                 elif od_txt:
                                     pending_words[s_num].append(od_txt)
-                            elif dt_child.tag == "octave-shift":
-                                issues.append(
-                                    ConversionIssue(
-                                        code="OCTAVE_SHIFT_DIRECTION_OBSERVED",
-                                        severity="analytical_warning",
-                                        stage="reconstruct",
-                                        element_tag="octave-shift",
-                                        message="MusicXML <octave-shift> recorded; <pitch> holds true sounding octave.",
-                                        part_id=pid,
-                                        staff_number=s_num,
-                                        measure_mc=mc,
-                                        measure_printed=mn_printed,
-                                    )
-                                )
-                            elif dt_child.tag == "metronome":
+                            elif dt_child.tag in ("octave-shift", "metronome"):
+                                # <octave-shift> already pre-scanned losslessly into OttavaSpan!
                                 pass
                             else:
                                 issues.append(
                                     ConversionIssue(
                                         code="UNHANDLED_DIRECTION_TYPE",
                                         severity="analytical_warning",
+                                        loss_classification="analytical_metadata_warning",
                                         stage="reconstruct",
                                         element_tag=dt_child.tag,
                                         message=f"Direction-type <{dt_child.tag}> recorded.",
@@ -951,9 +1543,15 @@ def parse_musicxml_to_canonical(
                     continue
 
                 if ctag == "harmony":
-                    r_step = child.findtext("./root/root-step") or ""
+                    r_step = child.findtext("./root/root-step") or child.findtext("./numeral/numeral-root") or ""
                     k_txt = child.findtext("kind") or ""
-                    pending_harm[1].append(f"{r_step}:{k_txt}".strip(":"))
+                    pending_ext_harm[1].append(
+                        ExternalHarmonyAnnotation(
+                            corpus_source="musicxml_harmony_tag",
+                            raw_label=f"{r_step}:{k_txt}".strip(":"),
+                            is_project_functional_interpretation=False,
+                        )
+                    )
                     continue
 
                 if ctag == "barline":
@@ -964,6 +1562,7 @@ def parse_musicxml_to_canonical(
                         ConversionIssue(
                             code="UNHANDLED_MEASURE_ELEMENT",
                             severity="analytical_warning",
+                            loss_classification="analytical_metadata_warning",
                             stage="reconstruct",
                             element_tag=ctag,
                             message=f"Measure element <{ctag}> recorded.",
@@ -975,8 +1574,17 @@ def parse_musicxml_to_canonical(
                     continue
 
                 # Parse <note>
-                s_num = int(child.findtext("staff") or "1")
+                note_staff_raw = int(child.findtext("staff") or "1")
                 raw_voice = child.findtext("voice") or "1"
+                # Determine stream home staff when cross-staff offset was active
+                c_off = pending_cross_staff.get(note_staff_raw - pending_cross_staff.get(1, 0), 0)
+                s_num = note_staff_raw
+                for cand_s in range(1, staves_cnt + 1):
+                    if pending_cross_staff.get(cand_s, 0) != 0 and cand_s + pending_cross_staff[cand_s] == note_staff_raw:
+                        s_num = cand_s
+                        c_off = pending_cross_staff[cand_s]
+                        break
+
                 voice_id, divisi_grp = _decode_xml_voice_token(raw_voice, s_num, voice_meta_map)
                 if divisi_grp is not None:
                     voice_divisi_map[(s_num, voice_id)] = divisi_grp
@@ -992,25 +1600,91 @@ def parse_musicxml_to_canonical(
                 ev_dur_qn = Fraction(0, 1) if is_grace else Fraction(dur_div, part_divisions[pid])
                 note_xml_type = (child.findtext("type") or "").strip() or None
 
+                # Compute active Ottava shift on (pid, s_num) at onset_mov_qn
+                # Note: for chord continuation, onset is the base note's onset
+                ev_list_cur = voice_events[(s_num, voice_id)]
                 if is_chord_continuation:
-                    # Append NoteAtom to the immediately preceding ScoreEvent in this (staff, voice)
-                    ev_list = voice_events[(s_num, voice_id)]
-                    if not ev_list:
+                    if not ev_list_cur:
                         raise ValueError(
                             f"Encountered <chord/> without preceding base note at mc={mc}, part={pid}"
                         )
-                    prev_ev = ev_list[-1]
-                    atom = _parse_note_atom(child, trans_spec)
+                    prev_ev = ev_list_cur[-1]
+                    chord_mov_qn = prev_ev.onset_in_movement_qn.as_fraction()
+                    otv_shift = _active_ottava_shift(
+                        raw_ottavas_by_part[pid], s_num, chord_mov_qn
+                    )
+                    new_idx = len(prev_ev.notes)
+                    base_w_loc = prev_ev.witness_locators[0]
+                    atom = _parse_note_atom_v1_1(
+                        child,
+                        trans_spec=trans_spec,
+                        ottava_shift=otv_shift,
+                        event_id=prev_ev.event_id,
+                        atom_idx=new_idx,
+                        base_witness=base_w_loc,
+                        home_staff=s_num,
+                        note_staff_raw=note_staff_raw,
+                    )
                     updated_notes = list(prev_ev.notes) + [atom]
                     new_kind = "grace" if prev_ev.kind == "grace" else "chord"
-                    ev_list[-1] = prev_ev.model_copy(update={"kind": new_kind, "notes": updated_notes})
+                    # Recompute stable event_id ONLY if single 'note' promoted to 'chord'
+                    if prev_ev.kind == "note" and new_kind == "chord":
+                        ord_c = onset_ord_by_sv[(s_num, voice_id)]
+                        ok_key = (
+                            prev_ev.onset_in_measure_qn.num,
+                            prev_ev.onset_in_measure_qn.den,
+                            "chord",
+                        )
+                        o_idx = ord_c[ok_key]
+                        ord_c[ok_key] += 1
+                        new_ev_id = make_stable_event_id(
+                            movement_id=resolved_mov_id,
+                            part_id=pid,
+                            staff_number=s_num,
+                            voice_id=voice_id,
+                            measure_mc=mc,
+                            onset_qn=prev_ev.onset_in_measure_qn,
+                            kind="chord",
+                            ordinal_at_onset=o_idx,
+                        )
+                        re_id_notes = [
+                            na.model_copy(
+                                update={
+                                    "note_id": make_stable_note_id(
+                                        new_ev_id, k_i, na.written_pitch
+                                    )
+                                }
+                            )
+                            for k_i, na in enumerate(updated_notes)
+                        ]
+                        # Update timeline & open slur/hairpin/pedal start_event_id if referencing prev_ev.event_id
+                        _remap_recent_event_id(
+                            old_id=prev_ev.event_id,
+                            new_id=new_ev_id,
+                            timeline=staff_pitched_timeline[(pid, s_num)],
+                            open_slurs=open_slur_records,
+                            slur_spans=slur_spans_out,
+                            open_hairpins=open_hairpins,
+                            open_pedals=open_pedals,
+                        )
+                        ev_list_cur[-1] = prev_ev.model_copy(
+                            update={
+                                "event_id": new_ev_id,
+                                "kind": "chord",
+                                "notes": re_id_notes,
+                            }
+                        )
+                    else:
+                        ev_list_cur[-1] = prev_ev.model_copy(
+                            update={"kind": new_kind, "notes": updated_notes}
+                        )
                     continue
 
                 onset_m_qn = cursor_qn
-                last_note_onset_qn = onset_m_qn
+                onset_rt = RationalTime(onset_m_qn)
                 onset_mov_qn = cumulative_mov_qn + onset_m_qn
+                otv_shift = _active_ottava_shift(raw_ottavas_by_part[pid], s_num, onset_mov_qn)
 
-                # Update active tuplet stack from <notations><tuplet> or fallback <time-modification>
                 t_map = active_tuplet_levels[(pid, s_num, voice_id)]
                 tuplet_not_els = child.findall("./notations/tuplet")
                 for t_el in tuplet_not_els:
@@ -1056,20 +1730,63 @@ def parse_musicxml_to_canonical(
                         lvl_num = int(t_el.attrib.get("number", "1"))
                         t_map.pop(lvl_num, None)
 
-                # Extract notations: slurs, articulations, ornaments, fermata, arpeggiate
+                ev_kind = "rest" if is_rest else ("grace" if is_grace else "note")
+                ord_c = onset_ord_by_sv[(s_num, voice_id)]
+                ord_key = (onset_rt.num, onset_rt.den, ev_kind)
+                ord_idx = ord_c[ord_key]
+                ord_c[ord_key] += 1
+                ev_id = make_stable_event_id(
+                    movement_id=resolved_mov_id,
+                    part_id=pid,
+                    staff_number=s_num,
+                    voice_id=voice_id,
+                    measure_mc=mc,
+                    onset_qn=onset_rt,
+                    kind=ev_kind,
+                    ordinal_at_onset=ord_idx,
+                )
+
                 ev_slurs: list[SlurMarker] = []
                 for sl_el in child.findall("./notations/slur"):
                     b_type = sl_el.attrib.get("type", "start")
                     sl_num = int(sl_el.attrib.get("number", "1"))
-                    key_sl = (pid, s_num, sl_num)
+                    key_sl = (pid, sl_num)
                     if b_type == "start":
                         part_slur_counters[pid] += 1
-                        sl_id = f"SL_{part_slur_counters[pid]:04d}"
-                        open_slur_ids[key_sl] = sl_id
+                        sl_id = f"sl.{resolved_mov_id}.{pid}.{part_slur_counters[pid]}"
+                        open_slur_records[key_sl] = (sl_id, s_num, voice_id, mc, onset_m_qn, ev_id)
                         ev_slurs.append(SlurMarker(slur_id=sl_id, boundary="start", number=sl_num))
                     elif b_type == "stop":
-                        sl_id = open_slur_ids.pop(key_sl, f"SL_UNPAIRED_{sl_num}")
+                        rec_sl = open_slur_records.pop(key_sl, None)
+                        if rec_sl is not None:
+                            sl_id, st_s, st_v, st_mc, st_on, st_ev = rec_sl
+                            slur_spans_out.append(
+                                SlurSpan(
+                                    slur_id=sl_id,
+                                    part_id=pid,
+                                    start_staff=st_s,
+                                    start_voice=st_v,
+                                    start_measure_mc=st_mc,
+                                    start_onset_qn=RationalTime(st_on),
+                                    start_event_id=st_ev,
+                                    end_staff=s_num,
+                                    end_voice=voice_id,
+                                    end_measure_mc=mc,
+                                    end_onset_qn=onset_rt,
+                                    end_event_id=ev_id,
+                                )
+                            )
+                        else:
+                            sl_id = f"sl.unpaired.{pid}.{sl_num}"
                         ev_slurs.append(SlurMarker(slur_id=sl_id, boundary="stop", number=sl_num))
+
+                # Attach start_event_id to any hairpin/pedal opened just before this note
+                for hp_k_key, hp_tup in list(open_hairpins.items()):
+                    if hp_k_key[0] == pid and hp_k_key[1] == s_num and hp_tup[4] is None:
+                        open_hairpins[hp_k_key] = (hp_tup[0], hp_tup[1], hp_tup[2], hp_tup[3], ev_id)
+                if (pid, s_num) in open_pedals and open_pedals[(pid, s_num)][3] is None:
+                    op_t = open_pedals[(pid, s_num)]
+                    open_pedals[(pid, s_num)] = (op_t[0], op_t[1], op_t[2], ev_id)
 
                 ev_artics: list[str] = []
                 for art_parent in child.findall("./notations/articulations"):
@@ -1102,6 +1819,21 @@ def parse_musicxml_to_canonical(
 
                 ev_arp = child.find("./notations/arpeggiate") is not None
 
+                stem_txt = (child.findtext("stem") or "").strip().lower()
+                stem_dir = stem_txt if stem_txt in ("up", "down") else "none"
+
+                beam_txt = None
+                for bm_el in child.findall("beam"):
+                    if bm_el.attrib.get("number", "1") == "1" and bm_el.text:
+                        beam_txt = bm_el.text.strip().lower()
+                        break
+                if pending_no_beam[s_num]:
+                    beam_state: BeamState = "no_beam"
+                elif beam_txt in ("begin", "continue", "end"):
+                    beam_state = beam_txt  # type: ignore[assignment]
+                else:
+                    beam_state = "none"
+
                 g_type: GraceType = "none"
                 if is_grace:
                     assert grace_el is not None
@@ -1117,20 +1849,52 @@ def parse_musicxml_to_canonical(
                     else:
                         g_type = "grace"
 
-                event_seq += 1
-                notes_list = [] if is_rest else [_parse_note_atom(child, trans_spec)]
-                ev_kind = "rest" if is_rest else ("grace" if is_grace else "note")
+                base_witness = EditionWitnessLocator(
+                    edition_id=resolved_edition_id,
+                    score_version_id=resolved_version_id,
+                    source_file_sha256=resolved_source_sha,
+                    part_id=pid,
+                    staff_number=s_num,
+                    voice_id=voice_id,
+                    source_measure_mc=mc,
+                    source_measure_printed=mn_printed,
+                    source_onset_in_measure_qn=onset_rt,
+                )
 
+                notes_list = (
+                    []
+                    if is_rest
+                    else [
+                        _parse_note_atom_v1_1(
+                            child,
+                            trans_spec=trans_spec,
+                            ottava_shift=otv_shift,
+                            event_id=ev_id,
+                            atom_idx=0,
+                            base_witness=base_witness,
+                            home_staff=s_num,
+                            note_staff_raw=note_staff_raw,
+                        )
+                    ]
+                )
+
+                if not is_rest:
+                    staff_pitched_timeline[(pid, s_num)].append((onset_mov_qn, ev_id))
+
+                ext_h_list = list(pending_ext_harm[s_num])
                 new_event = ScoreEvent(
-                    event_id=f"EV_{mc:04d}_{pid}_S{s_num}_V{voice_id}_{event_seq:05d}",
+                    event_id=ev_id,
                     kind=ev_kind,  # type: ignore[arg-type]
-                    onset_in_measure_qn=RationalTime(onset_m_qn),
+                    onset_in_measure_qn=onset_rt,
                     onset_in_movement_qn=RationalTime(onset_mov_qn),
                     duration_qn=RationalTime(ev_dur_qn),
                     notes=notes_list,
                     grace_type=g_type,
                     grace_note_type=note_xml_type if is_grace else None,
                     tuplet_stack=[] if is_grace else current_tuplets,
+                    beam_state=beam_state,
+                    stem_direction=stem_dir,  # type: ignore[arg-type]
+                    cross_staff_offset=c_off,
                     articulations=ev_artics,
                     ornaments=ev_orns,
                     fermata=ev_ferm,  # type: ignore[arg-type]
@@ -1139,36 +1903,31 @@ def parse_musicxml_to_canonical(
                     hairpins=list(pending_hp[s_num]),
                     slur_ids=[s.slur_id for s in ev_slurs],
                     slurs=ev_slurs,
-                    pedal_state=pending_pedal[s_num],  # type: ignore[arg-type]
+                    pedal_state=pending_pedal_state[s_num],  # type: ignore[arg-type]
+                    pedal_markers=list(pending_pedal_marks[s_num]),
                     playing_technique=pending_tech[s_num],
                     staff_text=list(pending_words[s_num]),
-                    harmony_labels=list(pending_harm[s_num]),
-                    witness_locators=[
-                        EditionWitnessLocator(
-                            edition_id=resolved_edition_id,
-                            score_version_id=resolved_version_id,
-                            source_file_sha256=resolved_source_sha,
-                            part_id=pid,
-                            staff_number=s_num,
-                            voice_id=voice_id,
-                            source_measure_mc=mc,
-                            source_measure_printed=mn_printed,
-                            source_onset_in_measure_qn=RationalTime(onset_m_qn),
-                        )
-                    ],
+                    external_harmony_labels=ext_h_list,
+                    harmony_labels=[h.raw_label for h in ext_h_list],
+                    witness_locators=[base_witness],
                 )
                 voice_events[(s_num, voice_id)].append(new_event)
 
                 pending_dyn[s_num] = None
                 pending_hp[s_num] = []
-                pending_pedal[s_num] = "none"
+                pending_pedal_state[s_num] = "none"
+                pending_pedal_marks[s_num] = []
                 pending_words[s_num] = []
-                pending_harm[s_num] = []
+                pending_ext_harm[s_num] = []
                 pending_tech[s_num] = None
+                pending_cross_staff[s_num] = 0
+                pending_no_beam[s_num] = False
 
                 cursor_qn += ev_dur_qn
                 if cursor_qn > max_reach_qn:
                     max_reach_qn = cursor_qn
+
+            flush_unconsumed_directions_xml(cursor_qn)
 
             staves_built: list[StaffMeasure] = []
             for s_num in range(1, staves_cnt + 1):
@@ -1186,6 +1945,7 @@ def parse_musicxml_to_canonical(
                         staff_number=s_num,
                         clef=part_clefs.get((pid, s_num), "treble" if s_num == 1 else "bass"),
                         voices=v_streams,
+                        timed_annotations=timed_ann_by_staff[s_num],
                     )
                 )
 
@@ -1208,6 +1968,7 @@ def parse_musicxml_to_canonical(
                 key_mode=part_key_mode[ref_pid],  # type: ignore[arg-type]
                 tempo_text=measure_tempo_text,
                 tempo_bpm_qn=measure_tempo_bpm,
+                system_texts=measure_sys_texts,
                 barline_right=measure_barline_right,
                 part_measures=[
                     PartMeasure(part_id=p.part_id, staves=part_measures_raw[p.part_id][0])
@@ -1216,6 +1977,24 @@ def parse_musicxml_to_canonical(
             )
         )
         cumulative_mov_qn += act_dur_qn
+
+    # Link OttavaSpan start_event_id and end_event_id
+    ottava_spans_out: list[OttavaSpan] = []
+    for pid, sp_list in raw_ottavas_by_part.items():
+        for sp_dict in sp_list:
+            s_num = int(sp_dict["staff_number"])
+            tl = staff_pitched_timeline[(pid, s_num)]
+            st_mov = sp_dict["start_movement_onset_qn"].as_fraction()
+            en_mov = sp_dict["end_movement_onset_qn"].as_fraction()
+            sp_dict["start_event_id"] = _find_nearest_event_id_at_or_before(
+                tl, st_mov, at_or_after=True
+            )
+            sp_dict["end_event_id"] = _find_nearest_event_id_at_or_before(
+                tl, en_mov, at_or_after=False
+            )
+            ottava_spans_out.append(OttavaSpan.model_validate(sp_dict))
+
+    measures_out = _link_tied_note_ids(measures_out)
 
     diagnostics = ConversionDiagnostics(
         source_format="musicxml",
@@ -1237,17 +2016,78 @@ def parse_musicxml_to_canonical(
         parts=parts,
         movements=[
             Movement(
-                movement_id="mov_1",
+                movement_id=resolved_mov_id,
                 movement_number=1,
                 title=mov_title,
                 measures=measures_out,
+                ottava_spans=ottava_spans_out,
+                slur_spans=slur_spans_out,
+                hairpin_spans=hairpin_spans_out,
+                pedal_spans=pedal_spans_out,
             )
         ],
         diagnostics=diagnostics,
     )
 
 
-def _parse_note_atom(note_el: ET.Element, trans_spec: TranspositionSpec) -> NoteAtom:
+def _active_ottava_shift(
+    spans: list[dict[str, Any]], staff_number: int, onset_mov_qn: Fraction
+) -> int:
+    shift = 0
+    for sp in spans:
+        if int(sp["staff_number"]) == staff_number:
+            st_m = sp["start_movement_onset_qn"].as_fraction()
+            en_m = sp["end_movement_onset_qn"].as_fraction()
+            if st_m <= onset_mov_qn < en_m:
+                shift += int(sp["octave_shift"])
+    return shift
+
+
+def _remap_recent_event_id(
+    *,
+    old_id: str,
+    new_id: str,
+    timeline: list[tuple[Fraction, str]],
+    open_slurs: dict[tuple[str, int], tuple[str, int, str, int, Fraction, str]],
+    slur_spans: list[SlurSpan],
+    open_hairpins: dict[tuple[str, int, int], tuple[str, str, int, Fraction, str | None]],
+    open_pedals: dict[tuple[str, int], tuple[str, int, Fraction, str | None]],
+) -> None:
+    for idx in range(len(timeline) - 1, -1, -1):
+        if timeline[idx][1] == old_id:
+            timeline[idx] = (timeline[idx][0], new_id)
+            break
+    for k, v in list(open_slurs.items()):
+        if v[5] == old_id:
+            open_slurs[k] = (v[0], v[1], v[2], v[3], v[4], new_id)
+    for idx in range(len(slur_spans) - 1, -1, -1):
+        sp = slur_spans[idx]
+        if sp.end_event_id == old_id or sp.start_event_id == old_id:
+            slur_spans[idx] = sp.model_copy(
+                update={
+                    "start_event_id": new_id if sp.start_event_id == old_id else sp.start_event_id,
+                    "end_event_id": new_id if sp.end_event_id == old_id else sp.end_event_id,
+                }
+            )
+    for k, v in list(open_hairpins.items()):
+        if v[4] == old_id:
+            open_hairpins[k] = (v[0], v[1], v[2], v[3], new_id)
+    for k, v in list(open_pedals.items()):
+        if v[3] == old_id:
+            open_pedals[k] = (v[0], v[1], v[2], new_id)
+
+
+def _parse_note_atom_v1_1(
+    note_el: ET.Element,
+    *,
+    trans_spec: TranspositionSpec,
+    ottava_shift: int,
+    event_id: str,
+    atom_idx: int,
+    base_witness: EditionWitnessLocator,
+    home_staff: int,
+    note_staff_raw: int,
+) -> NoteAtom:
     p_el = note_el.find("pitch")
     if p_el is None:
         raise ValueError("Expected <pitch> on non-rest <note>.")
@@ -1257,10 +2097,36 @@ def _parse_note_atom(note_el: ET.Element, trans_spec: TranspositionSpec) -> Note
     octave = int(p_el.findtext("octave") or "4")
 
     written_p = PitchSpec(step=step, alter=alter, octave=octave)  # type: ignore[arg-type]
+    staff_notated_p = written_p.transpose(
+        diatonic_steps=-7 * ottava_shift,
+        chromatic_semitones=-12 * ottava_shift,
+    )
     sounding_p = written_p.transpose(
         diatonic_steps=trans_spec.diatonic_steps,
         chromatic_semitones=trans_spec.chromatic_semitones,
     )
+
+    acc_el = note_el.find("accidental")
+    acc_spec: AccidentalDisplaySpec | None = None
+    if acc_el is not None and (acc_el.text or "").strip():
+        alter_name = acc_el.text.strip()
+        if acc_el.attrib.get("cautionary") == "yes" or acc_el.attrib.get("parentheses") == "yes":
+            role = "cautionary"
+        elif acc_el.attrib.get("editorial") == "yes" or acc_el.attrib.get("bracket") == "yes":
+            role = "editorial"
+        else:
+            role = "explicit"
+        if acc_el.attrib.get("parentheses") == "yes":
+            b_style = "parentheses"
+        elif acc_el.attrib.get("bracket") == "yes":
+            b_style = "brackets"
+        else:
+            b_style = "none"
+        acc_spec = AccidentalDisplaySpec(
+            alter_name=alter_name,
+            role=role,  # type: ignore[arg-type]
+            bracket_style=b_style,  # type: ignore[arg-type]
+        )
 
     tie_types = {t.attrib.get("type") for t in note_el.findall("./tie")}
     if not tie_types:
@@ -1284,11 +2150,21 @@ def _parse_note_atom(note_el: ET.Element, trans_spec: TranspositionSpec) -> Note
     elif note_el.find("./notations/technical/down-bow") is not None:
         bowing = "down"
 
+    staff_override = note_staff_raw if note_staff_raw != home_staff else None
+    note_id = make_stable_note_id(event_id, atom_idx, written_p)
+    n_loc = base_witness.model_copy(update={"note_index_in_chord": atom_idx})
+
     return NoteAtom(
+        note_id=note_id,
+        staff_notated_pitch=staff_notated_p,
+        ottava_shift_octaves=ottava_shift,
         written_pitch=written_p,
         sounding_pitch=sounding_p,
+        accidental_display=acc_spec,
         tie=tie_val,  # type: ignore[arg-type]
         fingering=fing,
         string_number=str_num,
         bowing=bowing,  # type: ignore[arg-type]
+        staff_override=staff_override,
+        note_locator=n_loc,
     )

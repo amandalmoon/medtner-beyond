@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import platform
 import shutil
 import subprocess
@@ -29,6 +30,7 @@ from medtner.knowledge.loader import (
 )
 from medtner.registry.ingest import assert_raw_corpus_intact, compute_file_sha256
 from medtner.rendering.musescore import query_musescore_version
+from medtner.score.migration import migrate_canonical_score_payload
 
 
 def _run_git_info(root: Path) -> dict[str, Any]:
@@ -54,6 +56,15 @@ def _run_git_info(root: Path) -> dict[str, Any]:
     )
     branch = branch_proc.stdout.strip() if branch_proc.returncode == 0 else "HEAD"
 
+    prev_proc = subprocess.run(
+        [git_bin, "rev-parse", "HEAD~1"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    previous_commit = prev_proc.stdout.strip() if prev_proc.returncode == 0 else None
+
     status_proc = subprocess.run(
         [git_bin, "status", "--porcelain"],
         cwd=str(root),
@@ -65,6 +76,7 @@ def _run_git_info(root: Path) -> dict[str, Any]:
     return {
         "git_available": True,
         "commit": commit,
+        "previous_commit": previous_commit,
         "branch": branch,
         "is_dirty": is_dirty,
     }
@@ -120,6 +132,20 @@ def _collect_artifact_hashes(paths: ProjectPaths, report_path: Path | None) -> l
                 }
             )
 
+    # Track research annotations in data/annotations/
+    if paths.annotations_dir.is_dir():
+        for apath in sorted(paths.annotations_dir.rglob("*.json")):
+            rel = apath.relative_to(paths.root).as_posix()
+            sha256, size_bytes = compute_file_sha256(apath)
+            items.append(
+                {
+                    "relpath": rel,
+                    "sha256": sha256,
+                    "size_bytes": size_bytes,
+                    "data_classification": "research_annotation",
+                }
+            )
+
     if not paths.artifacts_dir.is_dir():
         return items
 
@@ -145,6 +171,173 @@ def _collect_artifact_hashes(paths: ProjectPaths, report_path: Path | None) -> l
             }
         )
     return items
+
+
+def _verify_v1_0_to_v1_1_migration_smoke() -> dict[str, Any]:
+    """Run deterministic CanonicalScore 1.0.0 -> 1.1.0 migration smoke check."""
+    legacy_payload: dict[str, Any] = {
+        "schema_name": "medtner.canonical_score",
+        "schema_version": "1.0.0",
+        "score_version_id": "migration_check@1.0.0",
+        "work_id": "MIGRATION_CHECK",
+        "edition_id": "ED_MIGRATION_CHECK",
+        "source_file_sha256": "b" * 64,
+        "is_synthetic_fixture": True,
+        "parts": [
+            {
+                "part_id": "piano",
+                "display_name": "Piano",
+                "instrument_family": "keyboard",
+                "instrument_code": "piano",
+                "ensemble_role": "soloist",
+                "staves_count": 2,
+            }
+        ],
+        "movements": [
+            {
+                "movement_id": "mov_1",
+                "movement_number": 1,
+                "title": "Migration Check",
+                "measures": [
+                    {
+                        "measure_mc": 1,
+                        "measure_printed": "1",
+                        "time_signature": {"beats": 4, "beat_type": 4},
+                        "actual_duration_qn": {"num": 4, "den": 1},
+                        "part_measures": [
+                            {
+                                "part_id": "piano",
+                                "staves": [
+                                    {
+                                        "staff_number": 1,
+                                        "clef": "treble",
+                                        "voices": [
+                                            {
+                                                "voice_id": "1",
+                                                "events": [
+                                                    {
+                                                        "event_id": "LEGACY_EV_1",
+                                                        "kind": "chord",
+                                                        "onset_in_measure_qn": {"num": 0, "den": 1},
+                                                        "onset_in_movement_qn": {"num": 0, "den": 1},
+                                                        "duration_qn": {"num": 2, "den": 1},
+                                                        "notes": [
+                                                            {
+                                                                "written_pitch": {"step": "E", "alter": -1, "octave": 4},
+                                                                "sounding_pitch": {"step": "E", "alter": -1, "octave": 4},
+                                                            },
+                                                            {
+                                                                "written_pitch": {"step": "B", "alter": -1, "octave": 4},
+                                                                "sounding_pitch": {"step": "B", "alter": -1, "octave": 4},
+                                                            },
+                                                        ],
+                                                        "slurs": [{"slur_id": "SL_1", "boundary": "start", "number": 1}],
+                                                        "harmony_labels": ["Eb:I"],
+                                                        "witness_locators": [
+                                                            {
+                                                                "edition_id": "ED_MIGRATION_CHECK",
+                                                                "score_version_id": "migration_check@1.0.0",
+                                                                "source_measure_mc": 1,
+                                                                "source_measure_printed": "1",
+                                                            }
+                                                        ],
+                                                    },
+                                                    {
+                                                        "event_id": "LEGACY_EV_2",
+                                                        "kind": "note",
+                                                        "onset_in_measure_qn": {"num": 2, "den": 1},
+                                                        "onset_in_movement_qn": {"num": 2, "den": 1},
+                                                        "duration_qn": {"num": 2, "den": 1},
+                                                        "notes": [
+                                                            {
+                                                                "written_pitch": {"step": "G", "alter": 0, "octave": 4},
+                                                                "sounding_pitch": {"step": "G", "alter": 0, "octave": 4},
+                                                            }
+                                                        ],
+                                                        "slurs": [{"slur_id": "SL_1", "boundary": "stop", "number": 1}],
+                                                        "witness_locators": [
+                                                            {
+                                                                "edition_id": "ED_MIGRATION_CHECK",
+                                                                "score_version_id": "migration_check@1.0.0",
+                                                                "source_measure_mc": 1,
+                                                                "source_measure_printed": "1",
+                                                            }
+                                                        ],
+                                                    },
+                                                ],
+                                            }
+                                        ],
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            }
+        ],
+    }
+    migrated, mig_rep = migrate_canonical_score_payload(legacy_payload)
+    ev0 = migrated.movements[0].measures[0].part_measures[0].staves[0].voices[0].events[0]
+    passed = (
+        migrated.schema_version == "1.1.0"
+        and ev0.event_id.startswith("ev.")
+        and all(n.note_id is not None and n.note_id.startswith("nt.") for n in ev0.notes)
+        and len(migrated.movements[0].slur_spans) == 1
+        and migrated.movements[0].slur_spans[0].start_event_id == ev0.event_id
+        and len(ev0.external_harmony_labels) == 1
+        and ev0.external_harmony_labels[0].is_project_functional_interpretation is False
+    )
+    return {
+        "passed": passed,
+        "from_version": mig_rep.from_version,
+        "to_version": mig_rep.to_version,
+        "events_migrated": mig_rep.events_migrated,
+        "notes_migrated": mig_rep.notes_migrated,
+        "slur_spans_reconstructed": mig_rep.slur_spans_reconstructed,
+        "sample_stable_event_id": ev0.event_id,
+        "sample_stable_note_ids": [n.note_id for n in ev0.notes],
+    }
+
+
+def _collect_roundtrip_and_oracle_summaries(paths: ProjectPaths) -> dict[str, Any]:
+    """Load corpus round-trip, XSD, feature inventory, ms3 oracle, and Ottava collation summaries."""
+    rt_path = paths.reports_dir / "MEDTNER_OP26_NO1_roundtrip_report.json"
+    if not rt_path.is_file():
+        return {"available": False}
+    rt_data = json.loads(rt_path.read_text(encoding="utf-8"))
+    return {
+        "available": True,
+        "work_id": rt_data.get("work_id"),
+        "edition_id": rt_data.get("edition_id"),
+        "source_file_sha256": rt_data.get("source_file_sha256"),
+        "roundtrip_passed": rt_data.get("passed"),
+        "dimension_specifications": rt_data.get("dimension_specifications", []),
+        "feature_inventory_reconciliation": rt_data.get("feature_inventory_reconciliation"),
+        "ms3_independent_oracle": rt_data.get("ms3_independent_oracle"),
+        "musicxml_4_0_xsd_validation": rt_data.get("musicxml_4_0_xsd_validation"),
+        "ottava_four_way_collation": rt_data.get("ottava_four_way_collation"),
+        "unresolved_losses": {
+            "canonical_to_musicxml_internal_semantic_losses": rt_data.get("mismatches", []),
+            "source_mscx_analytical_warnings": (
+                rt_data.get("diagnostics_summary", {})
+                .get("original", {})
+                .get("analytical_warnings", [])
+            ),
+            "external_musescore_cli_reexport_quirks_isolated": [
+                "MuseScore 4.6.5 C++ MusicXML reader requires positive integer <voice>; isolated strictly to medtner.rendering.musescore compatibility adapter while core MusicXML 4.0 uses standard xs:string.",
+                "MuseScore 4.6.5 MusicXML re-export (-o .musicxml) drops slash='no' on 16th appoggiaturas and renumbers slurs; MuseScore CLI is used strictly unidirectionally for PDF/MIDI/WAV rendering, never as canonical MusicXML writer.",
+            ],
+            "explicitly_deferred_non_blocking_scope": [
+                "score-timewise MusicXML",
+                "microtones",
+                "tablature",
+                "unpitched percussion",
+                "custom vector graphics",
+                "folded/unfolded repeat dual-view (active repeats blocked fail-closed; Op. 26 No. 1 verified 0 active repeats/voltas/jumps)",
+                "FluidSynth and Audiveris",
+            ],
+        },
+    }
 
 
 def run_regression_gate(
@@ -262,6 +455,18 @@ def run_regression_gate(
     except MedtnerError as exc:
         record_check("derived_sqlite_index_sync", False, str(exc))
 
+    # 5b. CanonicalScore 1.0.0 -> 1.1.0 migration verification
+    try:
+        migration_summary = _verify_v1_0_to_v1_1_migration_smoke()
+        record_check(
+            "canonical_score_v1_0_to_v1_1_migration",
+            bool(migration_summary["passed"]),
+            f"events={migration_summary['events_migrated']}; notes={migration_summary['notes_migrated']}",
+        )
+    except Exception as exc:  # noqa: BLE001
+        migration_summary = {"passed": False, "error": str(exc)}
+        record_check("canonical_score_v1_0_to_v1_1_migration", False, str(exc))
+
     # 6. Automated pytest execution
     pytest_summary: dict[str, Any] = {
         "invoked": run_pytest,
@@ -307,9 +512,11 @@ def run_regression_gate(
     )
     artifact_hashes = _collect_artifact_hashes(paths, target_report)
 
+    roundtrip_and_oracle = _collect_roundtrip_and_oracle_summaries(paths)
+
     report: dict[str, Any] = {
         "schema_name": "medtner.regression_gate_report",
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "gate_id": gate_id,
         "gate_passed": overall_passed,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -330,6 +537,8 @@ def run_regression_gate(
             "technique_coverage_sha256": cov_sha,
             "raw_manifest_sha256": raw_manifest_sha,
         },
+        "migration_verification": migration_summary,
+        "score_verification_evidence": roundtrip_and_oracle,
         "checks": checks,
         "pytest_summary": pytest_summary,
         "artifact_hashes": artifact_hashes,

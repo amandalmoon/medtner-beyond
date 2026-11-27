@@ -855,8 +855,9 @@ def test_comparator_and_parser_reject_silent_enharmonic_voice_and_repeat_losses(
     with pytest.raises(RoundTripMismatchError):
         rep_enh.assert_passed()
 
-    # 2. Corrupt inner voice assignment <voice>2</voice> -> <voice>4</voice> on Staff 1
-    voice_corrupted_xml = xml_text.replace("<voice>2</voice>", "<voice>4</voice>")
+    # 2. Corrupt inner voice assignment <voice>S1V2</voice> -> <voice>S1V4</voice> on Staff 1
+    assert "<voice>S1V2</voice>" in xml_text
+    voice_corrupted_xml = xml_text.replace("<voice>S1V2</voice>", "<voice>S1V4</voice>")
     rec_vc = parse_musicxml_to_canonical(musicxml_text=voice_corrupted_xml, strict=True)
     rep_vc = compare_canonical_scores(original, rec_vc, require_source_sha256=True)
     assert not rep_vc.passed
