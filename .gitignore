@@ -1,0 +1,37 @@
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Local environment overrides
+.env
+
+# Derived SQLite indices (rebuilt deterministically from knowledge/ YAML SSOT)
+data/registry/*.sqlite
+data/registry/*.sqlite-wal
+data/registry/*.sqlite-shm
+data/registry/*.db
+
+# Raw corpus temporary atomic staging directory
+data/raw/.staging/
+
+# Generated & synthetic output files (preserve directory structure via .gitkeep)
+artifacts/musicxml/*
+!artifacts/musicxml/.gitkeep
+artifacts/mscx/*
+!artifacts/mscx/.gitkeep
+artifacts/midi/*
+!artifacts/midi/.gitkeep
+artifacts/pdf/*
+!artifacts/pdf/.gitkeep
+artifacts/audio/*
+!artifacts/audio/.gitkeep
+artifacts/synthetic_smoke/*
+!artifacts/synthetic_smoke/.gitkeep
+artifacts/reports/*
+!artifacts/reports/.gitkeep

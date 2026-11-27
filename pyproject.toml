@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medtner-beyond"
+version = "0.1.0"
+description = "Evidence-driven computational musicology and composition engine studying Nikolai Medtner's compositional principles."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Proprietary-Research" }
+dependencies = [
+    "pydantic>=2.9,<3.0",
+    "pyyaml>=6.0.2,<7.0",
+    "jsonschema>=4.23,<5.0",
+]
+
+[project.optional-dependencies]
+# Deferred to MB-002 / MB-003+ (Symbolic parsing & graph lineage)
+symbolic = [
+    "music21>=9.1,<11.0",
+    "partitura>=1.5,<2.0",
+    "ms3>=2.5,<3.0",
+    "networkx>=3.3,<4.0",
+]
+# Deferred to MB-090+ (Audio rendering alignment & acoustic features)
+audio = [
+    "librosa>=0.10.2,<2.0",
+    "pretty-midi>=0.2.10,<1.0",
+]
+# Deferred to MB-050+ (Combinatorial voice/register constraint solving)
+constraints = [
+    "ortools>=9.10,<10.0",
+]
+# Deferred to MB-030+ (Large corpus artifact versioning)
+dvc = [
+    "dvc>=3.50,<4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<10.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"

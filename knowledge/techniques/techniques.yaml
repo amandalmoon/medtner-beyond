@@ -1,0 +1,221 @@
+# Extensible Technique Ontology Slots (SSOT)
+# IMPORTANT: In MB-001, no primary sources or scores have been ingested yet.
+# Therefore, all historical musicological slots remain strictly 'unverified' across literature and score axes.
+# Do NOT promote any slot to 'verified' without linked supporting claims and edition-specific score locations.
+
+techniques:
+  - technique_id: theme.motive_kernel_germination
+    name: Motive Kernel Germination
+    category: theme_motif
+    definition: Ontology slot tracking whether and how compact interval-rhythmic cells act as generative nuclei across sections.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: melody.registral_climax_shaping
+    name: Melodic Contour and Climax Placement
+    category: melody
+    definition: Ontology slot tracking interval contour profiles, appoggiatura inflection, and registral apex placement within lines.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: phrase.cadential_deferral_and_elision
+    name: Phrase Expansion and Cadential Deferral
+    category: phrase
+    definition: Ontology slot tracking phrase asymmetry, overlap/elision, and delayed cadential arrival across phrase boundaries.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: harmony.chromatic_voice_leading_and_pedal
+    name: Chromatic Voice-Leading and Pedal Prolongation
+    category: harmony
+    definition: Ontology slot tracking altered dominants, common-tone shifts, enharmonic pivots, and pedal-point structures.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: tonality.long_range_tonal_axis
+    name: Regional Tonality and Long-Range Return
+    category: tonality
+    definition: Ontology slot tracking local-vs-regional tonal centers and multi-movement or sonata-scale tonal return trajectories.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: counterpoint.thematic_superposition
+    name: Contrapuntal Thematic Combination and Inner-Voice Agency
+    category: counterpoint
+    definition: Ontology slot tracking invertible relations, imitation, inner-voice independence, and simultaneous combination of distinct themes.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: rhythm.metric_displacement_and_hemiola
+    name: Metric Displacement, Cross-Rhythm, and Hemiola
+    category: rhythm_meter
+    definition: Ontology slot tracking syncopation, cross-rhythmic layering, subdivision shifts, and metric reinterpretation of motives.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: form.cyclic_recall_and_recapitulatory_transformation
+    name: Cyclic Recall and Recapitulatory Transformation
+    category: form
+    definition: Ontology slot tracking sonata-process modifications, interpolations, delayed returns, and cross-movement thematic synthesis.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: texture.registral_stratification
+    name: Polyphonic and Layered Textural Stratification
+    category: texture
+    definition: Ontology slot tracking transitions and superpositions among chordal, arpeggiated, and contrapuntally stratified textures.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: pianism.polyphonic_hand_distribution
+    name: Idiomatic Piano Voicing and Hand Distribution
+    category: pianism
+    definition: Ontology slot tracking hand-span feasibility, figuration ergonomics, resonance/pedaling implications, and multi-voice projection.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: violin_idiom.bow_breath_and_double_stops
+    name: Idiomatic Violin Sustaining Line and Double-Stop Logic
+    category: violin_idiom
+    definition: Ontology slot tracking bow-change phrasing, string-crossing ergonomics, cantabile projection, and playable multiple stops in chamber/solo violin writing.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: vocal_prosody.declamatory_breath_shaping
+    name: Prosodic Stress and Vocal Declamation
+    category: vocal_prosody
+    definition: Ontology slot tracking poetic stress alignment, syntactic breath placement, and vocal declamatory contour in songs.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: expression.agogic_breath_and_silence
+    name: Phrase Breathing, Agogic Elasticity, and Structural Silence
+    category: expression
+    definition: Ontology slot tracking measurable score/recording proxies for rubato elasticity, dynamic arcs, caesuras, and post-climax aftermath.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: orchestration.register_balance_and_timbral_handoff
+    name: Orchestral Register Allocation and Masking Avoidance
+    category: orchestration
+    definition: Ontology slot tracking solo audibility, orchestral doubling density, register separation, and timbral transfer across sections.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: concerto_dialogue.material_exchange_state_transitions
+    name: Solo-Orchestra Material Exchange and Dialogue Transitions
+    category: concerto_dialogue
+    definition: Ontology slot tracking call-response, interruption, overlap, solo withdrawal, and joint tutti synthesis between soloist and orchestra.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: dramaturgy.contextual_tension_and_memory_arc
+    name: Long-Range Expectation, Withholding, and Culmination Dramaturgy
+    category: dramaturgy_narrative
+    definition: Ontology slot tracking separation of dynamic loudness, note density, and motivic-memory salience across false and true culminations.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: style_context.period_and_genre_differentiation
+    name: Chronological Period and Genre Context Differentiation
+    category: style_period_genre
+    definition: Ontology slot tracking differences across early/middle/late periods and across song, miniature, sonata, chamber, and concerto genres.
+    is_engineering_construct: false
+    coverage:
+      source_accessibility: unknown
+      literature_verification: unverified
+      score_verification: unverified
+      code_implementation: not_started
+      regression_verification: untested
+
+  - technique_id: eng.motivic_generative_potential_vector
+    name: Motivic Generative Potential Vector G(m)
+    category: theme_motif
+    definition: Internal computational evaluation construct measuring multi-axis developmental capacity of candidate motives; never attributed as a historical Medtner term.
+    is_engineering_construct: true
+    coverage:
+      source_accessibility: not_applicable
+      literature_verification: not_applicable
+      score_verification: not_applicable
+      code_implementation: not_started
+      regression_verification: untested

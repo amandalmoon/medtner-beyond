@@ -1,0 +1,761 @@
+{
+  "$defs": {
+    "EditionWitnessLocator": {
+      "additionalProperties": false,
+      "description": "Traceability link from a canonical score event back to a specific source edition.",
+      "properties": {
+        "edition_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Edition Id",
+          "type": "string"
+        },
+        "extraction_confidence": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Extraction Confidence",
+          "type": "number"
+        },
+        "score_version_id": {
+          "minLength": 1,
+          "title": "Score Version Id",
+          "type": "string"
+        },
+        "source_bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Bbox"
+        },
+        "source_measure_mc": {
+          "minimum": 1,
+          "title": "Source Measure Mc",
+          "type": "integer"
+        },
+        "source_measure_printed": {
+          "minLength": 1,
+          "title": "Source Measure Printed",
+          "type": "string"
+        },
+        "source_page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Page"
+        },
+        "source_system": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source System"
+        }
+      },
+      "required": [
+        "edition_id",
+        "score_version_id",
+        "source_measure_mc",
+        "source_measure_printed"
+      ],
+      "title": "EditionWitnessLocator",
+      "type": "object"
+    },
+    "Measure": {
+      "additionalProperties": false,
+      "description": "Measure slice distinguishing monotonic measure count (mc) from printed number (mn).",
+      "properties": {
+        "actual_duration_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "is_anacrusis": {
+          "default": false,
+          "title": "Is Anacrusis",
+          "type": "boolean"
+        },
+        "key_fifths": {
+          "anyOf": [
+            {
+              "maximum": 7,
+              "minimum": -7,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key Fifths"
+        },
+        "measure_mc": {
+          "minimum": 1,
+          "title": "Measure Mc",
+          "type": "integer"
+        },
+        "measure_printed": {
+          "minLength": 1,
+          "title": "Measure Printed",
+          "type": "string"
+        },
+        "part_measures": {
+          "items": {
+            "$ref": "#/$defs/PartMeasure"
+          },
+          "minItems": 1,
+          "title": "Part Measures",
+          "type": "array"
+        },
+        "tempo_bpm_qn": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tempo Bpm Qn"
+        },
+        "tempo_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tempo Text"
+        },
+        "time_signature": {
+          "$ref": "#/$defs/TimeSignatureSpec"
+        }
+      },
+      "required": [
+        "measure_mc",
+        "measure_printed",
+        "time_signature",
+        "actual_duration_qn",
+        "part_measures"
+      ],
+      "title": "Measure",
+      "type": "object"
+    },
+    "Movement": {
+      "additionalProperties": false,
+      "description": "Movement container supporting cyclic multi-movement and attacca structures.",
+      "properties": {
+        "attacca_next": {
+          "default": false,
+          "title": "Attacca Next",
+          "type": "boolean"
+        },
+        "measures": {
+          "items": {
+            "$ref": "#/$defs/Measure"
+          },
+          "minItems": 1,
+          "title": "Measures",
+          "type": "array"
+        },
+        "movement_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Movement Id",
+          "type": "string"
+        },
+        "movement_number": {
+          "minimum": 1,
+          "title": "Movement Number",
+          "type": "integer"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "movement_id",
+        "movement_number",
+        "title",
+        "measures"
+      ],
+      "title": "Movement",
+      "type": "object"
+    },
+    "NoteAtom": {
+      "additionalProperties": false,
+      "description": "Individual notehead inside a single note, grace note, or multi-note chord/double-stop.",
+      "properties": {
+        "bowing": {
+          "default": "none",
+          "enum": [
+            "none",
+            "up",
+            "down"
+          ],
+          "title": "Bowing",
+          "type": "string"
+        },
+        "fingering": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fingering"
+        },
+        "sounding_pitch": {
+          "$ref": "#/$defs/PitchSpec"
+        },
+        "string_number": {
+          "anyOf": [
+            {
+              "maximum": 7,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "String Number"
+        },
+        "tie": {
+          "default": "none",
+          "enum": [
+            "none",
+            "start",
+            "continue",
+            "stop"
+          ],
+          "title": "Tie",
+          "type": "string"
+        },
+        "written_pitch": {
+          "$ref": "#/$defs/PitchSpec"
+        }
+      },
+      "required": [
+        "written_pitch",
+        "sounding_pitch"
+      ],
+      "title": "NoteAtom",
+      "type": "object"
+    },
+    "PartDefinition": {
+      "additionalProperties": false,
+      "description": "Instrument or vocal part definition supporting orchestral scores.",
+      "properties": {
+        "abbreviation": {
+          "default": "",
+          "title": "Abbreviation",
+          "type": "string"
+        },
+        "display_name": {
+          "minLength": 1,
+          "title": "Display Name",
+          "type": "string"
+        },
+        "ensemble_role": {
+          "enum": [
+            "soloist",
+            "orchestra_section",
+            "orchestra_principal",
+            "chamber",
+            "accompaniment"
+          ],
+          "title": "Ensemble Role",
+          "type": "string"
+        },
+        "instrument_code": {
+          "minLength": 1,
+          "title": "Instrument Code",
+          "type": "string"
+        },
+        "instrument_family": {
+          "enum": [
+            "keyboard",
+            "strings",
+            "woodwinds",
+            "brass",
+            "percussion",
+            "harp_plucked",
+            "voice"
+          ],
+          "title": "Instrument Family",
+          "type": "string"
+        },
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "staves_count": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Staves Count",
+          "type": "integer"
+        },
+        "transposition": {
+          "$ref": "#/$defs/TranspositionSpec"
+        }
+      },
+      "required": [
+        "part_id",
+        "display_name",
+        "instrument_family",
+        "instrument_code",
+        "ensemble_role"
+      ],
+      "title": "PartDefinition",
+      "type": "object"
+    },
+    "PartMeasure": {
+      "additionalProperties": false,
+      "description": "All staves of one instrument part within a measure.",
+      "properties": {
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "staves": {
+          "items": {
+            "$ref": "#/$defs/StaffMeasure"
+          },
+          "minItems": 1,
+          "title": "Staves",
+          "type": "array"
+        }
+      },
+      "required": [
+        "part_id",
+        "staves"
+      ],
+      "title": "PartMeasure",
+      "type": "object"
+    },
+    "PitchSpec": {
+      "additionalProperties": false,
+      "description": "Exact enharmonically spelled musical pitch.",
+      "properties": {
+        "alter": {
+          "default": 0,
+          "maximum": 2,
+          "minimum": -2,
+          "title": "Alter",
+          "type": "integer"
+        },
+        "octave": {
+          "maximum": 9,
+          "minimum": 0,
+          "title": "Octave",
+          "type": "integer"
+        },
+        "step": {
+          "enum": [
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "A",
+            "B"
+          ],
+          "title": "Step",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "octave"
+      ],
+      "title": "PitchSpec",
+      "type": "object"
+    },
+    "RationalTime": {
+      "additionalProperties": false,
+      "description": "Exact rational quarter-note duration or offset (never floating point).",
+      "properties": {
+        "den": {
+          "exclusiveMinimum": 0,
+          "title": "Den",
+          "type": "integer"
+        },
+        "num": {
+          "title": "Num",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "title": "RationalTime",
+      "type": "object"
+    },
+    "ScoreEvent": {
+      "additionalProperties": false,
+      "description": "Canonical symbolic event in a polyphonic voice stream.",
+      "properties": {
+        "articulations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Articulations",
+          "type": "array"
+        },
+        "duration_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "dynamic_context": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dynamic Context"
+        },
+        "event_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "note",
+            "chord",
+            "rest",
+            "grace"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "$ref": "#/$defs/NoteAtom"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "onset_in_measure_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "onset_in_movement_qn": {
+          "$ref": "#/$defs/RationalTime"
+        },
+        "ornaments": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ornaments",
+          "type": "array"
+        },
+        "pedal_state": {
+          "default": "none",
+          "enum": [
+            "none",
+            "down",
+            "change",
+            "up",
+            "half"
+          ],
+          "title": "Pedal State",
+          "type": "string"
+        },
+        "playing_technique": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Playing Technique"
+        },
+        "slur_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Slur Ids",
+          "type": "array"
+        },
+        "tuplet_stack": {
+          "items": {
+            "$ref": "#/$defs/TupletRatio"
+          },
+          "title": "Tuplet Stack",
+          "type": "array"
+        },
+        "witness_locators": {
+          "items": {
+            "$ref": "#/$defs/EditionWitnessLocator"
+          },
+          "minItems": 1,
+          "title": "Witness Locators",
+          "type": "array"
+        }
+      },
+      "required": [
+        "event_id",
+        "kind",
+        "onset_in_measure_qn",
+        "onset_in_movement_qn",
+        "duration_qn",
+        "witness_locators"
+      ],
+      "title": "ScoreEvent",
+      "type": "object"
+    },
+    "StaffMeasure": {
+      "additionalProperties": false,
+      "description": "Single staff slice inside one measure of a part.",
+      "properties": {
+        "clef": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clef"
+        },
+        "staff_number": {
+          "minimum": 1,
+          "title": "Staff Number",
+          "type": "integer"
+        },
+        "voices": {
+          "items": {
+            "$ref": "#/$defs/VoiceStream"
+          },
+          "title": "Voices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "staff_number"
+      ],
+      "title": "StaffMeasure",
+      "type": "object"
+    },
+    "TimeSignatureSpec": {
+      "additionalProperties": false,
+      "description": "Notated meter specification.",
+      "properties": {
+        "beat_type": {
+          "minimum": 1,
+          "title": "Beat Type",
+          "type": "integer"
+        },
+        "beats": {
+          "minimum": 1,
+          "title": "Beats",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "beats",
+        "beat_type"
+      ],
+      "title": "TimeSignatureSpec",
+      "type": "object"
+    },
+    "TranspositionSpec": {
+      "additionalProperties": false,
+      "description": "Exact chromatic and diatonic transposition (sounding minus written).",
+      "properties": {
+        "chromatic_semitones": {
+          "default": 0,
+          "title": "Chromatic Semitones",
+          "type": "integer"
+        },
+        "diatonic_steps": {
+          "default": 0,
+          "title": "Diatonic Steps",
+          "type": "integer"
+        },
+        "is_transposing": {
+          "default": false,
+          "title": "Is Transposing",
+          "type": "boolean"
+        }
+      },
+      "title": "TranspositionSpec",
+      "type": "object"
+    },
+    "TupletRatio": {
+      "additionalProperties": false,
+      "description": "Tuplet time-modification ratio (e.g., 3:2 triplet or nested 5:4).",
+      "properties": {
+        "actual_notes": {
+          "minimum": 1,
+          "title": "Actual Notes",
+          "type": "integer"
+        },
+        "normal_notes": {
+          "minimum": 1,
+          "title": "Normal Notes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "actual_notes",
+        "normal_notes"
+      ],
+      "title": "TupletRatio",
+      "type": "object"
+    },
+    "VoiceStream": {
+      "additionalProperties": false,
+      "description": "Independent polyphonic voice or orchestral divisi sub-stream within a staff.",
+      "properties": {
+        "divisi_group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Divisi Group"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/ScoreEvent"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "voice_id": {
+          "minLength": 1,
+          "title": "Voice Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "voice_id"
+      ],
+      "title": "VoiceStream",
+      "type": "object"
+    }
+  },
+  "$id": "https://medtner-beyond.local/schemas/canonical_score/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Top-level versioned canonical symbolic score representation.",
+  "properties": {
+    "edition_id": {
+      "pattern": "^[A-Za-z0-9_.:-]+$",
+      "title": "Edition Id",
+      "type": "string"
+    },
+    "is_synthetic_fixture": {
+      "default": false,
+      "title": "Is Synthetic Fixture",
+      "type": "boolean"
+    },
+    "movements": {
+      "items": {
+        "$ref": "#/$defs/Movement"
+      },
+      "minItems": 1,
+      "title": "Movements",
+      "type": "array"
+    },
+    "parts": {
+      "items": {
+        "$ref": "#/$defs/PartDefinition"
+      },
+      "minItems": 1,
+      "title": "Parts",
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "medtner.canonical_score",
+      "default": "medtner.canonical_score",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "score_version_id": {
+      "minLength": 1,
+      "title": "Score Version Id",
+      "type": "string"
+    },
+    "work_id": {
+      "pattern": "^[A-Za-z0-9_.:-]+$",
+      "title": "Work Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "score_version_id",
+    "work_id",
+    "edition_id",
+    "parts",
+    "movements"
+  ],
+  "title": "CanonicalScore",
+  "type": "object"
+}

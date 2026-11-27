@@ -1,0 +1,17 @@
+{
+  "medtner-raw-and-ssot-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/guard_pre_tool.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

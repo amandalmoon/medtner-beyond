@@ -1,0 +1,3 @@
+# Canonical Evidence Claims (SSOT)
+# Separates evidence_type, claim_certainty, source_id (with independent source_reliability), and applicability_scope.
+claims: []

@@ -1,0 +1,3 @@
+# Canonical Score Locations (SSOT)
+# Every entry requires work_id, edition_id, score_version_id, monotonic measure_mc, and printed measure string.
+score_locations: []
