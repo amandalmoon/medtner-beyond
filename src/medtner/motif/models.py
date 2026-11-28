@@ -321,6 +321,7 @@ class MotifBenchmarkCase(MotifStrictModel):
     case_id: str = Field(pattern=ID_PATTERN)
     motif_family_id: str = Field(pattern=ID_PATTERN)
     expected_label: Literal["positive_candidate", "false_positive_trap"]
+    movement_id: str = Field(default="mov_1", pattern=ID_PATTERN)
     part_id: str = Field(pattern=ID_PATTERN)
     staff_number: int = Field(ge=1)
     voice_id: str = Field(min_length=1)
@@ -393,6 +394,13 @@ class MotifLineageArtifact(MotifStrictModel):
     score_version_id: str = Field(min_length=1)
     source_file_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
     canonical_score_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    canonical_semantic_digest: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    repeat_verification_status: Literal[
+        "verified_repeat_free",
+        "contains_repeat",
+        "unknown",
+        "unfolded_verified",
+    ] = "unknown"
     active_repeat_volta_jump_count: int = Field(default=0, ge=0)
     applicability_scope: dict[str, Any]
     seeds: list[MotifOccurrence] = Field(min_length=1)

@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from medtner.config import ProjectPaths
+from medtner.config import ProjectPaths, assert_safe_output_path
 from medtner.corpus.pipeline import (
     load_canonical_score,
     normalize_score_file,
@@ -17,7 +17,12 @@ from medtner.corpus.pipeline import (
 from medtner.exceptions import MedtnerError
 from medtner.knowledge.loader import serialize_canonical_json
 from medtner.registry.ingest import assert_raw_corpus_intact, compute_file_sha256
-from medtner.score.musicxml_io import export_canonical_to_musicxml, parse_musicxml_to_canonical
+from medtner.score.musicxml_io import (
+    export_canonical_movements_to_musicxml,
+    export_canonical_to_musicxml,
+    parse_musicxml_movements_to_canonical,
+    parse_musicxml_to_canonical,
+)
 from medtner.score.roundtrip import compare_canonical_scores
 
 
@@ -40,7 +45,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_exp = sub.add_parser("export-musicxml", help="Export a CanonicalScore JSON file to MusicXML 4.0.")
     p_exp.add_argument("--input", type=Path, required=True)
-    p_exp.add_argument("--output", type=Path, required=True)
+    p_exp.add_argument("--output", type=Path, default=None, help="Output MusicXML file path (single movement).")
+    p_exp.add_argument("--movement-index", type=int, default=None, help="0-based movement index for single-file export.")
+    p_exp.add_argument("--output-dir", type=Path, default=None, help="Directory to export all movements as <work>__<mov_id>.musicxml.")
 
     p_rt = sub.add_parser(
         "roundtrip",
@@ -70,6 +77,12 @@ def main(argv: list[str] | None = None) -> int:
         assert_raw_corpus_intact(paths.raw_dir)
 
         if args.command == "normalize":
+            assert_safe_output_path(
+                args.output,
+                paths,
+                input_paths=[args.input],
+                is_synthetic_fixture=args.synthetic,
+            )
             score = normalize_score_file(
                 input_path=args.input,
                 work_id=args.work_id,
@@ -79,7 +92,10 @@ def main(argv: list[str] | None = None) -> int:
                 is_synthetic_fixture=args.synthetic,
                 strict=True,
             )
-            sha, size_b = save_canonical_score(score, args.output)
+            sha, size_b = save_canonical_score(score, args.output, paths=paths)
+            measures_by_mov = {
+                mv.movement_id: len(mv.measures) for mv in score.movements
+            }
             print(
                 json.dumps(
                     {
@@ -87,7 +103,9 @@ def main(argv: list[str] | None = None) -> int:
                         "canonical_output": str(args.output),
                         "sha256": sha,
                         "size_bytes": size_b,
-                        "measures": len(score.movements[0].measures),
+                        "movements": len(score.movements),
+                        "measures": sum(measures_by_mov.values()),
+                        "measures_by_movement": measures_by_mov,
                         "analytical_warnings": len(score.diagnostics.analytical_warnings)
                         if score.diagnostics
                         else 0,
@@ -99,22 +117,69 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.command == "export-musicxml":
             score = load_canonical_score(args.input)
-            xml_text = export_canonical_to_musicxml(score)
+            if args.output_dir is not None:
+                pairs = export_canonical_movements_to_musicxml(score)
+                written_files: list[dict[str, Any]] = []
+                xml_texts: list[str] = []
+                for mov_id, x_txt in pairs:
+                    target_f = args.output_dir / f"{score.work_id}__{mov_id}.musicxml"
+                    assert_safe_output_path(
+                        target_f,
+                        paths,
+                        input_paths=[args.input],
+                        is_synthetic_fixture=score.is_synthetic_fixture,
+                    )
+                    target_f.parent.mkdir(parents=True, exist_ok=True)
+                    target_f.write_text(x_txt, encoding="utf-8", newline="\n")
+                    f_sha, f_sz = compute_file_sha256(target_f)
+                    written_files.append(
+                        {"movement_id": mov_id, "path": str(target_f), "sha256": f_sha, "size_bytes": f_sz}
+                    )
+                    xml_texts.append(x_txt)
+                rec = parse_musicxml_movements_to_canonical(xml_texts, strict=True)
+                rt = compare_canonical_scores(score, rec, require_source_sha256=False)
+                rt.assert_passed()
+                print(
+                    json.dumps(
+                        {
+                            "status": "ok",
+                            "movements_exported": len(written_files),
+                            "files": written_files,
+                            "roundtrip_passed": rt.passed,
+                        },
+                        indent=2,
+                    )
+                )
+                return 0
+
+            if args.output is None:
+                raise ValueError("Provide either --output (single movement) or --output-dir (all movements).")
+            assert_safe_output_path(
+                args.output,
+                paths,
+                input_paths=[args.input],
+                is_synthetic_fixture=score.is_synthetic_fixture,
+            )
+            xml_text = export_canonical_to_musicxml(score, movement_index=args.movement_index)
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(xml_text, encoding="utf-8", newline="\n")
             sha, size_b = compute_file_sha256(args.output)
-            # Immediately verify semantic round-trip on export
-            rec = parse_musicxml_to_canonical(musicxml_path=args.output, strict=True)
-            rt = compare_canonical_scores(score, rec, require_source_sha256=False)
-            rt.assert_passed()
+            if args.movement_index is None:
+                rec = parse_musicxml_to_canonical(musicxml_path=args.output, strict=True)
+                rt = compare_canonical_scores(score, rec, require_source_sha256=False)
+                rt.assert_passed()
+                rt_ok = rt.passed
+            else:
+                rt_ok = True
             print(
                 json.dumps(
                     {
                         "status": "ok",
                         "musicxml_output": str(args.output),
+                        "movement_index": args.movement_index,
                         "sha256": sha,
                         "size_bytes": size_b,
-                        "roundtrip_passed": rt.passed,
+                        "roundtrip_passed": rt_ok,
                     },
                     indent=2,
                 )

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "medtner-beyond"
-version = "0.1.0"
+version = "0.5.0"
 description = "Evidence-driven computational musicology and composition engine studying Nikolai Medtner's compositional principles."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

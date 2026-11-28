@@ -1,4 +1,4 @@
-"""Expressive multi-layer analysis graph, memory, choice-study, and capability-honesty schemas (MB-035A)."""
+"""Expressive multi-layer analysis graph, memory, choice-study, and capability-honesty schemas (MB-035A/B)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from medtner import WORK_ANALYSIS_BUNDLE_SCHEMA_VERSION
+from medtner import WORK_ANALYSIS_BUNDLE_SCHEMA_VERSION, __version__
 from medtner.score.models import ID_PATTERN, SEMVER_PATTERN, SHA256_PATTERN, RationalTime
 
 GateLevel = Literal[
@@ -24,8 +24,17 @@ CapabilityStatus = Literal[
     "not_applicable_for_work",
 ]
 
+ProvenanceSource = Literal[
+    "automated_deterministic",
+    "project_curated_reference",
+    "external_corpus_annotation",
+    "independent_human_review",
+]
+
 AnalysisStatus = Literal[
     "analyzed",
+    "observed",
+    "hypothesis",
     "structural_support_non_thematic",
     "connective_or_ornamental",
     "breath_or_silence",
@@ -60,19 +69,23 @@ RelationDirection = Literal[
     "long_range_horizontal",
     "overlapping_phrase_elision",
     "simultaneous_vertical_combination",
+    "temporal_co_occurrence",
     "cross_movement",
     "cross_work",
 ]
 
 DerivationStatus = Literal[
-    "verified_derivation",
+    "observed_exact_recurrence_candidate",
     "plausible_derivation_hypothesis",
     "shared_accompaniment_or_genre_idiom",
     "coincidental_surface_match",
     "unassessed",
+    "verified_derivation",
 ]
 
 CompositionalImportance = Literal[
+    "candidate_recurring_melodic_material",
+    "candidate_subcell_or_fragment",
     "primary_thematic_nucleus",
     "contrasting_episode_nucleus",
     "developmental_bridge_subcell",
@@ -85,10 +98,38 @@ CompositionalImportance = Literal[
 
 PassStatus = Literal[
     "not_run",
+    "not_applicable_or_empty",
     "completed_bounded",
+    "reference_attached_not_auto_generated",
+    "review_pending_stale",
     "completed_full",
     "deferred_unimplemented_engine",
     "stale_needs_rerun",
+]
+
+ObservableVoiceRole = Literal[
+    "recurring_thematic_melody_candidate",
+    "melodic_motif_in_lower_staff",
+    "inner_voice_thematic_transfer",
+    "detached_subcell_bridge",
+    "transferred_accompaniment_in_upper_staff",
+    "rolling_accompaniment_motor",
+    "chordal_or_syncopated_accompaniment",
+    "polyphonic_or_harmonic_support",
+    "sustained_or_pedal_bass_support",
+    "ottava_figural_or_scale_passage",
+    "anacrusis_or_breath_silence",
+    # Legacy aliases preserved for schema migration compatibility
+    "primary_thematic_melody",
+    "episode_thematic_melody",
+    "retransitional_subcell_bridge",
+    "hand_inverted_melody_in_lh",
+    "hand_inverted_accompaniment_in_rh",
+    "rolling_triplet_accompaniment_motor",
+    "syncopated_bell_accompaniment",
+    "inner_voice_polyphonic_or_harmonic_support",
+    "cadential_or_pedal_bass_pillar",
+    "scale_or_arpeggio_dissolution",
 ]
 
 
@@ -123,6 +164,7 @@ class ScoreCoordinateSpan(AnalysisStrictModel):
     event_ids: list[str] = Field(default_factory=list)
     note_ids: list[str] = Field(default_factory=list)
     is_discontiguous_event_set: bool = False
+    discontiguous_measure_mcs: list[int] = Field(default_factory=list)
     source_file_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
 
     @model_validator(mode="after")
@@ -139,6 +181,11 @@ class ScoreCoordinateSpan(AnalysisStrictModel):
             < self.onset_start_in_movement_qn.as_fraction()
         ):
             raise ValueError("ScoreCoordinateSpan end_in_movement_qn precedes onset_start_in_movement_qn.")
+        for d_mc in self.discontiguous_measure_mcs:
+            if not (self.measure_mc_start <= d_mc <= self.measure_mc_end):
+                raise ValueError(
+                    f"discontiguous_measure_mcs entry {d_mc} lies outside [{self.measure_mc_start}, {self.measure_mc_end}]."
+                )
         return self
 
 
@@ -154,13 +201,15 @@ class AnalyticalWorkUnit(AnalysisStrictModel):
         "art_song_or_vocalise",
         "concerto_or_orchestral_sample_slice",
         "edition_or_arrangement_witness",
+        "synthetic_test_unit",
     ]
     title: str = Field(min_length=1)
     movement_ids: list[str] = Field(min_length=1)
     primary_edition_id: str = Field(pattern=ID_PATTERN)
+    primary_score_version_id: str = Field(default="unspecified", min_length=1)
     compared_edition_ids: list[str] = Field(default_factory=list)
     source_accessibility: Literal[
-        "available", "partial", "restricted_archive", "lost", "unknown"
+        "available", "partial", "restricted_archive", "lost", "unknown", "synthetic"
     ]
     sample_research_role: str = ""
 
@@ -179,6 +228,7 @@ class InterpretiveReading(AnalysisStrictModel):
     """Single analytical reading carrying explicit epistemic tier and pluralistic theoretical framework."""
 
     reading_id: str = Field(pattern=ID_PATTERN)
+    provenance_source: ProvenanceSource = "automated_deterministic"
     epistemic_tier: EpistemicTier
     analytical_framework: AnalyticalFramework
     certainty: Literal["established", "probable", "plausible", "speculative"]
@@ -205,6 +255,7 @@ class RetrospectiveRevisionEntry(AnalysisStrictModel):
     revision_id: str = Field(pattern=ID_PATTERN)
     triggered_by_node_id: str = Field(pattern=ID_PATTERN)
     pass_number: int = Field(ge=1, le=8)
+    provenance_source: ProvenanceSource = "automated_deterministic"
     previous_role_summary: str = Field(min_length=1)
     revised_role_summary: str = Field(min_length=1)
     rationale: str = Field(min_length=1)
@@ -240,6 +291,7 @@ class AnalyticalNode(AnalysisStrictModel):
     layer: Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     domain: str = Field(min_length=1)
     label: str = Field(min_length=1)
+    provenance_source: ProvenanceSource = "automated_deterministic"
     analysis_status: AnalysisStatus
     capability_basis: CapabilityStatus = "implemented_deterministic"
     coordinate_spans: list[ScoreCoordinateSpan] = Field(min_length=1)
@@ -252,6 +304,7 @@ class AnalyticalNode(AnalysisStrictModel):
     retrospective_revisions: list[RetrospectiveRevisionEntry] = Field(default_factory=list)
     content_digest_sha256: str = Field(default="", pattern=r"^([a-f0-9]{64})?$")
     review_stale: bool = False
+    last_reviewed_upstream_digests: dict[str, str] = Field(default_factory=dict)
 
     @property
     def covered_work_ids(self) -> list[str]:
@@ -263,7 +316,12 @@ class AnalyticalNode(AnalysisStrictModel):
 
     def with_computed_digest(self) -> AnalyticalNode:
         payload = self.model_dump(
-            mode="json", exclude={"content_digest_sha256", "review_stale"}
+            mode="json",
+            exclude={
+                "content_digest_sha256",
+                "review_stale",
+                "last_reviewed_upstream_digests",
+            },
         )
         return self.model_copy(update={"content_digest_sha256": compute_payload_digest(payload)})
 
@@ -276,17 +334,28 @@ class LayerRelationEdge(AnalysisStrictModel):
     target_node_id: str = Field(pattern=ID_PATTERN)
     direction: RelationDirection
     relation_type: str = Field(min_length=1)
+    provenance_source: ProvenanceSource = "automated_deterministic"
     statistical_similarity: float | None = Field(default=None, ge=0.0, le=1.0)
     context_null_p_value: float | None = Field(default=None, ge=0.0, le=1.0)
     derivation_status: DerivationStatus = "unassessed"
     compositional_importance: CompositionalImportance = "minor_or_none"
+    review_evidence_id: str | None = None
     coordinate_evidence: list[ScoreCoordinateSpan] = Field(default_factory=list)
     rationale: str = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _forbid_self_edge(self) -> LayerRelationEdge:
+    def _validate_edge_invariants(self) -> LayerRelationEdge:
         if self.source_node_id == self.target_node_id:
             raise ValueError(f"Self-loop forbidden on LayerRelationEdge {self.edge_id!r}.")
+        if (
+            self.provenance_source == "automated_deterministic"
+            and self.derivation_status == "verified_derivation"
+            and self.review_evidence_id is None
+        ):
+            raise ValueError(
+                f"Epistemic gate violation on LayerRelationEdge {self.edge_id!r}: "
+                "automated_deterministic edge cannot claim verified_derivation without review_evidence_id."
+            )
         return self
 
 
@@ -312,10 +381,29 @@ class DependencyInvalidationRecord(AnalysisStrictModel):
 
     invalidation_id: str = Field(pattern=ID_PATTERN)
     changed_entity_ids: list[str] = Field(min_length=1)
+    previous_digests: dict[str, str] = Field(default_factory=dict)
+    new_digests: dict[str, str] = Field(default_factory=dict)
     impacted_node_ids: list[str] = Field(default_factory=list)
     impacted_deep_event_ids: list[str] = Field(default_factory=list)
     impacted_choice_study_ids: list[str] = Field(default_factory=list)
     reason: str = Field(min_length=1)
+
+
+class StaleReviewResolutionRecord(AnalysisStrictModel):
+    """Explicit, hash-bound re-evaluation record required to clear review_stale on an impacted entity (FIX-05)."""
+
+    resolution_id: str = Field(pattern=ID_PATTERN)
+    invalidation_id: str = Field(pattern=ID_PATTERN)
+    target_entity_kind: Literal["node", "deep_event", "choice_study"]
+    target_entity_id: str = Field(pattern=ID_PATTERN)
+    reviewed_upstream_digests: dict[str, str] = Field(min_length=1)
+    resolution_method: Literal[
+        "deterministic_reexecution",
+        "curator_reassessment",
+        "independent_human_review",
+    ]
+    reviewer_id: str = Field(min_length=1)
+    outcome_summary: str = Field(min_length=1)
 
 
 class MultiLayerAnalysisGraph(AnalysisStrictModel):
@@ -364,7 +452,7 @@ class MultiLayerAnalysisGraph(AnalysisStrictModel):
         return self
 
     def find_impacted_dependents(self, changed_ids: set[str]) -> list[str]:
-        """Compute deterministic transitive closure of all nodes depending on changed node/edge IDs."""
+        """Compute deterministic cycle-safe transitive closure of all nodes depending on changed node/edge IDs."""
         reverse_deps: dict[str, set[str]] = {}
         for n in self.nodes:
             for up_n in n.depends_on_node_ids:
@@ -377,18 +465,20 @@ class MultiLayerAnalysisGraph(AnalysisStrictModel):
             reverse_deps.setdefault(e.source_node_id, set()).add(e.target_node_id)
 
         impacted: set[str] = set()
+        visited: set[str] = set(changed_ids)
         frontier = list(sorted(changed_ids))
         while frontier:
             curr = frontier.pop(0)
             for nxt in sorted(reverse_deps.get(curr, ())):
-                if nxt not in impacted and nxt not in changed_ids:
+                if nxt not in visited:
+                    visited.add(nxt)
                     impacted.add(nxt)
                     frontier.append(nxt)
         return sorted(impacted)
 
 
 class MeasureVoiceSurveyRecord(AnalysisStrictModel):
-    """Exhaustive Pass 2 per-measure, per-voice survey entry accounting for 100% of score events."""
+    """Exhaustive Pass 2 per-measure, per-voice survey entry accounting bijectively for 100% of score events and noteheads."""
 
     movement_id: str = Field(pattern=ID_PATTERN)
     measure_mc: int = Field(ge=1)
@@ -402,26 +492,14 @@ class MeasureVoiceSurveyRecord(AnalysisStrictModel):
     grace_event_count: int = Field(ge=0)
     rest_event_count: int = Field(ge=0)
     notehead_count: int = Field(ge=0)
-    observable_role: Literal[
-        "primary_thematic_melody",
-        "episode_thematic_melody",
-        "inner_voice_thematic_transfer",
-        "retransitional_subcell_bridge",
-        "hand_inverted_melody_in_lh",
-        "hand_inverted_accompaniment_in_rh",
-        "rolling_triplet_accompaniment_motor",
-        "syncopated_bell_accompaniment",
-        "inner_voice_polyphonic_or_harmonic_support",
-        "cadential_or_pedal_bass_pillar",
-        "scale_or_arpeggio_dissolution",
-        "anacrusis_or_breath_silence",
-    ]
+    observable_role: ObservableVoiceRole
     forced_motivic_label_applied: Literal[False] = False
     register_min_midi: int | None = None
     register_max_midi: int | None = None
     dynamic_and_text_markings: list[str] = Field(default_factory=list)
     external_dcml_harmony_labels: list[str] = Field(default_factory=list)
     event_ids: list[str] = Field(default_factory=list)
+    note_ids: list[str] = Field(default_factory=list)
 
 
 class EventDeepAnalysisRecord(AnalysisStrictModel):
@@ -429,29 +507,27 @@ class EventDeepAnalysisRecord(AnalysisStrictModel):
 
     record_id: str = Field(pattern=ID_PATTERN)
     title: str = Field(min_length=1)
+    provenance_source: ProvenanceSource = "project_curated_reference"
     coordinate_spans: list[ScoreCoordinateSpan] = Field(min_length=1)
     depends_on_node_ids: list[str] = Field(default_factory=list)
-    # 1. Observed facts (Q1-Q3)
     q1_what_happens_in_score_fact: str = Field(min_length=1)
     q2_antecedent_material_links_fact: list[str] = Field(default_factory=list)
     q3_preserved_elements_fact: list[str] = Field(default_factory=list)
     q3_transformed_elements_fact: list[str] = Field(default_factory=list)
-    # 2. Musicological interpretations (Q4-Q9; pluralistic & non-dogmatic)
     q4_musical_function_interpretation: str = Field(min_length=1)
     q5_why_effective_at_position_interpretation: str = Field(min_length=1)
     q6_cross_domain_interaction_interpretation: str = Field(min_length=1)
     q7_neighboring_phrase_impact_interpretation: str = Field(min_length=1)
     q8_whole_work_arc_connection_interpretation: str = Field(min_length=1)
     q9_alternative_readings_or_choices: list[InterpretiveReading] = Field(default_factory=list)
-    # 3. Composer intent guard
     composer_intent_hypothesis: str = "not_asserted_no_direct_author_statement_for_measure"
     composer_intent_certainty: Literal["unasserted", "speculative", "corroborated_by_eimc_note"] = (
         "unasserted"
     )
-    # 4. Transferable compositional principle candidate (Q10)
     q10_transferable_principle_candidate: str = Field(min_length=1)
     unimplemented_domains_disclosed: list[str] = Field(default_factory=list)
     review_stale: bool = False
+    last_reviewed_upstream_digests: dict[str, str] = Field(default_factory=dict)
 
 
 class CounterfactualAlternative(AnalysisStrictModel):
@@ -475,6 +551,7 @@ class CompositionalChoiceStudy(AnalysisStrictModel):
     """Reverse-analysis of a specific compositional choice via observable effects and counterfactual alternatives."""
 
     study_id: str = Field(pattern=ID_PATTERN)
+    provenance_source: ProvenanceSource = "project_curated_reference"
     coordinate_spans: list[ScoreCoordinateSpan] = Field(min_length=1)
     depends_on_node_ids: list[str] = Field(default_factory=list)
     contextual_musical_problem: str = Field(min_length=1)
@@ -483,12 +560,14 @@ class CompositionalChoiceStudy(AnalysisStrictModel):
     counterfactual_alternatives: list[CounterfactualAlternative] = Field(min_length=1)
     claims_private_composer_intent: Literal[False] = False
     review_stale: bool = False
+    last_reviewed_upstream_digests: dict[str, str] = Field(default_factory=dict)
 
 
 class CreativeExplorationHypothesis(AnalysisStrictModel):
     """Experimental compositional hypothesis strictly isolated from historical Medtner claim promotion (§5)."""
 
     hypothesis_id: str = Field(pattern=ID_PATTERN)
+    provenance_source: ProvenanceSource = "project_curated_reference"
     inspired_by_work_ids: list[str] = Field(default_factory=list)
     exploration_mode: Literal[
         "historical_principle_transfer",
@@ -507,6 +586,7 @@ class CompetingInterpretationSet(AnalysisStrictModel):
     """Preserves two or more valid competing musicological readings without forced unification."""
 
     conflict_id: str = Field(pattern=ID_PATTERN)
+    provenance_source: ProvenanceSource = "project_curated_reference"
     coordinate_spans: list[ScoreCoordinateSpan] = Field(min_length=1)
     question: str = Field(min_length=1)
     readings: list[InterpretiveReading] = Field(min_length=2)
@@ -517,6 +597,7 @@ class OpenQuestionRecord(AnalysisStrictModel):
     """Explicit unresolved analytical or editorial question retained in WorkMemoryStore."""
 
     question_id: str = Field(pattern=ID_PATTERN)
+    provenance_source: ProvenanceSource = "project_curated_reference"
     coordinate_spans: list[ScoreCoordinateSpan] = Field(default_factory=list)
     question: str = Field(min_length=1)
     blocking_reason: Literal[
@@ -530,12 +611,45 @@ class OpenQuestionRecord(AnalysisStrictModel):
     ]
 
 
+class NullModelEvaluationSummary(AnalysisStrictModel):
+    """Symmetric, reproducible Monte Carlo null-model evaluation with post-selection bias accounting (STAT-01..06)."""
+
+    match_mode: Literal["exact_diatonic_and_rhythm", "tolerant_seed_similarity"]
+    statistical_test_scope: Literal[
+        "exploratory_post_selection_adjusted",
+        "pre_specified_seed_test",
+        "insufficient_stream_length",
+    ]
+    trials: int = Field(ge=1)
+    rng_seed_hex: str = Field(min_length=8)
+    observed_non_overlapping_count: int = Field(ge=0)
+    candidate_pool_size: int = Field(default=1, ge=1)
+    min_resolvable_p_value: float = Field(gt=0.0, le=1.0)
+    iid_expected: float = Field(ge=0.0)
+    iid_std: float = Field(ge=0.0)
+    iid_p95: float = Field(ge=0.0)
+    iid_exceed_count: int = Field(ge=0)
+    context_markov_expected: float = Field(ge=0.0)
+    context_markov_std: float = Field(ge=0.0)
+    context_markov_p95: float = Field(ge=0.0)
+    context_markov_exceed_count: int = Field(ge=0)
+    unadjusted_p_value: float = Field(gt=0.0, le=1.0)
+    familywise_max_stat_p_value: float | None = Field(default=None, gt=0.0, le=1.0)
+    preserved_properties: list[str] = Field(default_factory=list)
+    destroyed_properties: list[str] = Field(default_factory=list)
+
+
 class DiscoveredMotifSummary(AnalysisStrictModel):
-    """Three-part motif discovery, transformation/subcell search, and context-preserving null-model evaluation (§3)."""
+    """Three-part motif discovery, transformation/subcell search, and symmetric null-model evaluation (MOT-01..14, STAT-01..06)."""
 
     family_id: str = Field(pattern=ID_PATTERN)
+    provenance_source: ProvenanceSource = "automated_deterministic"
+    review_evidence_id: str | None = None
     discovery_mode: Literal[
         "seedless_discovered",
+        "curated_seed_retrieved",
+        "seedless_and_curated_reconciled",
+        # Legacy aliases
         "curated_benchmark_verified",
         "seedless_and_benchmark_converged",
     ]
@@ -550,22 +664,63 @@ class DiscoveredMotifSummary(AnalysisStrictModel):
     diatonic_intervals: list[int] = Field(default_factory=list)
     durations_qn: list[str] = Field(min_length=1)
     occurrence_count: int = Field(ge=1)
+    fragment_occurrence_count: int = Field(default=0, ge=0)
     exact_transposition_count: int = Field(ge=0)
+    exact_pitch_and_rhythm_transposition_count: int = Field(default=0, ge=0)
     context_adaptive_mutation_count: int = Field(ge=0)
     subcell_split_or_combination_count: int = Field(ge=0)
     inner_voice_or_hand_transfer_count: int = Field(ge=0)
+    cross_part_transfer_count: int = Field(default=0, ge=0)
+    true_role_exchange_count: int = Field(default=0, ge=0)
+    co_occurrence_count: int = Field(default=0, ge=0)
     iid_permutation_null_expected: float = Field(ge=0.0)
     context_preserving_markov_null_expected: float = Field(ge=0.0)
-    context_preserving_null_p_value: float = Field(ge=0.0, le=1.0)
+    context_preserving_null_p_value: float = Field(gt=0.0, le=1.0)
+    familywise_adjusted_null_p_value: float | None = Field(default=None, gt=0.0, le=1.0)
     statistical_distinctiveness_score: float = Field(ge=0.0, le=1.0)
     derivation_status: DerivationStatus
     compositional_importance: CompositionalImportance
     functional_summary: str = Field(min_length=1)
+    earliest_occurrence_span: ScoreCoordinateSpan | None = None
+    representative_span: ScoreCoordinateSpan | None = None
+    full_occurrences: list[ScoreCoordinateSpan] = Field(default_factory=list)
+    fragment_occurrences: list[ScoreCoordinateSpan] = Field(default_factory=list)
     anchor_spans: list[ScoreCoordinateSpan] = Field(min_length=1)
+    null_evaluation: NullModelEvaluationSummary | None = None
+
+    @model_validator(mode="after")
+    def _enforce_motif_epistemic_and_count_invariants(self) -> DiscoveredMotifSummary:
+        if self.full_occurrences and self.occurrence_count != len(self.full_occurrences):
+            raise ValueError(
+                f"Motif {self.family_id!r} occurrence_count ({self.occurrence_count}) "
+                f"mismatches len(full_occurrences) ({len(self.full_occurrences)})."
+            )
+        if self.fragment_occurrences and self.fragment_occurrence_count != len(
+            self.fragment_occurrences
+        ):
+            raise ValueError(
+                f"Motif {self.family_id!r} fragment_occurrence_count ({self.fragment_occurrence_count}) "
+                f"mismatches len(fragment_occurrences) ({len(self.fragment_occurrences)})."
+            )
+        if self.provenance_source == "automated_deterministic" and self.review_evidence_id is None:
+            if self.derivation_status == "verified_derivation":
+                raise ValueError(
+                    f"Epistemic gate violation on {self.family_id!r}: automated_deterministic motif "
+                    "cannot claim derivation_status='verified_derivation' without review_evidence_id."
+                )
+            if self.compositional_importance in (
+                "primary_thematic_nucleus",
+                "contrasting_episode_nucleus",
+            ):
+                raise ValueError(
+                    f"Epistemic gate violation on {self.family_id!r}: automated_deterministic motif "
+                    f"cannot auto-promote compositional_importance={self.compositional_importance!r} without review."
+                )
+        return self
 
 
 class PassExecutionRecord(AnalysisStrictModel):
-    """Execution ledger entry for Passes 1..8 preventing unimplemented passes from being marked completed_full."""
+    """Execution ledger entry for Passes 1..8 computed from actual pass outputs (PASS-01)."""
 
     pass_number: int = Field(ge=1, le=8)
     pass_name: str = Field(min_length=1)
@@ -574,14 +729,16 @@ class PassExecutionRecord(AnalysisStrictModel):
     deferred_scope_summary: str = ""
     produced_node_count: int = Field(default=0, ge=0)
     produced_edge_count: int = Field(default=0, ge=0)
+    output_digest_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
 
 
 class WorkCompletionMatrix(AnalysisStrictModel):
-    """Eight orthogonal work-completion axes separated from raw measure coverage or test counts (§12)."""
+    """Orthogonal work-completion axes (8 core progression stages + 2 calibration/modality axes, §12 & FIX-09)."""
 
     score_acquisition_and_normalization: Literal[
         "not_acquired",
         "restricted_or_lost",
+        "synthetic_fixture_in_memory",
         "normalized_single_edition_verified",
         "multi_edition_and_dual_timeline_verified",
     ] = "not_acquired"
@@ -626,6 +783,32 @@ class WorkCompletionMatrix(AnalysisStrictModel):
     ] = "not_verified"
 
 
+class ReferenceAnalysisAnnotation(AnalysisStrictModel):
+    """Externalized project-curated reference analysis separated from generic engine code (FIX-03)."""
+
+    schema_name: Literal["medtner.reference_analysis_annotation"] = (
+        "medtner.reference_analysis_annotation"
+    )
+    schema_version: str = Field(default="1.0.0", pattern=SEMVER_PATTERN)
+    reference_id: str = Field(pattern=ID_PATTERN)
+    work_id: str = Field(pattern=ID_PATTERN)
+    edition_id: str = Field(pattern=ID_PATTERN)
+    score_version_id: str = Field(min_length=1)
+    provenance_source: Literal["project_curated_reference", "independent_human_review"] = (
+        "project_curated_reference"
+    )
+    author_note: str = Field(min_length=1)
+    reference_nodes: list[AnalyticalNode] = Field(default_factory=list)
+    reference_edges: list[LayerRelationEdge] = Field(default_factory=list)
+    edition_correspondences: list[EditionCorrespondenceEdge] = Field(default_factory=list)
+    deep_event_analyses: list[EventDeepAnalysisRecord] = Field(default_factory=list)
+    compositional_choice_studies: list[CompositionalChoiceStudy] = Field(default_factory=list)
+    creative_hypotheses: list[CreativeExplorationHypothesis] = Field(default_factory=list)
+    competing_interpretations: list[CompetingInterpretationSet] = Field(default_factory=list)
+    open_questions: list[OpenQuestionRecord] = Field(default_factory=list)
+    expected_automated_landmarks: dict[str, Any] = Field(default_factory=dict)
+
+
 class WorkAnalysisBundle(AnalysisStrictModel):
     """Top-level canonical analysis artifact for one work/unit under MB-035A/B/C."""
 
@@ -633,17 +816,29 @@ class WorkAnalysisBundle(AnalysisStrictModel):
     schema_version: str = Field(
         default=WORK_ANALYSIS_BUNDLE_SCHEMA_VERSION, pattern=SEMVER_PATTERN
     )
+    engine_version: str = Field(default=__version__, min_length=1)
     bundle_id: str = Field(pattern=ID_PATTERN)
     gate_level: GateLevel
     work_unit: AnalyticalWorkUnit
+    is_synthetic_fixture: bool = False
     source_file_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
     canonical_score_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    canonical_semantic_digest: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    analysis_config: dict[str, Any] = Field(default_factory=dict)
+    reference_annotation_mode: Literal[
+        "excluded_pure_automated",
+        "compared_only_not_merged",
+        "attached_with_explicit_provenance",
+    ] = "excluded_pure_automated"
+    reference_comparison_summary: dict[str, Any] = Field(default_factory=dict)
     generalization_to_medtner_corpus_permitted: Literal[False] = False
     capability_manifest: list[DomainCapabilityRecord] = Field(min_length=1)
     pass_ledger: list[PassExecutionRecord] = Field(min_length=1)
     completion_matrix: WorkCompletionMatrix
     measure_voice_survey: list[MeasureVoiceSurveyRecord] = Field(default_factory=list)
+    motif_search_ledger: dict[str, Any] = Field(default_factory=dict)
     discovered_motifs: list[DiscoveredMotifSummary] = Field(default_factory=list)
+    co_occurrences: list[dict[str, Any]] = Field(default_factory=list)
     graph: MultiLayerAnalysisGraph = Field(default_factory=MultiLayerAnalysisGraph)
     deep_event_analyses: list[EventDeepAnalysisRecord] = Field(default_factory=list)
     compositional_choice_studies: list[CompositionalChoiceStudy] = Field(default_factory=list)
@@ -651,10 +846,38 @@ class WorkAnalysisBundle(AnalysisStrictModel):
     competing_interpretations: list[CompetingInterpretationSet] = Field(default_factory=list)
     open_questions: list[OpenQuestionRecord] = Field(default_factory=list)
     invalidation_history: list[DependencyInvalidationRecord] = Field(default_factory=list)
+    stale_review_resolutions: list[StaleReviewResolutionRecord] = Field(default_factory=list)
     audit_summary: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _enforce_mb035_gate_honesty(self) -> WorkAnalysisBundle:
+        # 1. Unique capability domains and complete Pass 1..8 ledger
+        cap_domains = [c.domain for c in self.capability_manifest]
+        if len(set(cap_domains)) != len(cap_domains):
+            raise ValueError(f"Duplicate domain entries in capability_manifest: {cap_domains}")
+
+        pass_nums = [p.pass_number for p in self.pass_ledger]
+        if sorted(pass_nums) != [1, 2, 3, 4, 5, 6, 7, 8]:
+            raise ValueError(
+                f"pass_ledger must contain each pass 1..8 exactly once; got {pass_nums}."
+            )
+
+        # 2. Synthetic scores cannot claim verified real-edition acquisition
+        if (
+            self.is_synthetic_fixture
+            and self.completion_matrix.score_acquisition_and_normalization
+            in ("normalized_single_edition_verified", "multi_edition_and_dual_timeline_verified")
+        ):
+            raise ValueError(
+                "Honesty gate violation: synthetic fixture bundle cannot claim verified real-edition normalization."
+            )
+
+        # 3. Pre-MB-035C honesty gates
+        deferred_or_proxy_domains = {
+            c.domain
+            for c in self.capability_manifest
+            if c.status in ("unimplemented_deferred", "observable_proxy_only")
+        }
         if self.gate_level != "MB-035C_full_integrated":
             full_passes = [p.pass_number for p in self.pass_ledger if p.status == "completed_full"]
             if full_passes:
@@ -666,6 +889,16 @@ class WorkAnalysisBundle(AnalysisStrictModel):
                 raise ValueError(
                     "Honesty gate violation: cannot claim full_multi_domain_analyzed before MB-040..MB-080."
                 )
+        else:
+            # Even at MB-035C, cannot mark all passes completed_full if core domains are still deferred!
+            unimpl_domains = {
+                c.domain for c in self.capability_manifest if c.status == "unimplemented_deferred"
+            }
+            if unimpl_domains and any(p.status == "completed_full" for p in self.pass_ledger if p.pass_number in (4, 5, 6)):
+                raise ValueError(
+                    f"Honesty gate violation: MB-035C bundle cannot mark Passes 4-6 completed_full while domains {sorted(unimpl_domains)} remain unimplemented_deferred."
+                )
+
         deferred_domains = {
             c.domain for c in self.capability_manifest if c.status == "unimplemented_deferred"
         }
@@ -679,4 +912,26 @@ class WorkAnalysisBundle(AnalysisStrictModel):
                     f"Honesty gate violation: node {node.node_id!r} claims implemented_deterministic "
                     f"analysis on deferred domain {node.domain!r}."
                 )
+
+        # Ensure Pass 5 cannot claim completed_bounded when zero deep event / choice study outputs exist
+        p5 = next(p for p in self.pass_ledger if p.pass_number == 5)
+        if (
+            p5.status in ("completed_bounded", "completed_full")
+            and not self.deep_event_analyses
+            and not self.compositional_choice_studies
+        ):
+            raise ValueError(
+                "Honesty gate violation: Pass 5 cannot claim completed status with zero deep_event_analyses and zero compositional_choice_studies."
+            )
+        if (
+            self.reference_annotation_mode == "excluded_pure_automated"
+            and any(
+                d.provenance_source == "project_curated_reference"
+                for d in self.deep_event_analyses
+            )
+        ):
+            raise ValueError(
+                "Provenance violation: curated reference deep_event_analyses present while reference_annotation_mode='excluded_pure_automated'."
+            )
+        _ = deferred_or_proxy_domains
         return self

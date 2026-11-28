@@ -379,12 +379,17 @@ def test_canonical_score_schema_compatibility_v1_0_and_v1_1_to_v1_2_migration() 
     """Item 3: Prove why MB-002.1 changes required SemVer bump to v1.2.0 and verify v1.0.0 & v1.1.0 -> v1.2.0 migration."""
     assert CANONICAL_SCORE_SCHEMA_VERSION == "1.2.0"
 
-    # Check git history schema from MB-002 (09d77bc) had additionalProperties=False without MB-002.1/v1.2.0 fields
-    s_09d = json.loads(
-        subprocess.check_output(
-            ["git", "show", "09d77bc:knowledge/schemas/canonical_score.schema.json"], text=True
-        )
+    # Check immutable MB-002 (09d77bc) schema fixture had additionalProperties=False without MB-002.1/v1.2.0 fields
+    paths = ProjectPaths.from_root()
+    schema_09d_path = paths.root / "tests/fixtures/schemas/canonical_score_v1_1_0_09d77bc.schema.json"
+    assert schema_09d_path.is_file()
+    import hashlib
+
+    assert (
+        hashlib.sha256(schema_09d_path.read_bytes()).hexdigest()
+        == "264ee3ba3483002aa3a0ad82664fa37c039a6bb684644765a94012e4f9ac91b0"
     )
+    s_09d = json.loads(schema_09d_path.read_text(encoding="utf-8"))
     assert s_09d["$defs"]["ScoreEvent"]["additionalProperties"] is False
     assert "beam_state" not in s_09d["$defs"]["ScoreEvent"]["properties"]
 

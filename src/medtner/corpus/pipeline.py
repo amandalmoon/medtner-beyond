@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 from dataclasses import dataclass
@@ -9,8 +10,9 @@ from pathlib import Path
 from typing import Any
 
 from medtner import CANONICAL_SCORE_SCHEMA_VERSION
-from medtner.knowledge.loader import serialize_canonical_json
-from medtner.registry.ingest import compute_file_sha256
+from medtner.config import ProjectPaths, assert_safe_output_path
+from medtner.knowledge.loader import load_knowledge_bundle, serialize_canonical_json
+from medtner.registry.ingest import compute_file_sha256, load_raw_manifest
 from medtner.rendering.musescore import render_score
 from medtner.score.inventory import (
     extract_canonical_feature_inventory,
@@ -83,21 +85,107 @@ def normalize_score_file(
     )
 
 
-def save_canonical_score(score: CanonicalScore, output_path: Path) -> tuple[str, int]:
+def compute_canonical_semantic_digest(score: CanonicalScore) -> str:
+    """Compute canonical UTF-8 JSON SHA-256 digest of a v1.2.0 CanonicalScore independent of disk path."""
+    payload = json.loads(score.model_dump_json())
+    serialized = serialize_canonical_json(payload).encode("utf-8")
+    return hashlib.sha256(serialized).hexdigest()
+
+
+def save_canonical_score(
+    score: CanonicalScore,
+    output_path: Path,
+    *,
+    paths: ProjectPaths | None = None,
+) -> tuple[str, int]:
     """Deterministically serialize CanonicalScore JSON and return (sha256, size_bytes)."""
+    resolved_paths = paths or ProjectPaths.from_root()
+    assert_safe_output_path(
+        output_path,
+        resolved_paths,
+        is_synthetic_fixture=score.is_synthetic_fixture,
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     payload = json.loads(score.model_dump_json())
     output_path.write_text(serialize_canonical_json(payload), encoding="utf-8", newline="\n")
     return compute_file_sha256(output_path)
 
 
+def load_canonical_score_with_provenance(
+    path: Path,
+) -> tuple[CanonicalScore, str, str, bool]:
+    """Load CanonicalScore and return (score, file_byte_sha256, canonical_semantic_digest, was_migrated)."""
+    file_sha, _ = compute_file_sha256(path)
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    was_migrated = raw.get("schema_version") != CANONICAL_SCORE_SCHEMA_VERSION
+    if was_migrated:
+        score, _ = migrate_canonical_score_payload(raw)
+    else:
+        score = CanonicalScore.model_validate(raw)
+    sem_digest = compute_canonical_semantic_digest(score)
+    return score, file_sha, sem_digest, was_migrated
+
+
 def load_canonical_score(path: Path) -> CanonicalScore:
     """Load and validate a serialized CanonicalScore JSON file, migrating 1.0.0/1.1.0 payloads to 1.2.0."""
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    if raw.get("schema_version") != CANONICAL_SCORE_SCHEMA_VERSION:
-        migrated, _ = migrate_canonical_score_payload(raw)
-        return migrated
-    return CanonicalScore.model_validate(raw)
+    score, _, _, _ = load_canonical_score_with_provenance(path)
+    return score
+
+
+def verify_score_against_ssot_and_raw_manifest(
+    score: CanonicalScore,
+    paths: ProjectPaths,
+) -> dict[str, Any]:
+    """Verify non-synthetic CanonicalScore work_id, edition_id, score_version_id, and source_file_sha256 against SSOT."""
+    if score.is_synthetic_fixture:
+        return {"is_synthetic_fixture": True, "ssot_verified": False}
+
+    kb = load_knowledge_bundle(paths.knowledge_dir)
+    works_by_id = {w.work_id: w for w in kb.works}
+    editions_by_id = {e.edition_id: e for e in kb.editions}
+    sources_by_id = {s.source_id: s for s in kb.sources}
+
+    if score.work_id not in works_by_id:
+        raise ValueError(f"CanonicalScore work_id {score.work_id!r} not registered in works.yaml.")
+    if score.edition_id not in editions_by_id:
+        raise ValueError(
+            f"CanonicalScore edition_id {score.edition_id!r} not registered in editions.yaml."
+        )
+    ed = editions_by_id[score.edition_id]
+    if ed.work_id != score.work_id:
+        raise ValueError(
+            f"Edition {score.edition_id!r} belongs to {ed.work_id!r}, not {score.work_id!r}."
+        )
+    if ed.score_version_id != score.score_version_id:
+        raise ValueError(
+            f"CanonicalScore score_version_id {score.score_version_id!r} mismatches "
+            f"editions.yaml ({ed.score_version_id!r})."
+        )
+    src = sources_by_id.get(ed.source_id)
+    if src is None:
+        raise ValueError(f"Edition {ed.edition_id!r} references missing source_id {ed.source_id!r}.")
+    if src.sha256 and score.source_file_sha256 != src.sha256:
+        raise ValueError(
+            f"CanonicalScore source_file_sha256 ({score.source_file_sha256}) mismatches "
+            f"sources.yaml ({src.sha256}) for {src.source_id!r}."
+        )
+    raw_manifest = load_raw_manifest(paths.raw_dir)
+    manifest_by_src = {e.source_id: e for e in raw_manifest.entries}
+    if src.source_id in manifest_by_src:
+        m_entry = manifest_by_src[src.source_id]
+        if score.source_file_sha256 != m_entry.sha256:
+            raise ValueError(
+                f"CanonicalScore source_file_sha256 ({score.source_file_sha256}) mismatches "
+                f"data/raw/manifest.json ({m_entry.sha256}) for {src.source_id!r}."
+            )
+    return {
+        "is_synthetic_fixture": False,
+        "ssot_verified": True,
+        "work_id": score.work_id,
+        "edition_id": score.edition_id,
+        "source_id": src.source_id,
+        "work_genre": works_by_id[score.work_id].genre,
+    }
 
 
 def run_vertical_slice_pipeline(

@@ -159,6 +159,9 @@ def main(argv: list[str] | None = None) -> int:
             reader = KnowledgeIndexReader(
                 sqlite_path=paths.sqlite_index_path,
                 knowledge_dir=paths.knowledge_dir,
+                annotations_dir=paths.annotations_dir,
+                experiments_dir=paths.experiments_dir,
+                analyses_dir=paths.analyses_dir,
             )
             reader.assert_in_sync()
 
@@ -177,6 +180,10 @@ def main(argv: list[str] | None = None) -> int:
                 json.dumps(
                     {
                         "status": "ok",
+                        "verification_mode": evidence_summary.get("verification_mode"),
+                        "verbatim_quotes_fully_verified": evidence_summary.get(
+                            "verbatim_quotes_fully_verified"
+                        ),
                         "knowledge_tree_sha256": tree_sha,
                         "sources_count": len(bundle.sources),
                         "claims_count": len(bundle.claims),

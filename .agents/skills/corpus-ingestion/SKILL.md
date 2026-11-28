@@ -2,15 +2,16 @@
 name: corpus-ingestion
 description: >-
   Atomically ingests raw score, text, or audio files into data/raw/ with SHA-256 checksum
-  recording and verifies cryptographic integrity of the raw corpus. Use when registering new
-  raw files or auditing data/raw/ for tampering before analysis.
+  recording and verifies cryptographic integrity of the raw corpus across research and public checkouts.
 ---
 
 # Corpus Ingestion & Raw Integrity Skill
 
-## Preconditions
+## Preconditions & Boundaries
+- Distinguish catalogue metadata (`knowledge/catalogue/works.yaml`, `105` entities) from locally acquired files in `data/raw/manifest.json`.
 - Verify rights and provenance metadata (`source_id`, `copyright_jurisdiction`, `license`, `redistribution_allowed`) before ingesting any source file.
-- Never copy or overwrite files into `data/raw/` manually via shell commands.
+- Never copy, overwrite, or delete files inside `data/raw/` via shell commands, and never distribute non-redistributable local derivatives (`data/raw/literature/*`) externally without explicit user approval.
+- Under `MEDTNER_PUBLIC_CHECKOUT=1`, intentional omission of `redistribution_allowed: false` files is logged explicitly while any missing or tampered score file still halts fail-closed (`RawCorpusTamperError`).
 
 ## Commands
 
@@ -24,8 +25,7 @@ description: >-
    uv run --locked python -m medtner.registry.cli ingest --source-file <PATH_TO_FILE> --dest-relpath <CATEGORY/FILENAME> --source-id <SOURCE_ID>
    ```
 
-3. **Record provenance in canonical SSOT**:
-   - Add the corresponding `SourceRecord` (including the returned `sha256` and `local_relpath`) to `knowledge/catalogue/sources.yaml`, then rebuild the derived index:
+3. **Record provenance in canonical SSOT and rebuild derived index**:
    ```powershell
    uv run --locked python -m medtner.knowledge.cli build-index
    ```

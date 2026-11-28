@@ -440,40 +440,51 @@ def evaluate_against_benchmark(
     candidates: list[MotifOccurrence],
     false_positives: list[MotifFalsePositiveRecord],
 ) -> BenchmarkEvaluationMetrics:
-    """Compute exact precision, recall, F1, and false-positive trap rejection metrics."""
+    """Compute exact 1-to-1 bipartite precision, recall, F1, and false-positive trap rejection metrics."""
     pos_cases = [c for c in benchmark.cases if c.expected_label == "positive_candidate"]
     trap_cases = [c for c in benchmark.cases if c.expected_label == "false_positive_trap"]
 
-    matched_pos_ids: list[str] = []
-    matched_cand_ids: set[str] = set()
-
-    for pc in pos_cases:
-        hit = next(
-            (
-                cand
-                for cand in candidates
-                if cand.motif_family_id == pc.motif_family_id
+    # Maximum-weight 1-to-1 bipartite matching so one candidate can NEVER satisfy multiple benchmark cases
+    bip = nx.Graph()
+    for pc_idx, pc in enumerate(pos_cases):
+        pc_node = f"case:{pc_idx}"
+        bip.add_node(pc_node, bipartite=0)
+        for c_idx, cand in enumerate(candidates):
+            if (
+                cand.motif_family_id == pc.motif_family_id
+                and cand.context.movement_id == pc.movement_id
                 and cand.context.part_id == pc.part_id
                 and cand.context.staff_number == pc.staff_number
                 and cand.context.voice_id == pc.voice_id
-                and (
-                    cand.event_ids[0] == pc.anchor_start_event_id
-                    or (
-                        cand.measure_mc_start == pc.measure_mc_start
-                        and cand.measure_mc_end == pc.measure_mc_end
-                    )
+            ):
+                exact_anchor = cand.event_ids[0] == pc.anchor_start_event_id
+                exact_bars = (
+                    cand.measure_mc_start == pc.measure_mc_start
+                    and cand.measure_mc_end == pc.measure_mc_end
                 )
-            ),
-            None,
-        )
-        if hit is not None:
-            matched_pos_ids.append(pc.case_id)
-            matched_cand_ids.add(hit.occurrence_id)
+                if exact_anchor or exact_bars:
+                    weight = 100.0 + (10.0 if exact_anchor else 0.0) + (5.0 if exact_bars else 0.0)
+                    c_node = f"cand:{c_idx}"
+                    bip.add_node(c_node, bipartite=1)
+                    bip.add_edge(pc_node, c_node, weight=weight)
+
+    matching = nx.max_weight_matching(bip, maxcardinality=True)
+    matched_pos_set: set[str] = set()
+    matched_cand_ids: set[str] = set()
+    for u, v in matching:
+        case_n, cand_n = (u, v) if u.startswith("case:") else (v, u)
+        pc_obj = pos_cases[int(case_n.split(":", 1)[1])]
+        cand_obj = candidates[int(cand_n.split(":", 1)[1])]
+        matched_pos_set.add(pc_obj.case_id)
+        matched_cand_ids.add(cand_obj.occurrence_id)
+
+    matched_pos_ids = [pc.case_id for pc in pos_cases if pc.case_id in matched_pos_set]
 
     leaked_traps: list[str] = []
     for tc in trap_cases:
         leaked = any(
             cand.motif_family_id == tc.motif_family_id
+            and cand.context.movement_id == tc.movement_id
             and cand.context.part_id == tc.part_id
             and cand.context.staff_number == tc.staff_number
             and cand.context.voice_id == tc.voice_id
@@ -661,18 +672,32 @@ def verify_motif_four_way_sample_collation(
     return collations
 
 
+def _infer_instrumentation_labels(score: CanonicalScore) -> list[str]:
+    codes = [p.instrument_code.lower() for p in score.parts]
+    if codes == ["piano"]:
+        return ["solo_piano"]
+    if set(codes) == {"violin", "piano"} and len(codes) == 2:
+        return ["violin_and_piano"]
+    if codes:
+        return sorted(dict.fromkeys(codes))
+    return ["unknown"]
+
+
 def detect_motif_lineage(
     *,
     score: CanonicalScore,
     seeds: list[MotifSeedSpec],
     canonical_score_sha256: str | None = None,
+    canonical_semantic_digest: str | None = None,
     raw_mscx_path: Path | None = None,
     rendered_midi_path: Path | None = None,
     rendered_pdf_path: Path | None = None,
     benchmark: MotifBenchmarkSet | None = None,
+    work_genre: str | None = None,
 ) -> MotifLineageArtifact:
     """Run motif fingerprinting, candidate search, false-positive logging, and NetworkX graph build."""
     active_repeat_count = 0
+    repeat_status = "unknown"
     if raw_mscx_path is not None and raw_mscx_path.is_file():
         inv = extract_mscx_feature_inventory(raw_mscx_path)
         active_repeat_count = (
@@ -680,7 +705,17 @@ def detect_motif_lineage(
             + int(inv["active_voltas"])
             + int(inv["active_jumps_or_markers"])
         )
-    if active_repeat_count != 0:
+        repeat_status = "contains_repeat" if active_repeat_count > 0 else "verified_repeat_free"
+    elif score.diagnostics is not None and score.source_format in ("mscx", "musicxml"):
+        rep_issues = [
+            iss
+            for iss in score.diagnostics.conversion_issues
+            if any(k in iss.category.lower() for k in ("repeat", "volta", "jump"))
+        ]
+        active_repeat_count = len(rep_issues)
+        repeat_status = "contains_repeat" if active_repeat_count > 0 else "verified_repeat_free"
+
+    if active_repeat_count != 0 or repeat_status == "contains_repeat":
         raise ValueError(
             f"Refusing motif lineage analysis on {score.work_id}: {active_repeat_count} active repeats/voltas/jumps found."
         )
@@ -949,24 +984,36 @@ def detect_motif_lineage(
         else None
     )
 
+    resolved_genres = [work_genre] if work_genre else ["unknown"]
+    scope_dict: dict[str, Any] = {
+        "work_ids": [score.work_id],
+        "edition_ids": [score.edition_id],
+        "genres": resolved_genres,
+        "instrumentations": _infer_instrumentation_labels(score),
+        "repeat_verification_status": repeat_status,
+        "performance_order_verified": repeat_status in ("verified_repeat_free", "unfolded_verified"),
+        "generalization_to_medtner_corpus_permitted": False,
+        "scope_restriction_notice": (
+            f"Candidate motif lineage findings are strictly scoped to {score.work_id} "
+            f"({score.edition_id}) and MUST NOT be generalized as universal laws of Nikolai Medtner."
+        ),
+    }
+    if repeat_status == "unknown":
+        scope_dict["repeat_order_warning"] = (
+            "Raw repeat/volta/jump status is unverified (no raw source or parser diagnostics provided); "
+            "long-range performance-order interpretation is restricted."
+        )
+
     provisional_artifact = MotifLineageArtifact(
         work_id=score.work_id,
         edition_id=score.edition_id,
         score_version_id=score.score_version_id,
         source_file_sha256=score.source_file_sha256,
         canonical_score_sha256=canonical_score_sha256,
+        canonical_semantic_digest=canonical_semantic_digest,
+        repeat_verification_status=repeat_status,  # type: ignore[arg-type]
         active_repeat_volta_jump_count=active_repeat_count,
-        applicability_scope={
-            "work_ids": [score.work_id],
-            "edition_ids": [score.edition_id],
-            "genres": ["skazka_fairy_tale"],
-            "instrumentations": ["solo_piano"],
-            "generalization_to_medtner_corpus_permitted": False,
-            "scope_restriction_notice": (
-                f"Candidate motif lineage findings are strictly scoped to {score.work_id} "
-                f"({score.edition_id}) and MUST NOT be generalized as universal laws of Nikolai Medtner."
-            ),
-        },
+        applicability_scope=scope_dict,
         seeds=seed_occurrences,
         candidate_occurrences=candidate_occurrences,
         transformation_edges=edges,

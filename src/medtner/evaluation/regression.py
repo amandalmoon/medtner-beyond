@@ -357,22 +357,149 @@ def _collect_roundtrip_and_oracle_summaries(paths: ProjectPaths) -> dict[str, An
     }
 
 
+GATE_PROFILE_SCHEMA_VERSION = "1.0.0"
+
+TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
+    "MB-001": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "research_synthetic_data_isolation",
+            "knowledge_ssot_and_epistemic_integrity",
+            "derived_schemas_and_coverage_in_sync",
+            "derived_sqlite_index_sync",
+            "pytest_suite_green",
+        ],
+        "description": "Repository bootstrap, raw immutability, SSOT->SQLite sync, and synthetic isolation.",
+    },
+    "MB-002": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "derived_schemas_and_coverage_in_sync",
+            "score_roundtrip_evidence_verified",
+            "pytest_suite_green",
+        ],
+        "description": "Symbolic score vertical slice and 13-dimension round-trip equivalence.",
+    },
+    "MB-002.1": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "derived_schemas_and_coverage_in_sync",
+            "canonical_score_v1_0_to_v1_1_migration",
+            "score_roundtrip_evidence_verified",
+            "pytest_suite_green",
+        ],
+        "description": "Targeted hardening (Ottava 26/26, beams, stems, hairpins, XSD 4.0, ms3 oracle).",
+    },
+    "MB-003": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "derived_schemas_and_coverage_in_sync",
+            "motif_prototype_evidence_verified",
+            "pytest_suite_green",
+        ],
+        "description": "Curated motif lineage prototype, false-positive ledger, and DAG verification.",
+    },
+    "MB-010": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "knowledge_ssot_and_epistemic_integrity",
+            "philosophy_quote_and_mediation_integrity",
+            "philosophy_full_local_quotes_verified",
+            "pytest_suite_green",
+        ],
+        "description": "Full verbatim primary-quote, scan, and Russian term verification (requires local restricted literature).",
+    },
+    "MB-010.1": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "knowledge_ssot_and_epistemic_integrity",
+            "philosophy_quote_and_mediation_integrity",
+            "philosophy_full_local_quotes_verified",
+            "pytest_suite_green",
+        ],
+        "description": "10-point philosophy hardening and rendering timing drift registry.",
+    },
+    "MB-020": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "knowledge_ssot_and_epistemic_integrity",
+            "catalogue_completeness_mb020",
+            "derived_sqlite_index_sync",
+            "pytest_suite_green",
+        ],
+        "description": "Complete 105-entity work & 16-edition catalogue reconciliation.",
+    },
+    "MB-035A": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "research_synthetic_data_isolation",
+            "knowledge_ssot_and_epistemic_integrity",
+            "derived_schemas_and_coverage_in_sync",
+            "derived_sqlite_index_sync",
+            "package_and_lock_version_sync",
+            "analysis_engine_generic_independence",
+            "pytest_suite_green",
+        ],
+        "description": "Expressive MultiLayerAnalysisGraph, WorkMemoryStore, multi-movement fixes, and schema/index freshness.",
+    },
+    "MB-035B": {
+        "required_checks": [
+            "uv_lock_present",
+            "raw_corpus_integrity",
+            "research_synthetic_data_isolation",
+            "knowledge_ssot_and_epistemic_integrity",
+            "derived_schemas_and_coverage_in_sync",
+            "derived_sqlite_index_sync",
+            "package_and_lock_version_sync",
+            "analysis_engine_generic_independence",
+            "mb035b_bundle_bijective_and_hash_audit",
+            "pytest_suite_green",
+        ],
+        "description": "Bounded real-score Op. 26 No. 1 slice with bijective event/hash audit, separated reference annotation, and symmetric null models.",
+    },
+    "MB-035C": {
+        "required_checks": [
+            "uv_lock_present",
+            "mb035c_all_domain_engines_implemented",
+            "pytest_suite_green",
+        ],
+        "description": "Full 8-Pass integrated multi-work analysis after MB-040..MB-090 land.",
+    },
+}
+
+
 def run_regression_gate(
     *,
     paths: ProjectPaths,
     gate_id: str = "MB-001",
     run_pytest: bool = True,
+    allow_skip_pytest_for_nested_test: bool = False,
     output_report_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Execute regression verification gate and emit a full provenance report."""
+    """Execute ticket-scoped fail-closed regression gate and emit a full provenance report (FIX-09)."""
     checks: list[dict[str, Any]] = []
-    overall_passed = True
+    check_map: dict[str, bool] = {}
 
     def record_check(name: str, passed: bool, details: str) -> None:
-        nonlocal overall_passed
-        if not passed:
-            overall_passed = False
+        check_map[name] = passed
         checks.append({"check": name, "passed": passed, "details": details})
+
+    profile = TICKET_GATE_PROFILES.get(gate_id)
+    record_check(
+        "ticket_gate_profile_known",
+        profile is not None,
+        f"gate_id={gate_id}; profile_schema={GATE_PROFILE_SCHEMA_VERSION}"
+        if profile is not None
+        else f"Unknown ticket gate_id {gate_id!r}; supported={sorted(TICKET_GATE_PROFILES)}",
+    )
 
     # 1. Dependency lock verification
     uv_lock_path = paths.root / "uv.lock"
@@ -488,6 +615,9 @@ def run_regression_gate(
         reader = KnowledgeIndexReader(
             sqlite_path=paths.sqlite_index_path,
             knowledge_dir=paths.knowledge_dir,
+            annotations_dir=paths.annotations_dir,
+            experiments_dir=paths.experiments_dir,
+            analyses_dir=paths.analyses_dir,
         )
         synced_sha = reader.assert_in_sync()
         record_check("derived_sqlite_index_sync", True, f"in_sync_sha256={synced_sha}")
@@ -506,9 +636,54 @@ def run_regression_gate(
         migration_summary = {"passed": False, "error": str(exc)}
         record_check("canonical_score_v1_0_to_v1_1_migration", False, str(exc))
 
+    # 5c. Package & uv.lock version synchronization check (DOC-01)
+    pyproject_path = paths.root / "pyproject.toml"
+    pkg_sync_ok = False
+    pkg_sync_detail = "pyproject.toml missing"
+    if pyproject_path.is_file():
+        import tomllib
+
+        pyproj_ver = tomllib.loads(pyproject_path.read_text(encoding="utf-8")).get("project", {}).get("version")
+        lock_txt = uv_lock_path.read_text(encoding="utf-8") if uv_lock_path.is_file() else ""
+        lock_has_ver = f'name = "medtner-beyond"\nversion = "{__version__}"' in lock_txt.replace("\r\n", "\n")
+        pkg_sync_ok = (pyproj_ver == __version__) and (lock_has_ver or not uv_lock_path.is_file())
+        pkg_sync_detail = f"init={__version__}; pyproject={pyproj_ver}; uv_lock_matched={lock_has_ver}"
+    record_check("package_and_lock_version_sync", pkg_sync_ok, pkg_sync_detail)
+
+    # 5d. Generic analysis engine independence check (zero hardcoded work IDs in src/medtner/analysis/)
+    analysis_src_dir = paths.root / "src/medtner/analysis"
+    hardcoded_leaks: list[str] = []
+    if analysis_src_dir.is_dir():
+        for py_f in sorted(analysis_src_dir.glob("*.py")):
+            if "MEDTNER_OP26_NO1" in py_f.read_text(encoding="utf-8"):
+                hardcoded_leaks.append(py_f.name)
+    record_check(
+        "analysis_engine_generic_independence",
+        len(hardcoded_leaks) == 0 and analysis_src_dir.is_dir(),
+        "ok (0 hardcoded work_ids in src/medtner/analysis/)"
+        if not hardcoded_leaks and analysis_src_dir.is_dir()
+        else f"hardcoded_work_id_leaks={hardcoded_leaks}",
+    )
+
+    # 5e. Ticket-specific evidence checks (MB-002..MB-035C)
+    record_check(
+        "philosophy_full_local_quotes_verified",
+        bool(philosophy_evidence_summary.get("verbatim_quotes_fully_verified")),
+        f"mode={philosophy_evidence_summary.get('verification_mode')}; quotes={philosophy_evidence_summary.get('verbatim_text_quotes_verified')}",
+    )
+    if bundle is not None:
+        record_check(
+            "catalogue_completeness_mb020",
+            len(bundle.works) >= 105 and len(bundle.editions) >= 16,
+            f"works={len(bundle.works)}; editions={len(bundle.editions)}",
+        )
+    else:
+        record_check("catalogue_completeness_mb020", False, "knowledge bundle failed to load")
+
     # 6. Automated pytest execution
     pytest_summary: dict[str, Any] = {
         "invoked": run_pytest,
+        "official_completion_eligible": run_pytest,
         "exit_code": None,
         "duration_seconds": None,
         "summary_line": None,
@@ -527,6 +702,7 @@ def run_regression_gate(
         summary_line = lines[-1] if lines else (proc.stderr or "").strip()
         pytest_summary = {
             "invoked": True,
+            "official_completion_eligible": True,
             "exit_code": proc.returncode,
             "duration_seconds": elapsed,
             "summary_line": summary_line,
@@ -535,6 +711,18 @@ def run_regression_gate(
             "pytest_suite_green",
             proc.returncode == 0,
             f"exit_code={proc.returncode}; {summary_line}",
+        )
+    elif allow_skip_pytest_for_nested_test:
+        record_check(
+            "pytest_suite_green",
+            True,
+            "nested_unit_test_invocation (official_completion_eligible=False)",
+        )
+    else:
+        record_check(
+            "pytest_suite_green",
+            False,
+            "pytest skipped via --skip-pytest; fail-closed for official ticket gate completion",
         )
 
     cov_sha = None
@@ -552,6 +740,15 @@ def run_regression_gate(
     artifact_hashes = _collect_artifact_hashes(paths, target_report)
 
     roundtrip_and_oracle = _collect_roundtrip_and_oracle_summaries(paths)
+    rt_ok = bool(roundtrip_and_oracle.get("available")) and all(
+        d.get("mismatch_count", 1) == 0
+        for d in roundtrip_and_oracle.get("dimension_specifications", [])
+    )
+    record_check(
+        "score_roundtrip_evidence_verified",
+        rt_ok,
+        "ok (13/13 dimensions mismatch_count=0)" if rt_ok else "missing or mismatched roundtrip report",
+    )
 
     motif_evidence: dict[str, Any] = {"available": False}
     motif_json_path = paths.artifacts_dir / "motif/MEDTNER_OP26_NO1_motif_lineage.json"
@@ -561,6 +758,7 @@ def run_regression_gate(
             "available": True,
             "work_id": m_data.get("work_id"),
             "edition_id": m_data.get("edition_id"),
+            "repeat_verification_status": m_data.get("repeat_verification_status"),
             "active_repeat_volta_jump_count": m_data.get("active_repeat_volta_jump_count"),
             "generalization_to_medtner_corpus_permitted": m_data.get(
                 "applicability_scope", {}
@@ -574,35 +772,112 @@ def run_regression_gate(
                 x.get("passed") for x in m_data.get("four_way_sample_collation", [])
             ),
         }
+    motif_ok = (
+        bool(motif_evidence.get("available"))
+        and (motif_evidence.get("benchmark_evaluation") or {}).get("f1_score") == 1.0
+    )
+    record_check(
+        "motif_prototype_evidence_verified",
+        motif_ok,
+        "ok (f1=1.0)" if motif_ok else "missing or failing motif lineage artifact",
+    )
 
     holistic_analysis_evidence: dict[str, Any] = {"available": False}
     op26_bundle_path = (
         paths.analyses_dir
         / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3/work_analysis_bundle.json"
     )
+    op26_can_path = (
+        paths.canonical_scores_dir
+        / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json"
+    )
+    op26_ref_path = (
+        paths.annotations_dir
+        / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3/reference_analysis.json"
+    )
+    mb035b_live_audit_ok = False
+    mb035b_live_detail = "bundle or canonical score missing"
+    mb035c_ready = False
+
     if op26_bundle_path.is_file():
         b_data = json.loads(op26_bundle_path.read_text(encoding="utf-8"))
-        holistic_analysis_evidence = {
-            "available": True,
-            "bundle_id": b_data.get("bundle_id"),
-            "gate_level": b_data.get("gate_level"),
-            "generalization_to_medtner_corpus_permitted": b_data.get(
-                "generalization_to_medtner_corpus_permitted"
-            ),
-            "discovered_motifs_count": len(b_data.get("discovered_motifs", [])),
-            "deep_event_analyses_count": len(b_data.get("deep_event_analyses", [])),
-            "compositional_choice_studies_count": len(
-                b_data.get("compositional_choice_studies", [])
-            ),
-            "completion_matrix": b_data.get("completion_matrix"),
-            "audit_summary": b_data.get("audit_summary"),
-        }
+        try:
+            from medtner.analysis.models import WorkAnalysisBundle
+            from medtner.analysis.passes import verify_work_analysis_bundle_integrity
+            from medtner.corpus.pipeline import load_canonical_score_with_provenance
+
+            b_model = WorkAnalysisBundle.model_validate(b_data)
+            if op26_can_path.is_file():
+                c_score, c_sha, c_sem, c_mig = load_canonical_score_with_provenance(op26_can_path)
+                valid_clms = {c.claim_id for c in bundle.claims} if bundle is not None else None
+                live_aud = verify_work_analysis_bundle_integrity(
+                    b_model,
+                    c_score,
+                    expected_canonical_file_sha256=c_sha,
+                    expected_canonical_semantic_digest=c_sem,
+                    valid_claim_ids=valid_clms,
+                    require_zero_stale_for_gate=True,
+                )
+                mb035b_live_audit_ok = (
+                    not c_mig
+                    and bool(live_aud.get("passed"))
+                    and op26_ref_path.is_file()
+                )
+                mb035b_live_detail = (
+                    f"events={live_aud['unique_events_accounted']}; notes={live_aud['noteheads_accounted']}; "
+                    f"can_sha={c_sha[:12]}; ref_externalized={op26_ref_path.is_file()}"
+                )
+                mb035c_ready = (
+                    b_model.gate_level == "MB-035C_full_integrated"
+                    and all(
+                        cap.status == "implemented_deterministic"
+                        for cap in b_model.capability_manifest
+                    )
+                )
+                holistic_analysis_evidence = {
+                    "available": True,
+                    "bundle_id": b_model.bundle_id,
+                    "gate_level": b_model.gate_level,
+                    "reference_annotation_mode": b_model.reference_annotation_mode,
+                    "canonical_score_sha256": b_model.canonical_score_sha256,
+                    "generalization_to_medtner_corpus_permitted": b_model.generalization_to_medtner_corpus_permitted,
+                    "discovered_motifs_count": len(b_model.discovered_motifs),
+                    "deep_event_analyses_count": len(b_model.deep_event_analyses),
+                    "compositional_choice_studies_count": len(b_model.compositional_choice_studies),
+                    "completion_matrix": b_model.completion_matrix.model_dump(mode="json"),
+                    "live_audit_summary": live_aud,
+                }
+        except Exception as exc:  # noqa: BLE001
+            mb035b_live_audit_ok = False
+            mb035b_live_detail = f"live_audit_failed: {exc}"
+
+    record_check("mb035b_bundle_bijective_and_hash_audit", mb035b_live_audit_ok, mb035b_live_detail)
+    record_check(
+        "mb035c_all_domain_engines_implemented",
+        mb035c_ready,
+        "ok" if mb035c_ready else "deferred pending MB-040..MB-090 domain engines",
+    )
+
+    if profile is None:
+        overall_passed = False
+        required_check_names: list[str] = ["ticket_gate_profile_known"]
+    else:
+        required_check_names = ["ticket_gate_profile_known", *profile["required_checks"]]
+        overall_passed = all(check_map.get(req, False) for req in required_check_names)
+
+    failed_required_checks = [
+        req for req in required_check_names if not check_map.get(req, False)
+    ]
 
     report: dict[str, Any] = {
         "schema_name": "medtner.regression_gate_report",
-        "schema_version": "1.2.0",
+        "schema_version": "1.3.0",
+        "gate_profile_schema_version": GATE_PROFILE_SCHEMA_VERSION,
         "gate_id": gate_id,
         "gate_passed": overall_passed,
+        "official_completion_eligible": bool(pytest_summary["official_completion_eligible"]) and overall_passed,
+        "required_checks_for_gate": required_check_names,
+        "failed_required_checks": failed_required_checks,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "environment": _collect_environment_metadata(),
         "vcs": _run_git_info(paths.root),

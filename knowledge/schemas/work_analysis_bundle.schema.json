@@ -7,6 +7,8 @@
         "analysis_status": {
           "enum": [
             "analyzed",
+            "observed",
+            "hypothesis",
             "structural_support_non_thematic",
             "connective_or_ornamental",
             "breath_or_silence",
@@ -74,6 +76,13 @@
           "title": "Label",
           "type": "string"
         },
+        "last_reviewed_upstream_digests": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Last Reviewed Upstream Digests",
+          "type": "object"
+        },
         "layer": {
           "enum": [
             1,
@@ -117,6 +126,17 @@
           },
           "title": "Parent Node Ids",
           "type": "array"
+        },
+        "provenance_source": {
+          "default": "automated_deterministic",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
         },
         "retrospective_revisions": {
           "items": {
@@ -171,6 +191,12 @@
           "title": "Primary Edition Id",
           "type": "string"
         },
+        "primary_score_version_id": {
+          "default": "unspecified",
+          "minLength": 1,
+          "title": "Primary Score Version Id",
+          "type": "string"
+        },
         "sample_research_role": {
           "default": "",
           "title": "Sample Research Role",
@@ -182,7 +208,8 @@
             "partial",
             "restricted_archive",
             "lost",
-            "unknown"
+            "unknown",
+            "synthetic"
           ],
           "title": "Source Accessibility",
           "type": "string"
@@ -204,7 +231,8 @@
             "multi_movement_member",
             "art_song_or_vocalise",
             "concerto_or_orchestral_sample_slice",
-            "edition_or_arrangement_witness"
+            "edition_or_arrangement_witness",
+            "synthetic_test_unit"
           ],
           "title": "Unit Kind",
           "type": "string"
@@ -238,6 +266,17 @@
           "minItems": 1,
           "title": "Coordinate Spans",
           "type": "array"
+        },
+        "provenance_source": {
+          "default": "project_curated_reference",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
         },
         "question": {
           "minLength": 1,
@@ -310,6 +349,13 @@
           "title": "Depends On Node Ids",
           "type": "array"
         },
+        "last_reviewed_upstream_digests": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Last Reviewed Upstream Digests",
+          "type": "object"
+        },
         "pluralistic_perspectives": {
           "items": {
             "$ref": "#/$defs/InterpretiveReading"
@@ -317,6 +363,17 @@
           "minItems": 1,
           "title": "Pluralistic Perspectives",
           "type": "array"
+        },
+        "provenance_source": {
+          "default": "project_curated_reference",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
         },
         "review_stale": {
           "default": false,
@@ -432,6 +489,17 @@
           "title": "Inspired By Work Ids",
           "type": "array"
         },
+        "provenance_source": {
+          "default": "project_curated_reference",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
+        },
         "statement": {
           "minLength": 1,
           "title": "Statement",
@@ -497,6 +565,20 @@
           "title": "Invalidation Id",
           "type": "string"
         },
+        "new_digests": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "New Digests",
+          "type": "object"
+        },
+        "previous_digests": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Previous Digests",
+          "type": "object"
+        },
         "reason": {
           "minLength": 1,
           "title": "Reason",
@@ -513,7 +595,7 @@
     },
     "DiscoveredMotifSummary": {
       "additionalProperties": false,
-      "description": "Three-part motif discovery, transformation/subcell search, and context-preserving null-model evaluation (§3).",
+      "description": "Three-part motif discovery, transformation/subcell search, and symmetric null-model evaluation (MOT-01..14, STAT-01..06).",
       "properties": {
         "anchor_spans": {
           "items": {
@@ -530,8 +612,16 @@
           "title": "Chromatic Intervals",
           "type": "array"
         },
+        "co_occurrence_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Co Occurrence Count",
+          "type": "integer"
+        },
         "compositional_importance": {
           "enum": [
+            "candidate_recurring_melodic_material",
+            "candidate_subcell_or_fragment",
             "primary_thematic_nucleus",
             "contrasting_episode_nucleus",
             "developmental_bridge_subcell",
@@ -555,18 +645,25 @@
           "type": "number"
         },
         "context_preserving_null_p_value": {
+          "exclusiveMinimum": 0.0,
           "maximum": 1.0,
-          "minimum": 0.0,
           "title": "Context Preserving Null P Value",
           "type": "number"
         },
+        "cross_part_transfer_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cross Part Transfer Count",
+          "type": "integer"
+        },
         "derivation_status": {
           "enum": [
-            "verified_derivation",
+            "observed_exact_recurrence_candidate",
             "plausible_derivation_hypothesis",
             "shared_accompaniment_or_genre_idiom",
             "coincidental_surface_match",
-            "unassessed"
+            "unassessed",
+            "verified_derivation"
           ],
           "title": "Derivation Status",
           "type": "string"
@@ -581,6 +678,8 @@
         "discovery_mode": {
           "enum": [
             "seedless_discovered",
+            "curated_seed_retrieved",
+            "seedless_and_curated_reconciled",
             "curated_benchmark_verified",
             "seedless_and_benchmark_converged"
           ],
@@ -595,6 +694,23 @@
           "title": "Durations Qn",
           "type": "array"
         },
+        "earliest_occurrence_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScoreCoordinateSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "exact_pitch_and_rhythm_transposition_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Exact Pitch And Rhythm Transposition Count",
+          "type": "integer"
+        },
         "exact_transposition_count": {
           "minimum": 0,
           "title": "Exact Transposition Count",
@@ -604,6 +720,40 @@
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Family Id",
           "type": "string"
+        },
+        "familywise_adjusted_null_p_value": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Familywise Adjusted Null P Value"
+        },
+        "fragment_occurrence_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Fragment Occurrence Count",
+          "type": "integer"
+        },
+        "fragment_occurrences": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "title": "Fragment Occurrences",
+          "type": "array"
+        },
+        "full_occurrences": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "title": "Full Occurrences",
+          "type": "array"
         },
         "functional_summary": {
           "minLength": 1,
@@ -620,6 +770,17 @@
           "title": "Inner Voice Or Hand Transfer Count",
           "type": "integer"
         },
+        "null_evaluation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NullModelEvaluationSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "occurrence_count": {
           "minimum": 1,
           "title": "Occurrence Count",
@@ -635,6 +796,17 @@
           "title": "Pattern Class",
           "type": "string"
         },
+        "provenance_source": {
+          "default": "automated_deterministic",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
+        },
         "representative_pitches": {
           "items": {
             "type": "string"
@@ -642,6 +814,29 @@
           "minItems": 1,
           "title": "Representative Pitches",
           "type": "array"
+        },
+        "representative_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScoreCoordinateSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "review_evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Evidence Id"
         },
         "statistical_distinctiveness_score": {
           "maximum": 1.0,
@@ -652,6 +847,12 @@
         "subcell_split_or_combination_count": {
           "minimum": 0,
           "title": "Subcell Split Or Combination Count",
+          "type": "integer"
+        },
+        "true_role_exchange_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "True Role Exchange Count",
           "type": "integer"
         }
       },
@@ -815,6 +1016,24 @@
           },
           "title": "Depends On Node Ids",
           "type": "array"
+        },
+        "last_reviewed_upstream_digests": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Last Reviewed Upstream Digests",
+          "type": "object"
+        },
+        "provenance_source": {
+          "default": "project_curated_reference",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
         },
         "q10_transferable_principle_candidate": {
           "minLength": 1,
@@ -1078,6 +1297,17 @@
           "title": "Epistemic Tier",
           "type": "string"
         },
+        "provenance_source": {
+          "default": "automated_deterministic",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
+        },
         "reading_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Reading Id",
@@ -1113,6 +1343,8 @@
         "compositional_importance": {
           "default": "minor_or_none",
           "enum": [
+            "candidate_recurring_melodic_material",
+            "candidate_subcell_or_fragment",
             "primary_thematic_nucleus",
             "contrasting_episode_nucleus",
             "developmental_bridge_subcell",
@@ -1149,11 +1381,12 @@
         "derivation_status": {
           "default": "unassessed",
           "enum": [
-            "verified_derivation",
+            "observed_exact_recurrence_candidate",
             "plausible_derivation_hypothesis",
             "shared_accompaniment_or_genre_idiom",
             "coincidental_surface_match",
-            "unassessed"
+            "unassessed",
+            "verified_derivation"
           ],
           "title": "Derivation Status",
           "type": "string"
@@ -1165,6 +1398,7 @@
             "long_range_horizontal",
             "overlapping_phrase_elision",
             "simultaneous_vertical_combination",
+            "temporal_co_occurrence",
             "cross_movement",
             "cross_work"
           ],
@@ -1176,6 +1410,17 @@
           "title": "Edge Id",
           "type": "string"
         },
+        "provenance_source": {
+          "default": "automated_deterministic",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
+        },
         "rationale": {
           "minLength": 1,
           "title": "Rationale",
@@ -1185,6 +1430,18 @@
           "minLength": 1,
           "title": "Relation Type",
           "type": "string"
+        },
+        "review_evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Evidence Id"
         },
         "source_node_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
@@ -1224,7 +1481,7 @@
     },
     "MeasureVoiceSurveyRecord": {
       "additionalProperties": false,
-      "description": "Exhaustive Pass 2 per-measure, per-voice survey entry accounting for 100% of score events.",
+      "description": "Exhaustive Pass 2 per-measure, per-voice survey entry accounting bijectively for 100% of score events and noteheads.",
       "properties": {
         "actual_duration_qn": {
           "minLength": 1,
@@ -1278,6 +1535,13 @@
           "title": "Movement Id",
           "type": "string"
         },
+        "note_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Note Ids",
+          "type": "array"
+        },
         "notehead_count": {
           "minimum": 0,
           "title": "Notehead Count",
@@ -1285,9 +1549,19 @@
         },
         "observable_role": {
           "enum": [
+            "recurring_thematic_melody_candidate",
+            "melodic_motif_in_lower_staff",
+            "inner_voice_thematic_transfer",
+            "detached_subcell_bridge",
+            "transferred_accompaniment_in_upper_staff",
+            "rolling_accompaniment_motor",
+            "chordal_or_syncopated_accompaniment",
+            "polyphonic_or_harmonic_support",
+            "sustained_or_pedal_bass_support",
+            "ottava_figural_or_scale_passage",
+            "anacrusis_or_breath_silence",
             "primary_thematic_melody",
             "episode_thematic_melody",
-            "inner_voice_thematic_transfer",
             "retransitional_subcell_bridge",
             "hand_inverted_melody_in_lh",
             "hand_inverted_accompaniment_in_rh",
@@ -1295,8 +1569,7 @@
             "syncopated_bell_accompaniment",
             "inner_voice_polyphonic_or_harmonic_support",
             "cadential_or_pedal_bass_pillar",
-            "scale_or_arpeggio_dissolution",
-            "anacrusis_or_breath_silence"
+            "scale_or_arpeggio_dissolution"
           ],
           "title": "Observable Role",
           "type": "string"
@@ -1403,6 +1676,149 @@
       "title": "MultiLayerAnalysisGraph",
       "type": "object"
     },
+    "NullModelEvaluationSummary": {
+      "additionalProperties": false,
+      "description": "Symmetric, reproducible Monte Carlo null-model evaluation with post-selection bias accounting (STAT-01..06).",
+      "properties": {
+        "candidate_pool_size": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Candidate Pool Size",
+          "type": "integer"
+        },
+        "context_markov_exceed_count": {
+          "minimum": 0,
+          "title": "Context Markov Exceed Count",
+          "type": "integer"
+        },
+        "context_markov_expected": {
+          "minimum": 0.0,
+          "title": "Context Markov Expected",
+          "type": "number"
+        },
+        "context_markov_p95": {
+          "minimum": 0.0,
+          "title": "Context Markov P95",
+          "type": "number"
+        },
+        "context_markov_std": {
+          "minimum": 0.0,
+          "title": "Context Markov Std",
+          "type": "number"
+        },
+        "destroyed_properties": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Destroyed Properties",
+          "type": "array"
+        },
+        "familywise_max_stat_p_value": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Familywise Max Stat P Value"
+        },
+        "iid_exceed_count": {
+          "minimum": 0,
+          "title": "Iid Exceed Count",
+          "type": "integer"
+        },
+        "iid_expected": {
+          "minimum": 0.0,
+          "title": "Iid Expected",
+          "type": "number"
+        },
+        "iid_p95": {
+          "minimum": 0.0,
+          "title": "Iid P95",
+          "type": "number"
+        },
+        "iid_std": {
+          "minimum": 0.0,
+          "title": "Iid Std",
+          "type": "number"
+        },
+        "match_mode": {
+          "enum": [
+            "exact_diatonic_and_rhythm",
+            "tolerant_seed_similarity"
+          ],
+          "title": "Match Mode",
+          "type": "string"
+        },
+        "min_resolvable_p_value": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Min Resolvable P Value",
+          "type": "number"
+        },
+        "observed_non_overlapping_count": {
+          "minimum": 0,
+          "title": "Observed Non Overlapping Count",
+          "type": "integer"
+        },
+        "preserved_properties": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preserved Properties",
+          "type": "array"
+        },
+        "rng_seed_hex": {
+          "minLength": 8,
+          "title": "Rng Seed Hex",
+          "type": "string"
+        },
+        "statistical_test_scope": {
+          "enum": [
+            "exploratory_post_selection_adjusted",
+            "pre_specified_seed_test",
+            "insufficient_stream_length"
+          ],
+          "title": "Statistical Test Scope",
+          "type": "string"
+        },
+        "trials": {
+          "minimum": 1,
+          "title": "Trials",
+          "type": "integer"
+        },
+        "unadjusted_p_value": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Unadjusted P Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "match_mode",
+        "statistical_test_scope",
+        "trials",
+        "rng_seed_hex",
+        "observed_non_overlapping_count",
+        "min_resolvable_p_value",
+        "iid_expected",
+        "iid_std",
+        "iid_p95",
+        "iid_exceed_count",
+        "context_markov_expected",
+        "context_markov_std",
+        "context_markov_p95",
+        "context_markov_exceed_count",
+        "unadjusted_p_value"
+      ],
+      "title": "NullModelEvaluationSummary",
+      "type": "object"
+    },
     "OpenQuestionRecord": {
       "additionalProperties": false,
       "description": "Explicit unresolved analytical or editorial question retained in WorkMemoryStore.",
@@ -1427,6 +1843,17 @@
           "title": "Coordinate Spans",
           "type": "array"
         },
+        "provenance_source": {
+          "default": "project_curated_reference",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
+        },
         "question": {
           "minLength": 1,
           "title": "Question",
@@ -1448,7 +1875,7 @@
     },
     "PassExecutionRecord": {
       "additionalProperties": false,
-      "description": "Execution ledger entry for Passes 1..8 preventing unimplemented passes from being marked completed_full.",
+      "description": "Execution ledger entry for Passes 1..8 computed from actual pass outputs (PASS-01).",
       "properties": {
         "deferred_scope_summary": {
           "default": "",
@@ -1459,6 +1886,19 @@
           "minLength": 1,
           "title": "Implemented Scope Summary",
           "type": "string"
+        },
+        "output_digest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Digest Sha256"
         },
         "pass_name": {
           "minLength": 1,
@@ -1486,7 +1926,10 @@
         "status": {
           "enum": [
             "not_run",
+            "not_applicable_or_empty",
             "completed_bounded",
+            "reference_attached_not_auto_generated",
+            "review_pending_stale",
             "completed_full",
             "deferred_unimplemented_engine",
             "stale_needs_rerun"
@@ -1540,6 +1983,17 @@
           "title": "Previous Role Summary",
           "type": "string"
         },
+        "provenance_source": {
+          "default": "automated_deterministic",
+          "enum": [
+            "automated_deterministic",
+            "project_curated_reference",
+            "external_corpus_annotation",
+            "independent_human_review"
+          ],
+          "title": "Provenance Source",
+          "type": "string"
+        },
         "rationale": {
           "minLength": 1,
           "title": "Rationale",
@@ -1576,6 +2030,13 @@
       "additionalProperties": false,
       "description": "Source-traceable coordinate span supporting non-contiguous events, multi-movement, and cross-work nodes.",
       "properties": {
+        "discontiguous_measure_mcs": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Discontiguous Measure Mcs",
+          "type": "array"
+        },
         "edition_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Edition Id",
@@ -1722,9 +2183,78 @@
       "title": "ScoreCoordinateSpan",
       "type": "object"
     },
+    "StaleReviewResolutionRecord": {
+      "additionalProperties": false,
+      "description": "Explicit, hash-bound re-evaluation record required to clear review_stale on an impacted entity (FIX-05).",
+      "properties": {
+        "invalidation_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Invalidation Id",
+          "type": "string"
+        },
+        "outcome_summary": {
+          "minLength": 1,
+          "title": "Outcome Summary",
+          "type": "string"
+        },
+        "resolution_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Resolution Id",
+          "type": "string"
+        },
+        "resolution_method": {
+          "enum": [
+            "deterministic_reexecution",
+            "curator_reassessment",
+            "independent_human_review"
+          ],
+          "title": "Resolution Method",
+          "type": "string"
+        },
+        "reviewed_upstream_digests": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1,
+          "title": "Reviewed Upstream Digests",
+          "type": "object"
+        },
+        "reviewer_id": {
+          "minLength": 1,
+          "title": "Reviewer Id",
+          "type": "string"
+        },
+        "target_entity_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Target Entity Id",
+          "type": "string"
+        },
+        "target_entity_kind": {
+          "enum": [
+            "node",
+            "deep_event",
+            "choice_study"
+          ],
+          "title": "Target Entity Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resolution_id",
+        "invalidation_id",
+        "target_entity_kind",
+        "target_entity_id",
+        "reviewed_upstream_digests",
+        "resolution_method",
+        "reviewer_id",
+        "outcome_summary"
+      ],
+      "title": "StaleReviewResolutionRecord",
+      "type": "object"
+    },
     "WorkCompletionMatrix": {
       "additionalProperties": false,
-      "description": "Eight orthogonal work-completion axes separated from raw measure coverage or test counts (§12).",
+      "description": "Orthogonal work-completion axes (8 core progression stages + 2 calibration/modality axes, §12 & FIX-09).",
       "properties": {
         "composition_engine_implementation": {
           "default": "not_implemented",
@@ -1823,6 +2353,7 @@
           "enum": [
             "not_acquired",
             "restricted_or_lost",
+            "synthetic_fixture_in_memory",
             "normalized_single_edition_verified",
             "multi_edition_and_dual_timeline_verified"
           ],
@@ -1839,6 +2370,11 @@
   "additionalProperties": false,
   "description": "Top-level canonical analysis artifact for one work/unit under MB-035A/B/C.",
   "properties": {
+    "analysis_config": {
+      "additionalProperties": true,
+      "title": "Analysis Config",
+      "type": "object"
+    },
     "audit_summary": {
       "additionalProperties": true,
       "title": "Audit Summary",
@@ -1862,12 +2398,33 @@
       "default": null,
       "title": "Canonical Score Sha256"
     },
+    "canonical_semantic_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Canonical Semantic Digest"
+    },
     "capability_manifest": {
       "items": {
         "$ref": "#/$defs/DomainCapabilityRecord"
       },
       "minItems": 1,
       "title": "Capability Manifest",
+      "type": "array"
+    },
+    "co_occurrences": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Co Occurrences",
       "type": "array"
     },
     "competing_interpretations": {
@@ -1908,6 +2465,12 @@
       "title": "Discovered Motifs",
       "type": "array"
     },
+    "engine_version": {
+      "default": "0.5.0",
+      "minLength": 1,
+      "title": "Engine Version",
+      "type": "string"
+    },
     "gate_level": {
       "enum": [
         "MB-035A_schema_and_memory_only",
@@ -1933,12 +2496,22 @@
       "title": "Invalidation History",
       "type": "array"
     },
+    "is_synthetic_fixture": {
+      "default": false,
+      "title": "Is Synthetic Fixture",
+      "type": "boolean"
+    },
     "measure_voice_survey": {
       "items": {
         "$ref": "#/$defs/MeasureVoiceSurveyRecord"
       },
       "title": "Measure Voice Survey",
       "type": "array"
+    },
+    "motif_search_ledger": {
+      "additionalProperties": true,
+      "title": "Motif Search Ledger",
+      "type": "object"
     },
     "open_questions": {
       "items": {
@@ -1954,6 +2527,21 @@
       "minItems": 1,
       "title": "Pass Ledger",
       "type": "array"
+    },
+    "reference_annotation_mode": {
+      "default": "excluded_pure_automated",
+      "enum": [
+        "excluded_pure_automated",
+        "compared_only_not_merged",
+        "attached_with_explicit_provenance"
+      ],
+      "title": "Reference Annotation Mode",
+      "type": "string"
+    },
+    "reference_comparison_summary": {
+      "additionalProperties": true,
+      "title": "Reference Comparison Summary",
+      "type": "object"
     },
     "schema_name": {
       "const": "medtner.work_analysis_bundle",
@@ -1979,6 +2567,13 @@
       ],
       "default": null,
       "title": "Source File Sha256"
+    },
+    "stale_review_resolutions": {
+      "items": {
+        "$ref": "#/$defs/StaleReviewResolutionRecord"
+      },
+      "title": "Stale Review Resolutions",
+      "type": "array"
     },
     "work_unit": {
       "$ref": "#/$defs/AnalyticalWorkUnit"

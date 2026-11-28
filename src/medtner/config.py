@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -159,3 +160,51 @@ def find_default_soundfont(explicit_path: Path | str | None = None) -> Path | No
         if candidate.is_file():
             return candidate.resolve()
     return None
+
+
+def assert_safe_output_path(
+    output_path: Path,
+    paths: ProjectPaths,
+    *,
+    input_paths: Sequence[Path] = (),
+    is_synthetic_fixture: bool = False,
+) -> Path:
+    """Enforce output write boundaries: forbid mutating data/raw/, derived SQLite, input files, or polluting research dirs with synthetic data."""
+    resolved = output_path.resolve()
+    raw_root = paths.raw_dir.resolve()
+    if resolved == raw_root or raw_root in resolved.parents:
+        raise ValueError(
+            f"Refusing write inside immutable raw corpus directory ({raw_root}): {output_path}"
+        )
+
+    sqlite_target = paths.sqlite_index_path.resolve()
+    reg_root = paths.registry_dir.resolve()
+    if resolved == sqlite_target or (
+        (resolved == reg_root or reg_root in resolved.parents)
+        and resolved.suffix.lower() in (".sqlite", ".db", ".sqlite-wal", ".sqlite-shm")
+    ):
+        raise ValueError(
+            f"Refusing direct write to derived SQLite index path: {output_path}"
+        )
+
+    for inp in input_paths:
+        if inp is not None and resolved == inp.resolve():
+            raise ValueError(
+                f"Refusing in-place overwrite of input file {inp} as output path."
+            )
+
+    if is_synthetic_fixture:
+        protected_research_roots = (
+            paths.knowledge_dir.resolve(),
+            paths.canonical_scores_dir.resolve(),
+            paths.annotations_dir.resolve(),
+            paths.analyses_dir.resolve(),
+        )
+        for p_root in protected_research_roots:
+            if resolved == p_root or p_root in resolved.parents:
+                raise ValueError(
+                    f"Refusing to write synthetic fixture output into research directory {p_root}: {output_path}"
+                )
+
+    return resolved
+

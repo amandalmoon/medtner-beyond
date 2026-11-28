@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -15,6 +16,7 @@ from medtner import SQLITE_INDEX_SCHEMA_VERSION
 from medtner.exceptions import SchemaValidationError, StaleIndexError
 from medtner.knowledge.loader import compute_knowledge_tree_sha256, load_knowledge_bundle
 from medtner.knowledge.models import KnowledgeBundle
+from medtner.registry.ingest import compute_file_sha256
 
 DDL_STATEMENTS: tuple[str, ...] = (
     "PRAGMA foreign_keys = ON;",
@@ -226,6 +228,34 @@ def _load_optional_json_records(directory: Path | None) -> list[dict[str, Any]]:
     return records
 
 
+def compute_derived_inputs_sha256(
+    *,
+    knowledge_tree_sha256: str,
+    annotations_dir: Path | None = None,
+    experiments_dir: Path | None = None,
+    analyses_dir: Path | None = None,
+) -> str:
+    """Compute a deterministic SHA-256 digest over SSOT YAML + all indexed annotation/analysis/experiment JSON files (KB-02)."""
+    entries: list[str] = [f"knowledge_tree:{knowledge_tree_sha256}"]
+    if annotations_dir is not None and annotations_dir.is_dir():
+        for p in sorted(annotations_dir.rglob("*.json")):
+            if p.is_file():
+                f_sha, _ = compute_file_sha256(p)
+                entries.append(f"ann:{p.relative_to(annotations_dir).as_posix()}:{f_sha}")
+    if analyses_dir is not None and analyses_dir.is_dir():
+        for p in sorted(analyses_dir.rglob("work_analysis_bundle.json")):
+            if p.is_file():
+                f_sha, _ = compute_file_sha256(p)
+                entries.append(f"analysis:{p.relative_to(analyses_dir).as_posix()}:{f_sha}")
+    if experiments_dir is not None and experiments_dir.is_dir():
+        for p in sorted(experiments_dir.glob("*.json")):
+            if p.is_file():
+                f_sha, _ = compute_file_sha256(p)
+                entries.append(f"exp:{p.relative_to(experiments_dir).as_posix()}:{f_sha}")
+    joined = "\n".join(entries).encode("utf-8")
+    return hashlib.sha256(joined).hexdigest()
+
+
 def rebuild_sqlite_index(
     *,
     knowledge_dir: Path,
@@ -234,9 +264,15 @@ def rebuild_sqlite_index(
     experiments_dir: Path | None = None,
     analyses_dir: Path | None = None,
 ) -> tuple[KnowledgeBundle, str]:
-    """Deterministically rebuild the derived SQLite index from canonical YAML SSOT."""
+    """Deterministically rebuild the derived SQLite index from canonical YAML SSOT and indexed JSON bundles."""
     bundle = load_knowledge_bundle(knowledge_dir)
     tree_sha256 = compute_knowledge_tree_sha256(knowledge_dir)
+    derived_inputs_sha256 = compute_derived_inputs_sha256(
+        knowledge_tree_sha256=tree_sha256,
+        annotations_dir=annotations_dir,
+        experiments_dir=experiments_dir,
+        analyses_dir=analyses_dir,
+    )
 
     sqlite_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_db = sqlite_path.parent / f".{sqlite_path.name}.{uuid.uuid4().hex}.tmp"
@@ -254,6 +290,10 @@ def rebuild_sqlite_index(
                     [
                         ("schema_version", SQLITE_INDEX_SCHEMA_VERSION),
                         ("knowledge_tree_sha256", tree_sha256),
+                        ("derived_inputs_sha256", derived_inputs_sha256),
+                        ("indexed_annotations_flag", "1" if annotations_dir is not None else "0"),
+                        ("indexed_experiments_flag", "1" if experiments_dir is not None else "0"),
+                        ("indexed_analyses_flag", "1" if analyses_dir is not None else "0"),
                         ("built_at_utc", datetime.now(timezone.utc).isoformat()),
                     ],
                 )
@@ -521,7 +561,41 @@ def rebuild_sqlite_index(
                 if analyses_dir is not None and analyses_dir.is_dir():
                     for bpath in sorted(analyses_dir.rglob("work_analysis_bundle.json")):
                         b_raw = json.loads(bpath.read_text(encoding="utf-8"))
+                        if b_raw.get("is_synthetic_fixture") is True:
+                            continue
                         wu = b_raw.get("work_unit") or {}
+                        b_sha, _ = compute_file_sha256(bpath)
+                        rel_bpath = (
+                            bpath.resolve().relative_to(knowledge_dir.resolve().parent).as_posix()
+                            if knowledge_dir.resolve().parent in bpath.resolve().parents
+                            else bpath.name
+                        )
+                        real_score_ver = (
+                            wu.get("primary_score_version_id")
+                            if wu.get("primary_score_version_id")
+                            and wu.get("primary_score_version_id") != "unspecified"
+                            else f"{wu.get('primary_edition_id', 'unknown')}@unindexed"
+                        )
+                        index_payload = {
+                            "bundle_id": b_raw["bundle_id"],
+                            "gate_level": b_raw.get("gate_level"),
+                            "engine_version": b_raw.get("engine_version"),
+                            "bundle_relpath": rel_bpath,
+                            "bundle_file_sha256": b_sha,
+                            "source_file_sha256": b_raw.get("source_file_sha256"),
+                            "canonical_score_sha256": b_raw.get("canonical_score_sha256"),
+                            "reference_annotation_mode": b_raw.get("reference_annotation_mode"),
+                            "discovered_motif_ids": [
+                                m["family_id"] for m in b_raw.get("discovered_motifs", [])
+                            ],
+                            "deep_event_ids": [
+                                d["record_id"] for d in b_raw.get("deep_event_analyses", [])
+                            ],
+                            "choice_study_ids": [
+                                s["study_id"] for s in b_raw.get("compositional_choice_studies", [])
+                            ],
+                            "audit_summary": b_raw.get("audit_summary", {}),
+                        }
                         conn.execute(
                             """
                             INSERT INTO annotations (
@@ -533,11 +607,11 @@ def rebuild_sqlite_index(
                                 b_raw["bundle_id"],
                                 wu["parent_work_id"],
                                 wu["primary_edition_id"],
-                                b_raw.get("gate_level") or "MB-035B",
+                                real_score_ver,
                                 "work_analysis_bundle",
-                                _json_str(b_raw.get("audit_summary", {})),
+                                _json_str(index_payload),
                                 b_raw.get("schema_version") or "1.0.0",
-                                "2026-11-28T00:00:00Z",
+                                f"sha256:{b_sha[:16]}",
                             ),
                         )
 
@@ -575,11 +649,22 @@ def rebuild_sqlite_index(
 
 
 class KnowledgeIndexReader:
-    """Read-only SQLite query client enforcing sync with canonical YAML SSOT."""
+    """Read-only SQLite query client enforcing sync with canonical YAML SSOT and indexed JSON bundles (KB-02)."""
 
-    def __init__(self, *, sqlite_path: Path, knowledge_dir: Path) -> None:
+    def __init__(
+        self,
+        *,
+        sqlite_path: Path,
+        knowledge_dir: Path,
+        annotations_dir: Path | None = None,
+        experiments_dir: Path | None = None,
+        analyses_dir: Path | None = None,
+    ) -> None:
         self.sqlite_path = sqlite_path.resolve()
         self.knowledge_dir = knowledge_dir.resolve()
+        self.annotations_dir = annotations_dir.resolve() if annotations_dir is not None else None
+        self.experiments_dir = experiments_dir.resolve() if experiments_dir is not None else None
+        self.analyses_dir = analyses_dir.resolve() if analyses_dir is not None else None
 
     def _connect_readonly(self) -> sqlite3.Connection:
         if not self.sqlite_path.is_file():
@@ -598,18 +683,54 @@ class KnowledgeIndexReader:
         return conn
 
     def assert_in_sync(self) -> str:
-        """Verify the SQLite index matches the current canonical YAML SSOT tree hash."""
+        """Verify the SQLite index matches both canonical YAML SSOT and all indexed derived JSON artifacts (KB-02)."""
         expected_sha = compute_knowledge_tree_sha256(self.knowledge_dir)
         with self._connect_readonly() as conn:
-            row = conn.execute(
-                "SELECT value FROM _index_metadata WHERE key = 'knowledge_tree_sha256';"
-            ).fetchone()
-            if row is None or row["value"] != expected_sha:
-                actual = row["value"] if row else "NONE"
+            meta = {
+                r["key"]: r["value"]
+                for r in conn.execute("SELECT key, value FROM _index_metadata;").fetchall()
+            }
+            actual_tree = meta.get("knowledge_tree_sha256")
+            if actual_tree != expected_sha:
                 raise StaleIndexError(
-                    f"Derived SQLite index hash ({actual}) mismatches canonical YAML SSOT "
+                    f"Derived SQLite index hash ({actual_tree}) mismatches canonical YAML SSOT "
                     f"({expected_sha}). Rebuild the index rather than editing SQLite directly."
                 )
+
+            # Check derived_inputs_sha256 if directories were indexed or explicitly passed
+            repo_root = self.knowledge_dir.parent
+            eff_ann = self.annotations_dir
+            if eff_ann is None and meta.get("indexed_annotations_flag") == "1":
+                cand = repo_root / "data/annotations"
+                if cand.is_dir():
+                    eff_ann = cand
+            eff_exp = self.experiments_dir
+            if eff_exp is None and meta.get("indexed_experiments_flag") == "1":
+                cand = repo_root / "experiments"
+                if cand.is_dir():
+                    eff_exp = cand
+            eff_ana = self.analyses_dir
+            if eff_ana is None and meta.get("indexed_analyses_flag") == "1":
+                cand = repo_root / "data/analyses"
+                if cand.is_dir():
+                    eff_ana = cand
+
+            if "derived_inputs_sha256" in meta and any(
+                d is not None for d in (eff_ann, eff_exp, eff_ana)
+            ):
+                expected_derived = compute_derived_inputs_sha256(
+                    knowledge_tree_sha256=expected_sha,
+                    annotations_dir=eff_ann,
+                    experiments_dir=eff_exp,
+                    analyses_dir=eff_ana,
+                )
+                actual_derived = meta.get("derived_inputs_sha256")
+                if actual_derived != expected_derived:
+                    raise StaleIndexError(
+                        f"Derived SQLite index derived_inputs_sha256 ({actual_derived}) mismatches "
+                        f"current analysis/annotation/experiment files ({expected_derived}). "
+                        "Run 'python -m medtner.knowledge.cli build-index'."
+                    )
         return expected_sha
 
     def query_all(self, sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:

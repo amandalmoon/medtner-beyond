@@ -332,6 +332,14 @@ def compute_structural_expressive_links(
         if any(bool(t.active_slur_ids) for t in tokens)
         else "unslurred"
     )
+    has_pos_ottava = any(t.ottava_shift > 0 for t in tokens)
+    is_quiet_dyn = (local_dyn or "").strip().lower() in ("pp", "ppp", "pppp", "pianissimo")
+    if has_pos_ottava and is_quiet_dyn:
+        culm_stage = "quiet_ottava_non_climax"
+    elif has_pos_ottava:
+        culm_stage = "climax_8va_zone"
+    else:
+        culm_stage = "unspecified"
     return MotifStructuralExpressiveLinks(
         phrase_position="anacrusis_head" if is_pickup else "unspecified",
         local_dynamic=local_dyn,
@@ -349,7 +357,9 @@ def compute_structural_expressive_links(
         },
         long_range_development_ref={
             "thematic_arc_id": None,
-            "culmination_stage": "climax_8va_zone" if any(t.ottava_shift > 0 for t in tokens) else "unspecified",
+            "ottava_register_observation": "ottava_8va_active" if has_pos_ottava else "loco",
+            "culmination_stage": culm_stage,
+            "culmination_stage_epistemic_note": "heuristic_register_dynamic_candidate_not_established_climax",
             "cyclic_movement_target": None,
         },
     )

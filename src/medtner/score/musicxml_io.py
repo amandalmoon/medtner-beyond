@@ -2163,6 +2163,7 @@ def parse_musicxml_movements_to_canonical(
     musicxml_texts: list[str],
     *,
     strict: bool = True,
+    allow_instrumentation_change: bool = False,
 ) -> CanonicalScore:
     """Parse an ordered list of per-movement MusicXML 4.0 documents into one multi-movement CanonicalScore."""
     if not musicxml_texts:
@@ -2171,9 +2172,44 @@ def parse_musicxml_movements_to_canonical(
         parse_musicxml_to_canonical(musicxml_text=txt, strict=strict) for txt in musicxml_texts
     ]
     head = parsed_scores[0]
+    head_parts_sig = [
+        (
+            p.part_id,
+            p.instrument_code,
+            p.staves_count,
+            p.transposition.chromatic_semitones,
+            p.transposition.diatonic_steps,
+        )
+        for p in head.parts
+    ]
+    seen_mov_ids: set[str] = set()
     combined_movements: list[Movement] = []
     for idx, ps in enumerate(parsed_scores, start=1):
+        if ps.work_id != head.work_id or ps.edition_id != head.edition_id or ps.score_version_id != head.score_version_id:
+            raise ValueError(
+                f"Movement #{idx} metadata ({ps.work_id!r}, {ps.edition_id!r}, {ps.score_version_id!r}) "
+                f"mismatches Movement #1 ({head.work_id!r}, {head.edition_id!r}, {head.score_version_id!r})."
+            )
+        ps_parts_sig = [
+            (
+                p.part_id,
+                p.instrument_code,
+                p.staves_count,
+                p.transposition.chromatic_semitones,
+                p.transposition.diatonic_steps,
+            )
+            for p in ps.parts
+        ]
+        if not allow_instrumentation_change and ps_parts_sig != head_parts_sig:
+            raise ValueError(
+                f"Movement #{idx} part/transposition definitions {ps_parts_sig} mismatch Movement #1 {head_parts_sig}."
+            )
         mov = ps.movements[0]
+        if mov.movement_id in seen_mov_ids:
+            raise ValueError(
+                f"Duplicate movement_id {mov.movement_id!r} across multi-movement MusicXML inputs."
+            )
+        seen_mov_ids.add(mov.movement_id)
         if mov.movement_number != idx:
             mov = mov.model_copy(update={"movement_number": idx})
         combined_movements.append(mov)

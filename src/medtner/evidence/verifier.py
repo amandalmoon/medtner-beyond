@@ -396,6 +396,12 @@ def verify_knowledge_evidence_integrity(
 
     return {
         "passed": True,
+        "verification_mode": (
+            "public_checkout_omitted_non_redistributable"
+            if omitted_in_public_checkout_sources
+            else "full_local_corpus_verified"
+        ),
+        "verbatim_quotes_fully_verified": len(omitted_in_public_checkout_sources) == 0,
         "sources_registered": len(bundle.sources),
         "local_sources_sha256_verified": local_sources_verified,
         "omitted_in_public_checkout_sources": omitted_in_public_checkout_sources,

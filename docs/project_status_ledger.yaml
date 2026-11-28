@@ -1,0 +1,111 @@
+# Medtner Beyond — Canonical Project, Schema, & Ticket Status Ledger (DOC-01..04)
+# Single machine-readable source synchronized with README.md, docs/masterplan_roadmap.md,
+# docs/skills_architecture.md, pyproject.toml, and src/medtner/__init__.py.
+
+ledger_schema_version: "1.0.0"
+package_version: "0.5.0"
+
+schema_versions:
+  canonical_score: "1.2.0"
+  knowledge_ledger: "1.1.0"
+  motif_lineage: "1.1.0"
+  sqlite_index: "1.1.0"
+  work_analysis_bundle: "1.0.0"
+  gate_profile: "1.0.0"
+
+checkout_modes:
+  public_checkout:
+    env_flag: "MEDTNER_PUBLIC_CHECKOUT=1"
+    acquired_local_raw_files_present: 1
+    omitted_non_redistributable_literature_files: 7
+    verbatim_quote_collation_status: "omitted_not_counted_as_verified"
+  full_research_checkout:
+    env_flag: "MEDTNER_PUBLIC_CHECKOUT unset"
+    acquired_local_raw_files_present: 8
+    omitted_non_redistributable_literature_files: 0
+    verbatim_quote_collation_status: "verified_21_claims"
+
+active_skills:
+  - name: "corpus-ingestion"
+    module: "medtner.registry.cli"
+    status: "implemented_and_tested"
+  - name: "medtner-technique-audit"
+    module: "medtner.knowledge.cli"
+    status: "implemented_and_tested"
+  - name: "score-rendering"
+    module: "medtner.rendering.cli"
+    status: "implemented_and_tested"
+  - name: "regression-evaluation"
+    module: "medtner.evaluation.cli"
+    status: "implemented_and_tested"
+  - name: "score-normalization"
+    module: "medtner.corpus.cli"
+    status: "implemented_and_tested"
+  - name: "motif-lineage-analysis"
+    module: "medtner.motif.cli"
+    status: "implemented_and_tested"
+  - name: "holistic-work-analysis"
+    module: "medtner.analysis.cli"
+    status: "implemented_bounded_prototype"
+
+tickets:
+  MB-001:
+    implementation_status: "implemented"
+    validation_status: "verified"
+    verified_scope: "Immutable data/raw/, YAML SSOT -> read-only SQLite, 5-axis coverage, headless MuseScore smoke"
+    unsupported_scope: "Multi-work corpus scale"
+    next_milestone: "MB-002"
+  MB-002.1:
+    implementation_status: "implemented"
+    validation_status: "verified"
+    verified_scope: "CanonicalScore v1.2.0 on Op. 26 No. 1 (48 mc, 1,019 events, 1,052 noteheads, 26/26 Ottava, XSD 4.0, ms3 oracle)"
+    unsupported_scope: "Un-unfolded active repeats/voltas/jumps, OMR, tablature"
+    next_milestone: "MB-030"
+  MB-003:
+    implementation_status: "implemented"
+    validation_status: "verified_single_work_in_sample"
+    verified_scope: "Curated-seed motif lineage DAG & false-positive ledger on Op. 26 No. 1 (1-to-1 benchmark matching)"
+    unsupported_scope: "Held-out multi-work generalization"
+    next_milestone: "MB-035A"
+  MB-010.1:
+    implementation_status: "implemented"
+    validation_status: "verified_in_research_checkout_structural_in_public"
+    verified_scope: "17 sources, 21 claims, [A.J.S.] separation, Russian terms, posthumous mediation, rendering drift registry"
+    unsupported_scope: "Public checkout omits 7 non-redistributable full-text literature files (verbatim quote check requires research checkout)"
+    next_milestone: "MB-020"
+  MB-020:
+    implementation_status: "implemented"
+    validation_status: "verified_catalogue_metadata"
+    verified_scope: "105 catalogue entities (82 primary completed works) and 16 edition records reconciled"
+    unsupported_scope: "Catalogue registration != local score acquisition (currently 1 score acquired locally: Op. 26 No. 1)"
+    next_milestone: "MB-035A"
+  MB-035A:
+    implementation_status: "implemented"
+    validation_status: "verified_engine_and_negative_suite"
+    verified_scope: "Non-tree MultiLayerAnalysisGraph, identity-scoped WorkMemoryStore, hash-bound stale resolution, SQLite freshness, movements[0..K-1] fixes"
+    unsupported_scope: "Real multi-movement Medtner score ingestion awaits MB-030"
+    next_milestone: "MB-035B"
+  MB-035B:
+    implementation_status: "implemented_bounded_prototype"
+    validation_status: "verified_bounded_slice_pending_external_expert_review"
+    verified_scope: "Op. 26 No. 1 bijective 1,019-event / 1,052-notehead audit, unconditioned seedless motif/motor discovery, symmetric null models, separated project_curated_reference annotation"
+    unsupported_scope: "Autonomous 10-question musicological prose, MB-040..MB-090 domain engines, independent human musicologist adjudication, corpus generalization"
+    next_milestone: "MB-030 / MC-01"
+  MB-030:
+    implementation_status: "planned"
+    validation_status: "not_started"
+    verified_scope: "None"
+    unsupported_scope: "Multi-work Tales/Sonatas/Violin Sonatas ingestion, RepeatUnfoldMap, held-out split"
+    next_milestone: "MB-040"
+  MB-035C:
+    implementation_status: "planned"
+    validation_status: "blocked_on_mb040_to_mb090"
+    verified_scope: "None"
+    unsupported_scope: "Full 8-Pass domain integration across solo, cyclic sonata, and duo works"
+    next_milestone: "MB-100"
+  MC-01:
+    implementation_status: "planned"
+    validation_status: "untested"
+    verified_scope: "Sandbox schema hooks (CreativeExplorationHypothesis) only; zero generated scores/audio yet"
+    unsupported_scope: "Actual newly composed motives, variations, rendered audio, and independent critique"
+    next_milestone: "MC-02"

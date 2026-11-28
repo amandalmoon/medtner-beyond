@@ -1021,6 +1021,19 @@
       "default": null,
       "title": "Canonical Score Sha256"
     },
+    "canonical_semantic_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Canonical Semantic Digest"
+    },
     "edition_id": {
       "pattern": "^[A-Za-z0-9_.:-]+$",
       "title": "Edition Id",
@@ -1045,6 +1058,17 @@
       "additionalProperties": true,
       "title": "Graph Topology Summary",
       "type": "object"
+    },
+    "repeat_verification_status": {
+      "default": "unknown",
+      "enum": [
+        "verified_repeat_free",
+        "contains_repeat",
+        "unknown",
+        "unfolded_verified"
+      ],
+      "title": "Repeat Verification Status",
+      "type": "string"
     },
     "schema_name": {
       "const": "medtner.motif_lineage",

@@ -9,14 +9,17 @@ env:
   MEDTNER_PUBLIC_CHECKOUT: "1"
 
 jobs:
-  verify-mb001:
+  verify-engine-and-gates:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install uv
         uses: astral-sh/setup-uv@v4
@@ -29,8 +32,27 @@ jobs:
       - name: Sync locked dependencies
         run: uv sync --locked
 
-      - name: Verify Knowledge SSOT and rebuild derived SQLite index
-        run: uv run --locked python -m medtner.knowledge.cli audit
+      - name: Normalize canonical reference score from immutable raw source
+        run: >-
+          uv run --locked python -m medtner.corpus.cli normalize
+          --input data/raw/dcml_medtner_tales_v2_3/op26n01.mscx
+          --output data/canonical/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json
+          --work-id MEDTNER_OP26_NO1
+          --edition-id ED_OP26_NO1_DCML_V2_3
+          --score-version-id dcml_medtner_tales@v2.3:1d2e58ba:MS3/op26n01.mscx
+          --source-relpath dcml_medtner_tales_v2_3/op26n01.mscx
 
-      - name: Run test suite
+      - name: Verify Knowledge SSOT and rebuild derived SQLite index
+        run: |
+          uv run --locked python -m medtner.knowledge.cli build-index
+          uv run --locked python -m medtner.knowledge.cli audit
+
+      - name: Audit committed Op. 26 No. 1 analysis bundle against normalized score
+        run: >-
+          uv run --locked python -m medtner.analysis.cli audit-bundle
+          --bundle data/analyses/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3/work_analysis_bundle.json
+          --canonical-score data/canonical/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json
+          --require-zero-stale
+
+      - name: Run full test suite
         run: uv run --locked pytest -v

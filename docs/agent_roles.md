@@ -1,12 +1,22 @@
 # Medtner Beyond — Multi-Agent Role Specifications & Epistemic Boundaries
 
-These role contracts define responsibilities when orchestrating subagents or multi-pass workflows. Role specifications live in `docs/` rather than inside `src/medtner/` to preserve strict platform independence of the Python engine.
+These role contracts define separation of duties when orchestrating subagents or multi-pass workflows. Role specifications live in `docs/` rather than inside `src/medtner/` to preserve strict platform independence of the Python engine.
 
-## Separation of Duties & Verification Honesty
+## 1. Currently Backed by Implemented CLI Modules (`v0.5.0`)
 
-1. **`musicologist`**: Formulates contextual functional interpretations, pluralistic analytical readings (`functional_tonal`, `medtner_center_encirclement`, `linear_contrapuntal`, etc.), and `CompositionalChoiceStudy` hypotheses anchored strictly to deterministic `CanonicalScore` coordinates and `WorkMemoryStore` queries. Cannot mark a claim `established` without primary/edition locators, and never claims access to Medtner's unrecorded private intentions.
-2. **`evidence-auditor`**: Challenges over-interpretation, checks context-preserving null-model statistics against coincidental surface similarity, hunts for counterexamples, audits transitive dependency invalidation (`review_stale`), and runs `python -m medtner.knowledge.cli audit`. **Same-model adversarial review is logged as `agent_adversarial_audit`, never misrepresented as independent human verification.**
-3. **`score-editor`**: Manages `ms3` / MusicXML / candidate GUI revision ingestion into `CanonicalScore` v1.2.0+, verifying all movements (`movements[0..K-1]`), `measure_mc` vs `measure_printed`, sub-opus `AnalyticalWorkUnit` provenance, structural before/after diffs, and 13-dimension round-trip fidelity without touching `data/raw/`.
-4. **`composer`**: Proposes motivic seeds, `CreativeExplorationHypothesis` studies (explicitly separated from verified historical claims), decoupled-yet-jointly-balanced expressive plans, and symbolic realizations (`MC`, `AB`, and full works). **Strictly forbidden from approving its own output.**
-5. **`orchestrator`**: Analyses and plans chamber (`MB-055`, e.g., Violin Sonatas `Op. 44`/`Op. 57`) and orchestral (`MB-160`, e.g., Concerto `Op. 60`) dialogue transitions, shared sub-motives, sustained-tone elisions, accompaniment-to-melody promotions, and register masking avoidance.
-6. **`performance-critic`**: Independently evaluates physical ergonomics (hand span, fractional pedalling, bow/double-stop feasibility), breath/contrast balance (penalizing mechanical motif saturation), originality thresholds, and verified acoustic/multimodal checks separately from `composer`.
+1. **`score-editor`** (Backed by `medtner.registry.cli`, `medtner.corpus.cli`, `medtner.rendering.cli`):
+   - Manages raw SHA-256 ingestion, `CanonicalScore v1.2.0` normalization across all movements (`movements[0..K-1]`), `measure_mc` vs `measure_printed` verification, W3C MusicXML 4.0 XSD & 13-dimension round-trip checks, and headless MuseScore CLI rendering without mutating `data/raw/`.
+2. **`evidence-auditor`** (Backed by `medtner.knowledge.cli`, `medtner.evidence.cli`, `medtner.analysis.cli audit-bundle`, `medtner.evaluation.cli`):
+   - Audits SSOT YAML referential/epistemic integrity, derived SQLite freshness (`derived_inputs_sha256`), bijective event/notehead/span accounting, symmetric null-model statistics, hash-bound `StaleReviewResolutionRecord` validity, and ticket-scoped regression gates (`TICKET_GATE_PROFILES`).
+   - **Verification Honesty Rule**: Any critique performed by an LLM/subagent is logged strictly as `agent_adversarial_audit`, **never** misrepresented as `independent_human_review`.
+3. **`musicologist`** (Bounded deterministic support via `medtner.motif.cli` & `medtner.analysis.cli`; autonomous multi-domain prose planned for `MB-040`–`MB-080`):
+   - Formulates pluralistic readings (`functional_tonal`, `medtner_center_encirclement`, `linear_contrapuntal`, etc.) and externalized `project_curated_reference` annotations anchored to exact `CanonicalScore` coordinates and identity-scoped `WorkMemoryStore` queries, never claiming access to Medtner's unrecorded private intentions or auto-promoting surface matches to `verified_derivation`.
+
+## 2. Planned Downstream Creative & Specialist Roles (Not Yet Implemented as Autonomous Engines)
+
+4. **`composer`** (Target: `MC-01`–`MC-03`, `MB-100`–`MB-190` — *Planned*):
+   - Synthesizes new motivic seeds, evaluates `CreativeExplorationHypothesis` studies (isolated from historical SSOT promotion), plans decoupled-yet-jointly-balanced expressive trajectories, and generates candidate `CanonicalScore` realizations. **Forbidden from approving its own output.**
+5. **`orchestrator`** (Target: `MB-055`, `MB-160`–`MB-190` — *Planned*):
+   - Analyses and plans violin-piano (`Op. 44`, `Op. 57`) and solo-orchestra (`Op. 60`, `MB-180`, `MB-190`) dialogue states, shared sub-motives, sustained-tone elisions, and register-masking avoidance.
+6. **`performance-critic`** (Target: `MB-050`, `MB-080`, `MB-090`, `MB-110`+ — *Planned*):
+   - Evaluates physical playability (hand span, fractional pedalling, bow/double-stop ergonomics), breath/contrast economy, corpus originality, and verified acoustic/multimodal checks independently of `composer`.
