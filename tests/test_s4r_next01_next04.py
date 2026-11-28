@@ -47,7 +47,7 @@ from medtner.motif.lineage import detect_motif_lineage
 from medtner.motif.models import MotifBenchmarkSet, MotifSeedSpec
 from medtner.registry.ingest import compute_file_sha256
 from medtner.score.diagnostics import ConversionDiagnostics
-from tests.test_mb035_audit_spec_t01_t19 import (
+from test_mb035_holistic_analysis import (
     _build_two_movement_synthetic_score,
     ensure_op26n01_v1_2_canonical,
 )
@@ -279,10 +279,12 @@ def test_next02_r02_test_manifest_gate_and_full_semantic_diff(tmp_path: Path) ->
         "python_version": "3.12.10",
         "operating_system": __import__("platform").system(),
         "pytest_command": ["pytest", "-v"],
-        "ci_environment": "local",
-        "ci_run_id": None,
-        "ci_job_id": None,
-        "ci_run_attempt": None,
+        "ci_environment": (
+            "github_actions" if os.environ.get("GITHUB_ACTIONS", "").lower() == "true" else "local"
+        ),
+        "ci_run_id": os.environ.get("GITHUB_RUN_ID"),
+        "ci_job_id": os.environ.get("GITHUB_JOB"),
+        "ci_run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
         "test_exit_code": 0,
         "executed_node_outcomes": {nid: "passed" for nid in req_nodes},
         "summary_counts": {"total": len(req_nodes), "passed": len(req_nodes), "failed": 0, "skipped": 0, "error": 0},
