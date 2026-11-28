@@ -1,6 +1,6 @@
 {
   "analysis_config": {
-    "engine_version": "0.5.0",
+    "engine_version": "0.5.1",
     "motif_mode": "reconciliation",
     "null_trials": 160,
     "reference_mode": "compare_only",
@@ -48,8 +48,8 @@
     }
   },
   "bundle_id": "BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B",
-  "canonical_score_sha256": "aeabf21be06f6d314bc4553a87e2d27a174b4787b566156d0001315797fe5934",
-  "canonical_semantic_digest": "aeabf21be06f6d314bc4553a87e2d27a174b4787b566156d0001315797fe5934",
+  "canonical_score_sha256": "cb782601f823ebe5f1d24108795dafc048bb521fcc29447f905915f15c0d2112",
+  "canonical_semantic_digest": "cb782601f823ebe5f1d24108795dafc048bb521fcc29447f905915f15c0d2112",
   "capability_manifest": [
     {
       "domain": "symbolic_events_voices_and_spans",
@@ -1167,20 +1167,31 @@
           "vertical_harmonic_chord_progression_alignment",
           "long_range_formal_phrase_repetition_plan"
         ],
+        "discovery_mode": "reconciliation",
+        "evaluation_split": "in_sample",
         "familywise_max_stat_p_value": null,
         "iid_exceed_count": 0,
         "iid_expected": 0.0125,
         "iid_p95": 0.0,
         "iid_std": 0.1111,
         "match_mode": "tolerant_seed_similarity",
+        "max_stat_adjustment_scope": "none",
         "min_resolvable_p_value": 0.006211,
         "observed_non_overlapping_count": 8,
+        "observed_vs_null_aggregation_notes": [
+          "window_length_k=9",
+          "pattern_routing=melodic_excluding_iso_le_1/3_qn",
+          "non_overlapping_greedy_scan_shared_between_observed_and_null",
+          "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+          "max_stat_adjustment_scope=none"
+        ],
         "preserved_properties": [
           "exact_per_stream_note_durations",
           "exact_per_stream_rest_gap_positions",
           "empirical_first_order_diatonic_step_transitions",
           "per_stream_register_bounds"
         ],
+        "reference_conditioning": "conditioned_on_curated_reference",
         "rng_seed_hex": "7417adec18f26da5",
         "statistical_test_scope": "pre_specified_seed_test",
         "trials": 160,
@@ -1728,20 +1739,31 @@
           "vertical_harmonic_chord_progression_alignment",
           "long_range_formal_phrase_repetition_plan"
         ],
+        "discovery_mode": "reconciliation",
+        "evaluation_split": "in_sample",
         "familywise_max_stat_p_value": null,
         "iid_exceed_count": 0,
         "iid_expected": 0.025,
         "iid_p95": 0.0,
         "iid_std": 0.1561,
         "match_mode": "tolerant_seed_similarity",
+        "max_stat_adjustment_scope": "none",
         "min_resolvable_p_value": 0.006211,
         "observed_non_overlapping_count": 4,
+        "observed_vs_null_aggregation_notes": [
+          "window_length_k=9",
+          "pattern_routing=melodic_excluding_iso_le_1/3_qn",
+          "non_overlapping_greedy_scan_shared_between_observed_and_null",
+          "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+          "max_stat_adjustment_scope=none"
+        ],
         "preserved_properties": [
           "exact_per_stream_note_durations",
           "exact_per_stream_rest_gap_positions",
           "empirical_first_order_diatonic_step_transitions",
           "per_stream_register_bounds"
         ],
+        "reference_conditioning": "conditioned_on_curated_reference",
         "rng_seed_hex": "95adf7012c08f3d3",
         "statistical_test_scope": "pre_specified_seed_test",
         "trials": 160,
@@ -2373,20 +2395,31 @@
           "vertical_harmonic_chord_progression_alignment",
           "long_range_formal_phrase_repetition_plan"
         ],
+        "discovery_mode": "reconciliation",
+        "evaluation_split": "in_sample",
         "familywise_max_stat_p_value": null,
         "iid_exceed_count": 0,
         "iid_expected": 0.0,
         "iid_p95": 0.0,
         "iid_std": 0.0,
         "match_mode": "tolerant_seed_similarity",
+        "max_stat_adjustment_scope": "none",
         "min_resolvable_p_value": 0.006211,
         "observed_non_overlapping_count": 4,
+        "observed_vs_null_aggregation_notes": [
+          "window_length_k=13",
+          "pattern_routing=melodic_excluding_iso_le_1/3_qn",
+          "non_overlapping_greedy_scan_shared_between_observed_and_null",
+          "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+          "max_stat_adjustment_scope=none"
+        ],
         "preserved_properties": [
           "exact_per_stream_note_durations",
           "exact_per_stream_rest_gap_positions",
           "empirical_first_order_diatonic_step_transitions",
           "per_stream_register_bounds"
         ],
+        "reference_conditioning": "conditioned_on_curated_reference",
         "rng_seed_hex": "65a43228d689b0d8",
         "statistical_test_scope": "pre_specified_seed_test",
         "trials": 160,
@@ -2975,20 +3008,31 @@
           "vertical_harmonic_chord_progression_alignment",
           "long_range_formal_phrase_repetition_plan"
         ],
+        "discovery_mode": "reconciliation",
+        "evaluation_split": "in_sample",
         "familywise_max_stat_p_value": null,
         "iid_exceed_count": 0,
         "iid_expected": 0.425,
         "iid_p95": 2.0,
         "iid_std": 0.7031,
         "match_mode": "tolerant_seed_similarity",
+        "max_stat_adjustment_scope": "none",
         "min_resolvable_p_value": 0.006211,
         "observed_non_overlapping_count": 7,
+        "observed_vs_null_aggregation_notes": [
+          "window_length_k=5",
+          "pattern_routing=melodic_excluding_iso_le_1/3_qn",
+          "non_overlapping_greedy_scan_shared_between_observed_and_null",
+          "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+          "max_stat_adjustment_scope=none"
+        ],
         "preserved_properties": [
           "exact_per_stream_note_durations",
           "exact_per_stream_rest_gap_positions",
           "empirical_first_order_diatonic_step_transitions",
           "per_stream_register_bounds"
         ],
+        "reference_conditioning": "conditioned_on_curated_reference",
         "rng_seed_hex": "6e0a4c699a6e2d54",
         "statistical_test_scope": "pre_specified_seed_test",
         "trials": 160,
@@ -3364,20 +3408,31 @@
           "vertical_harmonic_chord_progression_alignment",
           "long_range_formal_phrase_repetition_plan"
         ],
+        "discovery_mode": "seedless",
+        "evaluation_split": "development",
         "familywise_max_stat_p_value": 0.012422,
         "iid_exceed_count": 0,
         "iid_expected": 0.0,
         "iid_p95": 0.0,
         "iid_std": 0.0,
         "match_mode": "exact_diatonic_and_rhythm",
+        "max_stat_adjustment_scope": "within_length_exploratory",
         "min_resolvable_p_value": 0.006211,
         "observed_non_overlapping_count": 3,
+        "observed_vs_null_aggregation_notes": [
+          "window_length_k=5",
+          "pattern_routing=melodic_excluding_iso_le_1/3_qn",
+          "non_overlapping_greedy_scan_shared_between_observed_and_null",
+          "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+          "max_stat_adjustment_covers_fixed_length_k_only_not_full_multi_length_search"
+        ],
         "preserved_properties": [
           "exact_per_stream_note_durations",
           "exact_per_stream_rest_gap_positions",
           "empirical_first_order_diatonic_step_transitions",
           "per_stream_register_bounds"
         ],
+        "reference_conditioning": "unconditioned",
         "rng_seed_hex": "2516081691c54480",
         "statistical_test_scope": "exploratory_post_selection_adjusted",
         "trials": 160,
@@ -3753,20 +3808,31 @@
           "vertical_harmonic_chord_progression_alignment",
           "long_range_formal_phrase_repetition_plan"
         ],
+        "discovery_mode": "seedless",
+        "evaluation_split": "development",
         "familywise_max_stat_p_value": 0.012422,
         "iid_exceed_count": 0,
         "iid_expected": 0.0,
         "iid_p95": 0.0,
         "iid_std": 0.0,
         "match_mode": "exact_diatonic_and_rhythm",
+        "max_stat_adjustment_scope": "within_length_exploratory",
         "min_resolvable_p_value": 0.006211,
         "observed_non_overlapping_count": 3,
+        "observed_vs_null_aggregation_notes": [
+          "window_length_k=5",
+          "pattern_routing=melodic_excluding_iso_le_1/3_qn",
+          "non_overlapping_greedy_scan_shared_between_observed_and_null",
+          "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+          "max_stat_adjustment_covers_fixed_length_k_only_not_full_multi_length_search"
+        ],
         "preserved_properties": [
           "exact_per_stream_note_durations",
           "exact_per_stream_rest_gap_positions",
           "empirical_first_order_diatonic_step_transitions",
           "per_stream_register_bounds"
         ],
+        "reference_conditioning": "unconditioned",
         "rng_seed_hex": "f10a79a244327478",
         "statistical_test_scope": "exploratory_post_selection_adjusted",
         "trials": 160,
@@ -4239,20 +4305,31 @@
           "vertical_harmonic_chord_progression_alignment",
           "long_range_formal_phrase_repetition_plan"
         ],
+        "discovery_mode": "seedless",
+        "evaluation_split": "development",
         "familywise_max_stat_p_value": 0.006211,
         "iid_exceed_count": 0,
         "iid_expected": 0.0,
         "iid_p95": 0.0,
         "iid_std": 0.0,
         "match_mode": "exact_diatonic_and_rhythm",
+        "max_stat_adjustment_scope": "within_length_exploratory",
         "min_resolvable_p_value": 0.006211,
         "observed_non_overlapping_count": 4,
+        "observed_vs_null_aggregation_notes": [
+          "window_length_k=6",
+          "pattern_routing=melodic_excluding_iso_le_1/3_qn",
+          "non_overlapping_greedy_scan_shared_between_observed_and_null",
+          "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+          "max_stat_adjustment_covers_fixed_length_k_only_not_full_multi_length_search"
+        ],
         "preserved_properties": [
           "exact_per_stream_note_durations",
           "exact_per_stream_rest_gap_positions",
           "empirical_first_order_diatonic_step_transitions",
           "per_stream_register_bounds"
         ],
+        "reference_conditioning": "unconditioned",
         "rng_seed_hex": "43f52c32c3bcda55",
         "statistical_test_scope": "exploratory_post_selection_adjusted",
         "trials": 160,
@@ -5251,20 +5328,31 @@
           "vertical_harmonic_chord_progression_alignment",
           "long_range_formal_phrase_repetition_plan"
         ],
+        "discovery_mode": "seedless",
+        "evaluation_split": "development",
         "familywise_max_stat_p_value": 0.006211,
         "iid_exceed_count": 0,
         "iid_expected": 0.0,
         "iid_p95": 0.0,
         "iid_std": 0.0,
         "match_mode": "exact_diatonic_and_rhythm",
+        "max_stat_adjustment_scope": "within_length_exploratory",
         "min_resolvable_p_value": 0.006211,
         "observed_non_overlapping_count": 9,
+        "observed_vs_null_aggregation_notes": [
+          "window_length_k=12",
+          "pattern_routing=motor_iso_le_1/2_qn",
+          "non_overlapping_greedy_scan_shared_between_observed_and_null",
+          "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+          "max_stat_adjustment_covers_fixed_length_k_only_not_full_multi_length_search"
+        ],
         "preserved_properties": [
           "exact_per_stream_note_durations",
           "exact_per_stream_rest_gap_positions",
           "empirical_first_order_diatonic_step_transitions",
           "per_stream_register_bounds"
         ],
+        "reference_conditioning": "unconditioned",
         "rng_seed_hex": "61f9d98e5dab3a1f",
         "statistical_test_scope": "exploratory_post_selection_adjusted",
         "trials": 160,
@@ -5345,7 +5433,7 @@
       "true_role_exchange_count": 1
     }
   ],
-  "engine_version": "0.5.0",
+  "engine_version": "0.5.1",
   "gate_level": "MB-035B_bounded_real_slice",
   "generalization_to_medtner_corpus_permitted": false,
   "graph": {
@@ -9104,7 +9192,7 @@
       {
         "analysis_status": "observed",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3",
+        "content_digest_sha256": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -10181,13 +10269,15 @@
         "parameter_state": null,
         "parent_node_ids": [],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
+        "content_digest_sha256": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -11256,13 +11346,15 @@
           "an.MEDTNER_OP26_NO1.L9.work"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "observable_proxy_only",
-        "content_digest_sha256": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
+        "content_digest_sha256": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -11495,13 +11587,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "observable_proxy_only",
-        "content_digest_sha256": "f627c277b45652d7bf3fea55c81253bce118f35d4561c17aca253e909cad4151",
+        "content_digest_sha256": "94210a674f668764c28d3d055122c8de7a3c3f9d4008d6ac30baabe11a72a6b3",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -11763,13 +11857,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "observable_proxy_only",
-        "content_digest_sha256": "603fc3fe00c1830d92d3260350d6827fbe8a44c8e0ed8a992b01e06bd6761144",
+        "content_digest_sha256": "afe49ca63b7ff0af0dae91cfebbf51fd4272907582142c1d7b1c8aa90da1c304",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -11945,13 +12041,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "observable_proxy_only",
-        "content_digest_sha256": "964b8e8f61c1933a9d5a5cf9175e9568e66593ef2271ad815ccd311ab9dcde66",
+        "content_digest_sha256": "de76e253cf66589d4354227adc84e42b79b189ddb7c2ee8879b6db664a390bae",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -12203,13 +12301,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "observable_proxy_only",
-        "content_digest_sha256": "03d497b611153089acba4fca6d486d356486785aba0066f0e1dffc584f1388ab",
+        "content_digest_sha256": "da575b9b2840f21ea2f59a8b58b72d491fcd182b5ff14900e26b642ceed21406",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -12375,13 +12475,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "observable_proxy_only",
-        "content_digest_sha256": "e615a9411cff0bd99d59198a8f1906fea08adadd57458377f7c0213b9bba1d68",
+        "content_digest_sha256": "8e4f2eb8d9ce73b4b8dac2815b07747adde2a98c45161b5bfc581b03ebf63a80",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -12497,13 +12599,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "observable_proxy_only",
-        "content_digest_sha256": "89ba136c179a11b2678ba6d2a5535194d59932b4e9ae0d20ab85cc47e45ac82c",
+        "content_digest_sha256": "c31dfe23878502c2ccafb660292ea64ad03259c76ddcde58c4622d4037fc8a7a",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -12667,13 +12771,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "34bb240042702e393ba7fb35bfcf1c17dad99f319f107fad81709fcab5289fef",
+        "content_digest_sha256": "8ee96958ed392eda59b3e717822816d5df78d9b7f7aec9b29a894c326ca83d9d",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13080,13 +13186,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "39a968e0391a4fcdf2e5cddfd0bbfc26c3dcfd1a2fc98265193b92dde61fbbb4",
+        "content_digest_sha256": "7520fa17067bc8edd9c053fbcb45b84bec98d34ad39ca321ab00a8c0e0a4b712",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13155,13 +13263,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "14acf7cfce41243b8e0b541361a50fc4b7c160fa5f6f6af79e73df5ccd668d5f",
+        "content_digest_sha256": "cbeec0efeb359aacd3cdfb71da44e6f764bd40bd97b6a7e6a291d9fc445cf926",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13230,13 +13340,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "cb3ba936f27b59ba78720ebb4315d0c60ab33ea687c3f60d96398666a7ffc858",
+        "content_digest_sha256": "0c745ca8e16be13f12351ea2774ba319a6af9ac995aaab55ccd3aa1ad0ead8ce",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13305,13 +13417,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "0616629d7caf1ea81956530533f550b8b98b1373d977282a210946242b4774ff",
+        "content_digest_sha256": "d04a061169f56934e4c0bddf291398507a359ca68b048c81c1bcc0cce717a9b6",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13381,13 +13495,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "5d8d1cd1ed31475f8d9e57eef48a68def82971d41fd391de23a821a72cc2c5a5",
+        "content_digest_sha256": "7a065f91037776d371575c47cda272549fc9e02222d9c0f55cf8b8f012712a47",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13456,13 +13572,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "6d4f01b315b448ff51f4cb25670024c94af7c1ca3c833ba98410acdc1ea36ef3",
+        "content_digest_sha256": "4af295cc055bb00b9891d2409ca133a1b12741fbcef724695ee654caae31b9d6",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13531,13 +13649,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "da6b201d64a73e1854884928020315ed2de07b25474f166201025d329a809e5f",
+        "content_digest_sha256": "6f34cb5b23fbca84d520a7049b3fa5c6d702a812c54be96a030185c011bd5774",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13607,13 +13727,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "a4ac54b71952ce852bb77e4d8a13060d671eb8fab6357b691dadbb769fca96d8",
+        "content_digest_sha256": "cf2247ad2d91579e102229c11ca6bbc8f8b851206bc903d13430a1b714ff0914",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13682,13 +13804,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "63ed8936ff2f4864ad9b5ea9ce1b21955a4eeb58a4d5895b34b28cbb1393dbd1",
+        "content_digest_sha256": "2d4eb6c218dca6f0f7a7a40d4d8faf90a809a7521922fd3febaef4913e285326",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13911,13 +14035,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "ae7bd54c1177ce190a9a778d8719c9fa4576248a26454baccc82aafc64a5afb1",
+        "content_digest_sha256": "5fb72054b4873a740199cfeea21e1d068103f1fe6fbda0c03c4121d2427059a3",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -13986,13 +14112,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "411f37d442afd103d48667c4a771304fabb6092c4e5b78a02eb5ad1569e4aae4",
+        "content_digest_sha256": "42d498ed40e914c3b5d51ff5456f4a6c7b688b0ff0270e3aa06adfb18a8c1561",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -14061,13 +14189,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "e5e02f2b4e1ebe7c3d31186e1e8040ab3ed15207b19b5a627f31783fa148a37c",
+        "content_digest_sha256": "6a70f7323bb49d7c13c45d1873e23e17b063a8dfb29dd04b844c8c24d71d2d96",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -14136,13 +14266,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "4ec7577e286c00796f357ccfcc1db4e6b42712460e62ada54c4dfcb6f39803fd",
+        "content_digest_sha256": "09a0162b86d86f1a9fb62bcc9e55419feab5035829f3f4bd277f4a6ee1bc98d3",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -14211,13 +14343,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "3a8c1186786cdfb2b2bc8c43d184954520ddd329a2bba808ffb0166cc90f2bd0",
+        "content_digest_sha256": "70f6c338b4fcabba961699ea708b27fcd69d38c3e644999dfecee490ac154c70",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -14472,13 +14606,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "418bc07918e6b2a74d64d453da2cf95a050f4913e80795fde9aa743a606c4f8d",
+        "content_digest_sha256": "c3450c16de2e6515a2c89ce397af9e11792710a5aa6616b4a0134227714884a7",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -14555,13 +14691,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span03"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "f11b42c67203fc737a0fc649fd61796590868056621e087c234670c4f94e8f36",
+        "content_digest_sha256": "618c221bfb8fe4919c1c3300c2e0668e0804927b52daf9626c3c186f589b8cf9",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -14638,13 +14776,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span03"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "495f7d95424489b76d583a65495e791c44532b5617d29c11fe681ec8a021ef41",
+        "content_digest_sha256": "cc8c94c10f2b6e4cdf44c8a1c1c79421c665b959d4b8866258efd000fbcdc38e",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -14721,13 +14861,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span04"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "8170d18a9417c7cb3583a62edfa8c3040a8e8c682f86115cc846d1fe41e64146",
+        "content_digest_sha256": "dfe223e016f1f3936e35d15367d164cea2d9abcabb58d892a168db0986f125d3",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -14804,13 +14946,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span06"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "3ae2da05ab8dbd8a6198ffbb06ca7e7b6442f70d140f7203c870455430778d7e",
+        "content_digest_sha256": "2d59b2a1a8a637e88767280fa54cd205698f86508d69f32d1c7e2095fa6d6a1c",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15039,13 +15183,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "4d2aa71bd24bb0facabde6d6d4fc5c96b239454b9901cefaccac2ba75f42d87f",
+        "content_digest_sha256": "6128635dbf71349e7576c9f1078605fc88fdcf3cc5a319578211a13401c04dee",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15106,13 +15252,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "6a88c37c4f713f294cede379153a835de6f10927d55cf73d7283c3323ec41c0f",
+        "content_digest_sha256": "52f886d98a01b4da2574fb5dce1dda4cbec7d4d3dad0753218c382472da6b758",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15173,13 +15321,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span03"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "16d2973da5a5f4bf6d1708f6dca8e700325592ac82bc121903ce5c6e7147fb81",
+        "content_digest_sha256": "52e4b0045d16c6fe68ccf299cf5e0aed4237980e2570dab559fd1d655c65cf7b",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15240,13 +15390,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span04"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "e8d3fbf5e6c162c70952f8a09d170b2c8e3e0c2ce487c338c7deff3aada02593",
+        "content_digest_sha256": "77931d3e2ffaefe71d6ec3a85becfad4ce578804cc5a16711f79c0dbd7142dc8",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15307,13 +15459,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span07"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "f0b48c78e4fd8084958c3ea9bb8d1c979a0421f3fac7f6bfc2cf0075b506da32",
+        "content_digest_sha256": "16f3d94819d8424baf281ae937a0f30a41c41982eaa4d116452a441d7d428339",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15374,13 +15528,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span07"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "c6575b827774dcb905235e5236fc136d0250ab53f6549ac515b8f1295fdef766",
+        "content_digest_sha256": "2d848b228d570256b8a3d1c6d708882c4aeb23260e6f5d7f2e467b6d79251a83",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15533,13 +15689,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "2630b5b777b4060b5a082bfb80923ceaab1063767effb7becd4d86017ebc26cb",
+        "content_digest_sha256": "b839740df8f85a77edae4268de0dd8e28cbdc6d2ed309050edecb0885c6c3662",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15600,13 +15758,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "69e562ea87d06d7ce9761b5599bfdc0877c3b275e3aef5e1d53e5c65cc2e59e3",
+        "content_digest_sha256": "a2262618e7b5c43162e7867df1a8f410c1e1956e55f0859618d526c76385f8fb",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15667,13 +15827,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "5af02e86c2bf0773f9a71ee14ee2e5fa4530a42716d0a91d9cdc068823638ca5",
+        "content_digest_sha256": "784ecc448949a6c19431f01eb0cedeb6ed88a4e79a8c63d81175cbfac28934bd",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15734,13 +15896,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "b3712b8f80f138dd952e21ea6d181509c93d220404711e8785fa8996119bc3c9",
+        "content_digest_sha256": "24757542d5bf8d6df9000e53ad6b47a4275357ea016f8fad16f197230fb0841b",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15893,13 +16057,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "74e825a49e2a011cfdb90b8acf5063875f4cda2df0808471a2d787940ef2d738",
+        "content_digest_sha256": "dc26600559057b25e170789a2780ce7177a58db35b01bc464f5f577a363b1ead",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -15960,13 +16126,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "1a7c4f763a7a6ba0790b773f6b57e9a7532b9dfb6f31b1346a771209ee56a432",
+        "content_digest_sha256": "afea29b469a88065b47ba7ae752366300c5f20e7f2a310ae2963fcc43aeef90f",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -16027,13 +16195,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "98251d9c328f2bd68da9e3ac6f44cde134397e8135c90651f1ad30e8dbee343a",
+        "content_digest_sha256": "23a29dd8f04f0e12cb2752a3d5c49c54c8c65817e436063f8ca1f5526a105ab7",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -16094,13 +16264,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "4c7d368e59bb46df7333f97df86bf881a7fd05104be3f5451345011282f98030",
+        "content_digest_sha256": "ee2d3d9b836221363a784847d094bb42dae0992a967e37bac65f0ed7f8a21609",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -16299,13 +16471,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "9eb7b4cbaf967d2872c0cc732b5017caf85916990a9f5769f66328f11b42f83a",
+        "content_digest_sha256": "4ff00a08aa0798ccb0b5cb987ddb724adede57e3a250eb605f7a81a458e42e6c",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -16368,13 +16542,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "bab86ee53b1a751f6357b2c853baf2acb553299fc498f12e325d292882a9c169",
+        "content_digest_sha256": "5c8b79aed09b4c6ab032c90d0ea4827a40b0a76d00cf82e73fc119b71310c2d3",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -16437,13 +16613,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "20d22a8d20d9bd0b681e88f8d55e8621c15259c228274ef19490e377b18118d5",
+        "content_digest_sha256": "cd8f6bcb42a4a807d0dab514a15f6487428cb77f372b8e74d174d69c3178694c",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -16506,13 +16684,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "c4d6d324f29c6bdd90313664648d02732670f4cbb3907cc8c5b1bee780e3f14e",
+        "content_digest_sha256": "5dd2acdaede233f5526dcdad571d52bbc440b38ae880b6eb82ee22204dc0acaf",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -16575,13 +16755,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "27b9f377ac5e14410ce119b768159df9b5421387acc1e96f9d45078a14ef9a59",
+        "content_digest_sha256": "a19c53090dd6cd69f60e91422e6558493b5f43a925a11b165e0c8eb561d55507",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17088,13 +17270,15 @@
           "an.MEDTNER_OP26_NO1.L8.mov_1"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "6b12dd02c7cd1a7a9df48cb8bc3e847338f4bb4b9cd9b80bdfc61c67af2cc631",
+        "content_digest_sha256": "ce95e3c57c224689bdf6310d0793d1efdbaf191bb83446924b713d0a48ff33e3",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17169,13 +17353,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "cdd12914aacd8a16c5527298c3918eb6831592a9707934a4edf6e880745af0e2",
+        "content_digest_sha256": "1bb61e09cbae3731ac5bfd33a51ed9f52b3a35819c878e883ea6b3220d9de2f0",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17250,13 +17436,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "01304e57b17407793cd1fc1f6178288954851a3208deb2fc8f5a9037ced32f07",
+        "content_digest_sha256": "ac637b6d635378aaebf8c29a13dc0b822146f5eafbc83fadbec2c9993382d068",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17331,13 +17519,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "7c63b2b20effe0f8dc8362adc73e938b97f54bdca25ad0b0fa8332f47119c131",
+        "content_digest_sha256": "8cf114150129905f0846e58f2627b09ef608d58bc8a141c1ed0242e8f8a5d7e4",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17412,13 +17602,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "72ce25730c4f89475501a9013211172373551b464f926446654ede39e7dfc31a",
+        "content_digest_sha256": "7a6e6d93f3e65f95b33edbec74415ea8ea4ed6a3caea358ddbbf1b51f9793306",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17493,13 +17685,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "dfd9cbaa5000f744dd42dce18d16038ed6fbe3432e9cbffabce0c3cf219c0475",
+        "content_digest_sha256": "1e30fa14e180841002938a33e8c98cc837ad294cca2fb7afff977f7598bf12db",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17574,13 +17768,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "ccf175ab47991d2f9bd3b0b199b7342fdaef1729e056b7410aea854eb53c0c79",
+        "content_digest_sha256": "b14b9a73c702e0f4d51f4a1097f4de2d7a86db9470b1ebd54294766789f2dd9d",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17655,13 +17851,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span06"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "20574da561116da129bdc38937f66365f46e0c67753deab18c59da92a52e7cae",
+        "content_digest_sha256": "8959bbb86e34a6c6596e826fc55dc94ea290eb3238560cb016e8f0f094e31e09",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17736,13 +17934,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span07"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "a7fc6138791f0966b09fb1b9af6ae13f8818f7fbdb1dd438a7398e3552d47aab",
+        "content_digest_sha256": "94de108fdc77b197af5367997518fefd77e45d8875215eb0865bef819a26de6b",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17817,13 +18017,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span07"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "structural_support_non_thematic",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
+        "content_digest_sha256": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17909,6 +18111,8 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span01"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [
           {
             "pass_number": 6,
@@ -17925,7 +18129,7 @@
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "9254c1cd77ad182da6cc92206b7fba999c7fa473c7e15a3b6939fe1cf2a32ac8",
+        "content_digest_sha256": "f2732daa32f910868c2fe96f196d50f323993fdae5abfc91ae2649dead4c09b5",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -17976,12 +18180,12 @@
         "interpretive_readings": [],
         "label": "Detached Motor Tail Sub-Cell (mov_1:piano:mc=33 S1V1)",
         "last_reviewed_upstream_digests": {
-          "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span04": "964b8e8f61c1933a9d5a5cf9175e9568e66593ef2271ad815ccd311ab9dcde66",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span05": "03d497b611153089acba4fca6d486d356486785aba0066f0e1dffc584f1388ab",
-          "an.MEDTNER_OP26_NO1.L8.mov_1": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
-          "an.MEDTNER_OP26_NO1.L9.work": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3"
+          "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span04": "de76e253cf66589d4354227adc84e42b79b189ddb7c2ee8879b6db664a390bae",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span05": "da575b9b2840f21ea2f59a8b58b72d491fcd182b5ff14900e26b642ceed21406",
+          "an.MEDTNER_OP26_NO1.L8.mov_1": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
+          "an.MEDTNER_OP26_NO1.L9.work": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195"
         },
         "layer": 3,
         "node_id": "an.MEDTNER_OP26_NO1.L3.detached_subcell.mov_1.mc33.01",
@@ -18002,13 +18206,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "coordinate_fact",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "c6c93b70e5718d5d7d866f3db4917d4944a90431dc4311a42d90d5c72466980b",
+        "content_digest_sha256": "8afdf1c8babd0e13f04b5dcad2b003d20836400d404560ed5c18754e06d9cf48",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -18059,12 +18265,12 @@
         "interpretive_readings": [],
         "label": "Detached Motor Tail Sub-Cell (mov_1:piano:mc=38 S1V2)",
         "last_reviewed_upstream_digests": {
-          "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span05": "03d497b611153089acba4fca6d486d356486785aba0066f0e1dffc584f1388ab",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span06": "e615a9411cff0bd99d59198a8f1906fea08adadd57458377f7c0213b9bba1d68",
-          "an.MEDTNER_OP26_NO1.L8.mov_1": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
-          "an.MEDTNER_OP26_NO1.L9.work": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3"
+          "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span05": "da575b9b2840f21ea2f59a8b58b72d491fcd182b5ff14900e26b642ceed21406",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span06": "8e4f2eb8d9ce73b4b8dac2815b07747adde2a98c45161b5bfc581b03ebf63a80",
+          "an.MEDTNER_OP26_NO1.L8.mov_1": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
+          "an.MEDTNER_OP26_NO1.L9.work": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195"
         },
         "layer": 3,
         "node_id": "an.MEDTNER_OP26_NO1.L3.detached_subcell.mov_1.mc38.02",
@@ -18085,13 +18291,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span06"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "coordinate_fact",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "hypothesis",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "650f9eeaa50a980bc26de95786641fc0190772cc483dc7defd5211bc922eb76c",
+        "content_digest_sha256": "4c83e81dd4559d3aae9d45992121eab6e6540bdf07875f6c9db811cd9523cc28",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -18142,11 +18350,11 @@
         "interpretive_readings": [],
         "label": "Detached Motor Tail Sub-Cell (mov_1:piano:mc=10 S2V1)",
         "last_reviewed_upstream_digests": {
-          "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span02": "f627c277b45652d7bf3fea55c81253bce118f35d4561c17aca253e909cad4151",
-          "an.MEDTNER_OP26_NO1.L8.mov_1": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
-          "an.MEDTNER_OP26_NO1.L9.work": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3"
+          "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span02": "94210a674f668764c28d3d055122c8de7a3c3f9d4008d6ac30baabe11a72a6b3",
+          "an.MEDTNER_OP26_NO1.L8.mov_1": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
+          "an.MEDTNER_OP26_NO1.L9.work": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195"
         },
         "layer": 3,
         "node_id": "an.MEDTNER_OP26_NO1.L3.detached_subcell.mov_1.mc10.03",
@@ -18167,13 +18375,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span02"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "coordinate_fact",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "implemented_deterministic",
-        "content_digest_sha256": "4ff4fe68a73f9956b9890f53cd1bf929a0308e79e6d4faf92ec3bd1ff1e3b002",
+        "content_digest_sha256": "76712b4e3b5a937406ae4bfe93571f93169d2a5a7220c94223dc9774a0be8bf2",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -18232,11 +18442,11 @@
         "interpretive_readings": [],
         "label": "Reciprocal Melody/Motor Stream Role Exchange (mov_1:mc=43..43 S2V1 <-> S1V1)",
         "last_reviewed_upstream_digests": {
-          "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
-          "an.MEDTNER_OP26_NO1.L7.mov_1.span07": "89ba136c179a11b2678ba6d2a5535194d59932b4e9ae0d20ab85cc47e45ac82c",
-          "an.MEDTNER_OP26_NO1.L8.mov_1": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
-          "an.MEDTNER_OP26_NO1.L9.work": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3"
+          "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
+          "an.MEDTNER_OP26_NO1.L7.mov_1.span07": "c31dfe23878502c2ccafb660292ea64ad03259c76ddcde58c4622d4037fc8a7a",
+          "an.MEDTNER_OP26_NO1.L8.mov_1": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
+          "an.MEDTNER_OP26_NO1.L9.work": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195"
         },
         "layer": 2,
         "node_id": "an.MEDTNER_OP26_NO1.L2.role_exchange.mov_1.mc43.01",
@@ -18273,13 +18483,15 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span07"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "coordinate_fact",
         "retrospective_revisions": [],
         "review_stale": false
       },
       {
         "analysis_status": "observed",
         "capability_basis": "observable_proxy_only",
-        "content_digest_sha256": "78976f027b706dfa7f34c64ab9bfd0a2f79c836c7a3081b71c00700c2b9e8af1",
+        "content_digest_sha256": "5775e63402fb64d34b746b5de45984832ad85503c10247d91839243540e3a337",
         "coordinate_spans": [
           {
             "discontiguous_measure_mcs": [],
@@ -18367,6 +18579,8 @@
           "an.MEDTNER_OP26_NO1.L7.mov_1.span05"
         ],
         "provenance_source": "automated_deterministic",
+        "reanalysis_status": "current",
+        "responsibility_kind": "computed_observation",
         "retrospective_revisions": [],
         "review_stale": false
       }
@@ -18387,10 +18601,10 @@
       ],
       "invalidation_id": "inv.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.001",
       "new_digests": {
-        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e"
+        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4"
       },
       "previous_digests": {
-        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "69138c26062b3f4231425ff10421b02b14445c5006f7c5ea101606430fe4e577"
+        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9f6aa0374aafc77e03a2a7b18590aaa48d8ebcfce5b74f6df97acae73d595f9f"
       },
       "reason": "Pass 6 retrospective revision rev.MEDTNER_OP26_NO1.pass6.motor_structural_agency from an.MEDTNER_OP26_NO1.L2.role_exchange.mov_1.mc43.01"
     }
@@ -23909,17 +24123,23 @@
     }
   ],
   "motif_search_ledger": {
+    "catalog_storage_limit": null,
+    "evaluation_split": "development",
     "filter_rejection_counts": {
       "deduplicated_same_stream_overlap": 6,
+      "not_selected_due_to_melodic_limit": 37,
+      "not_selected_due_to_motor_limit": 4,
       "rejected_internal_rest_gap": 193,
       "rejected_low_melodic_distinctiveness": 2,
       "rejected_pure_unidirectional_scale": 13,
       "rejected_single_measure_non_recurring": 636,
       "routed_isochronous_fast_motor": 1473,
-      "suppressed_overlapping_cluster_kept_in_ledger": 42
+      "suppressed_overlapping_cluster_kept_in_ledger": 83,
+      "suppressed_overlapping_motor_kept_in_ledger": 2
     },
     "full_candidate_cluster_catalog": [
       {
+        "candidate_id": "cand.mel.001",
         "diatonic_intervals": [
           1,
           1,
@@ -23930,10 +24150,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 8,
+        "rank_position": 1,
         "rank_score": 1.8409,
+        "selection_rationale": "Selected as representative melodic family #1 (rank #1, score=1.8409, non-overlapping with prior selections).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
         "suppressed_by_higher_rank_overlap": false
       },
       {
+        "candidate_id": "cand.mel.002",
         "diatonic_intervals": [
           1,
           2,
@@ -23944,10 +24169,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 8,
+        "rank_position": 2,
         "rank_score": 1.8409,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.003",
         "diatonic_intervals": [
           1,
           1,
@@ -23959,10 +24189,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 8,
+        "rank_position": 3,
         "rank_score": 1.7548,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.004",
         "diatonic_intervals": [
           1,
           1,
@@ -23974,10 +24209,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 8,
+        "rank_position": 4,
         "rank_score": 1.7548,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.005",
         "diatonic_intervals": [
           0,
           -1,
@@ -23988,10 +24228,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 7,
+        "rank_position": 5,
         "rank_score": 1.6314,
+        "selection_rationale": "Selected as representative melodic family #2 (rank #5, score=1.6314, non-overlapping with prior selections).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
         "suppressed_by_higher_rank_overlap": false
       },
       {
+        "candidate_id": "cand.mel.006",
         "diatonic_intervals": [
           0,
           0,
@@ -24003,10 +24248,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 5,
+        "rank_position": 6,
         "rank_score": 1.5553,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.007",
         "diatonic_intervals": [
           -1,
           -2,
@@ -24017,10 +24267,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 7,
         "rank_score": 1.5547,
+        "selection_rationale": "Selected as representative melodic family #3 (rank #7, score=1.5547, non-overlapping with prior selections).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
         "suppressed_by_higher_rank_overlap": false
       },
       {
+        "candidate_id": "cand.mel.008",
         "diatonic_intervals": [
           -1,
           -2,
@@ -24032,10 +24287,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 8,
         "rank_score": 1.5547,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.009",
         "diatonic_intervals": [
           2,
           -2,
@@ -24046,10 +24306,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 9,
         "rank_score": 1.505,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.010",
         "diatonic_intervals": [
           2,
           -2,
@@ -24061,10 +24326,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 10,
         "rank_score": 1.505,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.011",
         "diatonic_intervals": [
           -2,
           1,
@@ -24075,10 +24345,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 11,
         "rank_score": 1.505,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.012",
         "diatonic_intervals": [
           2,
           -2,
@@ -24089,10 +24364,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 12,
         "rank_score": 1.505,
+        "selection_rationale": "Selected as representative melodic family #4 (rank #12, score=1.5050, non-overlapping with prior selections).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
         "suppressed_by_higher_rank_overlap": false
       },
       {
+        "candidate_id": "cand.mel.013",
         "diatonic_intervals": [
           2,
           -2,
@@ -24104,10 +24384,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 13,
         "rank_score": 1.505,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.014",
         "diatonic_intervals": [
           1,
           1,
@@ -24118,10 +24403,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 8,
+        "rank_position": 14,
         "rank_score": 1.4719,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.015",
         "diatonic_intervals": [
           -1,
           -1,
@@ -24133,10 +24423,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 15,
         "rank_score": 1.4677,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.016",
         "diatonic_intervals": [
           -3,
           1,
@@ -24148,10 +24443,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 4,
+        "rank_position": 16,
         "rank_score": 1.4552,
+        "selection_rationale": "Selected as representative melodic family #5 (rank #16, score=1.4552, non-overlapping with prior selections).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
         "suppressed_by_higher_rank_overlap": false
       },
       {
+        "candidate_id": "cand.mel.017",
         "diatonic_intervals": [
           -3,
           1,
@@ -24165,10 +24465,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 4,
+        "rank_position": 17,
         "rank_score": 1.4416,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.018",
         "diatonic_intervals": [
           1,
           2,
@@ -24182,10 +24487,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 18,
         "rank_score": 1.4304,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.019",
         "diatonic_intervals": [
           2,
           -2,
@@ -24199,10 +24509,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 19,
         "rank_score": 1.4304,
-        "suppressed_by_higher_rank_overlap": true
+        "selection_rationale": "Selected as representative melodic family #6 (rank #19, score=1.4304, non-overlapping with prior selections).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
       },
       {
+        "candidate_id": "cand.mel.020",
         "diatonic_intervals": [
           -1,
           -1,
@@ -24216,10 +24531,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 20,
         "rank_score": 1.4304,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.021",
         "diatonic_intervals": [
           0,
           0,
@@ -24233,10 +24553,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 4,
+        "rank_position": 21,
         "rank_score": 1.428,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.022",
         "diatonic_intervals": [
           1,
           2,
@@ -24248,10 +24573,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 22,
         "rank_score": 1.4179,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.023",
         "diatonic_intervals": [
           -2,
           1,
@@ -24263,10 +24593,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 23,
         "rank_score": 1.4179,
-        "suppressed_by_higher_rank_overlap": false
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.019.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.019",
+        "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.024",
         "diatonic_intervals": [
           1,
           2,
@@ -24278,10 +24613,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 24,
         "rank_score": 1.4179,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.025",
         "diatonic_intervals": [
           -3,
           1,
@@ -24292,10 +24632,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 4,
+        "rank_position": 25,
         "rank_score": 1.4076,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.026",
         "diatonic_intervals": [
           -2,
           1,
@@ -24306,10 +24651,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 26,
         "rank_score": 1.4055,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.027",
         "diatonic_intervals": [
           -2,
           1,
@@ -24320,10 +24670,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 27,
         "rank_score": 1.4055,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.028",
         "diatonic_intervals": [
           1,
           5,
@@ -24334,10 +24689,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 28,
         "rank_score": 1.3962,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.019.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.019",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.029",
         "diatonic_intervals": [
           -1,
           -1,
@@ -24348,10 +24708,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 29,
         "rank_score": 1.3962,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.030",
         "diatonic_intervals": [
           1,
           -1,
@@ -24362,10 +24727,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 30,
         "rank_score": 1.3962,
+        "selection_rationale": "Selected as representative melodic family #7 (rank #30, score=1.3962, non-overlapping with prior selections).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
         "suppressed_by_higher_rank_overlap": false
       },
       {
+        "candidate_id": "cand.mel.031",
         "diatonic_intervals": [
           1,
           1,
@@ -24379,10 +24749,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 31,
         "rank_score": 1.3806,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.032",
         "diatonic_intervals": [
           1,
           1,
@@ -24396,10 +24771,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 32,
         "rank_score": 1.3806,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.033",
         "diatonic_intervals": [
           1,
           2,
@@ -24413,10 +24793,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 33,
         "rank_score": 1.3806,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.034",
         "diatonic_intervals": [
           2,
           -2,
@@ -24430,10 +24815,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 34,
         "rank_score": 1.3806,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.035",
         "diatonic_intervals": [
           -1,
           2,
@@ -24444,10 +24834,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 35,
         "rank_score": 1.3573,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.036",
         "diatonic_intervals": [
           2,
           -3,
@@ -24458,10 +24853,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 36,
         "rank_score": 1.3573,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.037",
         "diatonic_intervals": [
           3,
           0,
@@ -24472,10 +24872,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 2,
+        "rank_position": 37,
         "rank_score": 1.35,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.038",
         "diatonic_intervals": [
           -4,
           1,
@@ -24487,10 +24892,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 38,
         "rank_score": 1.3309,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.039",
         "diatonic_intervals": [
           1,
           5,
@@ -24502,10 +24912,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 39,
         "rank_score": 1.3309,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.019.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.019",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.040",
         "diatonic_intervals": [
           -1,
           -1,
@@ -24517,10 +24932,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 40,
         "rank_score": 1.3309,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.041",
         "diatonic_intervals": [
           -4,
           1,
@@ -24534,10 +24954,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 41,
         "rank_score": 1.3184,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.042",
         "diatonic_intervals": [
           1,
           1,
@@ -24551,10 +24976,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 42,
         "rank_score": 1.3184,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.043",
         "diatonic_intervals": [
           -2,
           1,
@@ -24568,10 +24998,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 43,
         "rank_score": 1.3184,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.019.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.019",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.044",
         "diatonic_intervals": [
           5,
           -1,
@@ -24585,10 +25020,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 44,
         "rank_score": 1.3184,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.045",
         "diatonic_intervals": [
           1,
           1,
@@ -24602,10 +25042,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 3,
+        "rank_position": 45,
         "rank_score": 1.3184,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.046",
         "diatonic_intervals": [
           -2,
           1,
@@ -24617,10 +25062,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 6,
         "occurrence_count": 3,
+        "rank_position": 46,
         "rank_score": 1.3184,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.047",
         "diatonic_intervals": [
           -1,
           -2,
@@ -24634,10 +25084,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 8,
         "occurrence_count": 2,
+        "rank_position": 47,
         "rank_score": 1.296,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.048",
         "diatonic_intervals": [
           -4,
           1,
@@ -24648,10 +25103,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 48,
         "rank_score": 1.2873,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.049",
         "diatonic_intervals": [
           5,
           -1,
@@ -24662,10 +25122,15 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 49,
         "rank_score": 1.2873,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.019.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.019",
         "suppressed_by_higher_rank_overlap": true
       },
       {
+        "candidate_id": "cand.mel.050",
         "diatonic_intervals": [
           0,
           4,
@@ -24676,27 +25141,1786 @@
         "earliest_stream": "mov_1:piano:S1V1",
         "length_notes": 5,
         "occurrence_count": 3,
+        "rank_position": 50,
         "rank_score": 1.2873,
+        "selection_rationale": "Selected as representative melodic family #8 (rank #50, score=1.2873, non-overlapping with prior selections).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.051",
+        "diatonic_intervals": [
+          0,
+          -1,
+          -1,
+          2,
+          -3
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 51,
+        "rank_score": 1.2789,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.052",
+        "diatonic_intervals": [
+          -1,
+          -1,
+          2,
+          -3,
+          0
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 52,
+        "rank_score": 1.2789,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.053",
+        "diatonic_intervals": [
+          -1,
+          2,
+          -3,
+          0,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 53,
+        "rank_score": 1.2789,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.054",
+        "diatonic_intervals": [
+          2,
+          -3,
+          0,
+          -1,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 54,
+        "rank_score": 1.2789,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.055",
+        "diatonic_intervals": [
+          0,
+          3,
+          0,
+          -3,
+          1
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 55,
+        "rank_score": 1.2744,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.056",
+        "diatonic_intervals": [
+          3,
+          0,
+          -3,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 56,
+        "rank_score": 1.2744,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.057",
+        "diatonic_intervals": [
+          -1,
+          -1,
+          2,
+          -3
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 3,
+        "rank_position": 57,
+        "rank_score": 1.2593,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.058",
+        "diatonic_intervals": [
+          -3,
+          0,
+          -1,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 3,
+        "rank_position": 58,
+        "rank_score": 1.2593,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.059",
+        "diatonic_intervals": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -2,
+          1,
+          0
+        ],
+        "earliest_measure_mc": 4,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 59,
+        "rank_score": 1.2542,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.060",
+        "diatonic_intervals": [
+          5,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "earliest_measure_mc": 4,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 60,
+        "rank_score": 1.2438,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.019.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.019",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.061",
+        "diatonic_intervals": [
+          0,
+          4,
+          0,
+          0,
+          0
+        ],
+        "earliest_measure_mc": 19,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 61,
+        "rank_score": 1.2438,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.050.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.050",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.062",
+        "diatonic_intervals": [
+          -1,
+          -1,
+          -2,
+          1,
+          0,
+          3,
+          0
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 62,
+        "rank_score": 1.242,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.063",
+        "diatonic_intervals": [
+          -2,
+          1,
+          0,
+          3,
+          0,
+          -3,
+          1
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 63,
+        "rank_score": 1.242,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.064",
+        "diatonic_intervals": [
+          3,
+          0,
+          -3,
+          1,
+          1,
+          1,
+          2
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 64,
+        "rank_score": 1.242,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.065",
+        "diatonic_intervals": [
+          0,
+          0,
+          0,
+          -1,
+          -1,
+          2,
+          -3
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 65,
+        "rank_score": 1.2314,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.066",
+        "diatonic_intervals": [
+          -2,
+          1,
+          0,
+          3,
+          0
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 66,
+        "rank_score": 1.2312,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.067",
+        "diatonic_intervals": [
+          1,
+          0,
+          3,
+          0,
+          -3
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 67,
+        "rank_score": 1.2312,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.068",
+        "diatonic_intervals": [
+          0,
+          0,
+          -1,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 5,
+        "rank_position": 68,
+        "rank_score": 1.2217,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.069",
+        "diatonic_intervals": [
+          0,
+          -4,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 3,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 69,
+        "rank_score": 1.2123,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.070",
+        "diatonic_intervals": [
+          1,
+          0,
+          3,
+          0
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 70,
+        "rank_score": 1.2123,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.071",
+        "diatonic_intervals": [
+          0,
+          3,
+          0,
+          -3
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 71,
+        "rank_score": 1.2123,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.072",
+        "diatonic_intervals": [
+          0,
+          -3,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 72,
+        "rank_score": 1.2123,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.073",
+        "diatonic_intervals": [
+          1,
+          5,
+          -1,
+          -1,
+          -1,
+          -1,
+          -2
+        ],
+        "earliest_measure_mc": 4,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 73,
+        "rank_score": 1.2045,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.019.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.019",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.074",
+        "diatonic_intervals": [
+          0,
+          -4,
+          1,
+          1,
+          1,
+          2,
+          -2
+        ],
+        "earliest_measure_mc": 3,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 74,
+        "rank_score": 1.1988,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.075",
+        "diatonic_intervals": [
+          0,
+          -3,
+          1,
+          1,
+          1,
+          2,
+          -2
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 75,
+        "rank_score": 1.1988,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.076",
+        "diatonic_intervals": [
+          0,
+          0,
+          -1,
+          -1,
+          2,
+          -3,
+          0
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 76,
+        "rank_score": 1.1894,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.077",
+        "diatonic_intervals": [
+          0,
+          -1,
+          -1,
+          2,
+          -3,
+          0,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 77,
+        "rank_score": 1.1894,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.078",
+        "diatonic_intervals": [
+          -1,
+          -1,
+          2,
+          -3,
+          0,
+          -1,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 78,
+        "rank_score": 1.1894,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.079",
+        "diatonic_intervals": [
+          1,
+          0,
+          3,
+          0,
+          -3,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 79,
+        "rank_score": 1.188,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.080",
+        "diatonic_intervals": [
+          0,
+          3,
+          0,
+          -3,
+          1,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 80,
+        "rank_score": 1.188,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.081",
+        "diatonic_intervals": [
+          0,
+          -4,
+          1,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 3,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 81,
+        "rank_score": 1.1556,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.001",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.082",
+        "diatonic_intervals": [
+          0,
+          -3,
+          1,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 82,
+        "rank_score": 1.1556,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.016.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.016",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.083",
+        "diatonic_intervals": [
+          0,
+          0,
+          0,
+          -1,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 4,
+        "rank_position": 83,
+        "rank_score": 1.1492,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.084",
+        "diatonic_intervals": [
+          0,
+          0,
+          0,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 4,
+        "rank_position": 84,
+        "rank_score": 1.1424,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.085",
+        "diatonic_intervals": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ],
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 85,
+        "rank_score": 1.1423,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.086",
+        "diatonic_intervals": [
+          1,
+          3,
+          0,
+          0
+        ],
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 3,
+        "rank_position": 86,
+        "rank_score": 1.1256,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.087",
+        "diatonic_intervals": [
+          -1,
+          -1,
+          -1,
+          -2
+        ],
+        "earliest_measure_mc": 5,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 3,
+        "rank_position": 87,
+        "rank_score": 1.1163,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.088",
+        "diatonic_intervals": [
+          0,
+          -1,
+          -1,
+          2,
+          -2
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 88,
+        "rank_score": 1.1151,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.089",
+        "diatonic_intervals": [
+          -2,
+          1,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 89,
+        "rank_score": 1.105,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.090",
+        "diatonic_intervals": [
+          0,
+          0,
+          0,
+          0,
+          -1
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 4,
+        "rank_position": 90,
+        "rank_score": 1.0948,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.091",
+        "diatonic_intervals": [
+          0,
+          4,
+          0,
+          0,
+          0,
+          -3,
+          0
+        ],
+        "earliest_measure_mc": 19,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 91,
+        "rank_score": 1.0908,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.050.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.050",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.092",
+        "diatonic_intervals": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -2
+        ],
+        "earliest_measure_mc": 4,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 92,
+        "rank_score": 1.0728,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.007.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.007",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.093",
+        "diatonic_intervals": [
+          0,
+          -3,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 6,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 93,
+        "rank_score": 1.0672,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.094",
+        "diatonic_intervals": [
+          -1,
+          -1,
+          2,
+          -2
+        ],
+        "earliest_measure_mc": 9,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 94,
+        "rank_score": 1.0672,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.095",
+        "diatonic_intervals": [
+          1,
+          3,
+          0,
+          0,
+          0
+        ],
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 95,
+        "rank_score": 1.0603,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.096",
+        "diatonic_intervals": [
+          0,
+          -3,
+          1,
+          1,
+          1,
+          2,
+          -2
+        ],
+        "earliest_measure_mc": 6,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 96,
+        "rank_score": 1.0557,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.097",
+        "diatonic_intervals": [
+          -3,
+          0,
+          -1,
+          -1,
+          2
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 97,
+        "rank_score": 1.0488,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.098",
+        "diatonic_intervals": [
+          0,
+          -3,
+          1,
+          1,
+          1
+        ],
+        "earliest_measure_mc": 6,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 98,
+        "rank_score": 1.019,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.099",
+        "diatonic_intervals": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 3,
+        "rank_position": 99,
+        "rank_score": 1.0168,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.012.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.012",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.100",
+        "diatonic_intervals": [
+          0,
+          -3,
+          2,
+          3
+        ],
+        "earliest_measure_mc": 19,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 100,
+        "rank_score": 1.0125,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.101",
+        "diatonic_intervals": [
+          0,
+          -3,
+          2,
+          3,
+          4
+        ],
+        "earliest_measure_mc": 19,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 101,
+        "rank_score": 1.0125,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.102",
+        "diatonic_intervals": [
+          2,
+          3,
+          4,
+          -3
+        ],
+        "earliest_measure_mc": 20,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 102,
+        "rank_score": 0.9801,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.103",
+        "diatonic_intervals": [
+          -1,
+          2,
+          -3,
+          0,
+          -1,
+          -1,
+          2
+        ],
+        "earliest_measure_mc": 8,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 103,
+        "rank_score": 0.9754,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.104",
+        "diatonic_intervals": [
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 104,
+        "rank_score": 0.9733,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.105",
+        "diatonic_intervals": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          -1
+        ],
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 4,
+        "rank_position": 105,
+        "rank_score": 0.9702,
+        "selection_rationale": "Representative span overlaps >=50% with higher-ranked selected candidate cand.mel.005.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mel.005",
+        "suppressed_by_higher_rank_overlap": true
+      },
+      {
+        "candidate_id": "cand.mel.106",
+        "diatonic_intervals": [
+          -3,
+          2,
+          3,
+          4
+        ],
+        "earliest_measure_mc": 20,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 106,
+        "rank_score": 0.9497,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.107",
+        "diatonic_intervals": [
+          -3,
+          -5,
+          1,
+          -2
+        ],
+        "earliest_measure_mc": 31,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 107,
+        "rank_score": 0.9474,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.108",
+        "diatonic_intervals": [
+          0,
+          -3,
+          2,
+          3,
+          4,
+          -3,
+          -3
+        ],
+        "earliest_measure_mc": 19,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 108,
+        "rank_score": 0.9315,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.109",
+        "diatonic_intervals": [
+          1,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 8,
+        "occurrence_count": 3,
+        "rank_position": 109,
+        "rank_score": 0.9286,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.110",
+        "diatonic_intervals": [
+          9,
+          -3,
+          -3,
+          -5,
+          1
+        ],
+        "earliest_measure_mc": 31,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 110,
+        "rank_score": 0.9239,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.111",
+        "diatonic_intervals": [
+          2,
+          3,
+          4,
+          -3,
+          -3
+        ],
+        "earliest_measure_mc": 20,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 111,
+        "rank_score": 0.9234,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.112",
+        "diatonic_intervals": [
+          9,
+          -3,
+          -3,
+          -5
+        ],
+        "earliest_measure_mc": 31,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 112,
+        "rank_score": 0.9102,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.113",
+        "diatonic_intervals": [
+          3,
+          4,
+          -3,
+          -3
+        ],
+        "earliest_measure_mc": 20,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 113,
+        "rank_score": 0.9092,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.114",
+        "diatonic_intervals": [
+          -3,
+          2,
+          3,
+          4,
+          -3
+        ],
+        "earliest_measure_mc": 20,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 114,
+        "rank_score": 0.893,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.115",
+        "diatonic_intervals": [
+          -3,
+          -3,
+          -5,
+          1,
+          -2
+        ],
+        "earliest_measure_mc": 31,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 115,
+        "rank_score": 0.8926,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.116",
+        "diatonic_intervals": [
+          -4,
+          14,
+          0,
+          -3
+        ],
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 116,
+        "rank_score": 0.8848,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.117",
+        "diatonic_intervals": [
+          -4,
+          14,
+          0,
+          -3,
+          -7
+        ],
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 117,
+        "rank_score": 0.8848,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.118",
+        "diatonic_intervals": [
+          14,
+          0,
+          -3,
+          -7
+        ],
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 118,
+        "rank_score": 0.8848,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.119",
+        "diatonic_intervals": [
+          -3,
+          -7,
+          0,
+          -4
+        ],
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 119,
+        "rank_score": 0.8848,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.120",
+        "diatonic_intervals": [
+          -3,
+          -3,
+          -5,
+          1
+        ],
+        "earliest_measure_mc": 31,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 120,
+        "rank_score": 0.8789,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.121",
+        "diatonic_intervals": [
+          1,
+          -2,
+          1,
+          -6
+        ],
+        "earliest_measure_mc": 31,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 121,
+        "rank_score": 0.8789,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.122",
+        "diatonic_intervals": [
+          1,
+          1,
+          -2,
+          1,
+          -6
+        ],
+        "earliest_measure_mc": 31,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 122,
+        "rank_score": 0.8378,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.123",
+        "diatonic_intervals": [
+          0,
+          -4,
+          14,
+          0,
+          -3
+        ],
+        "earliest_measure_mc": 1,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 123,
+        "rank_score": 0.83,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.124",
+        "diatonic_intervals": [
+          14,
+          0,
+          -3,
+          -7,
+          0
+        ],
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 124,
+        "rank_score": 0.83,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.125",
+        "diatonic_intervals": [
+          0,
+          -3,
+          -7,
+          0,
+          -4
+        ],
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 2,
+        "rank_position": 125,
+        "rank_score": 0.83,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.126",
+        "diatonic_intervals": [
+          2,
+          2,
+          1,
+          1,
+          -2,
+          1,
+          -6
+        ],
+        "earliest_measure_mc": 31,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 8,
+        "occurrence_count": 2,
+        "rank_position": 126,
+        "rank_score": 0.83,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.127",
+        "diatonic_intervals": [
+          0,
+          -4,
+          14,
+          0
+        ],
+        "earliest_measure_mc": 1,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 127,
+        "rank_score": 0.8163,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "suppressed_by_higher_rank_overlap": false
+      },
+      {
+        "candidate_id": "cand.mel.128",
+        "diatonic_intervals": [
+          0,
+          -3,
+          -7,
+          0
+        ],
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 5,
+        "occurrence_count": 2,
+        "rank_position": 128,
+        "rank_score": 0.8163,
+        "selection_rationale": "Qualified non-overlapping candidate excluded solely by selection_limit_melodic=8.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
         "suppressed_by_higher_rank_overlap": false
       }
     ],
+    "full_motor_candidate_catalog": [
+      {
+        "candidate_id": "cand.mot.001",
+        "diatonic_intervals": [
+          4,
+          5,
+          1,
+          1,
+          1,
+          2,
+          -2,
+          1,
+          -2,
+          1,
+          -2
+        ],
+        "distinct_measures_count": 9,
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 12,
+        "occurrence_count": 9,
+        "rank_position": 1,
+        "selection_rationale": "Selected as structural accompaniment motor #1 (rank #1, distinct_bars=9, len=12).",
+        "selection_status": "selected",
+        "suppressed_by_candidate_id": null,
+        "unit_duration_qn": "1/3"
+      },
+      {
+        "candidate_id": "cand.mot.002",
+        "diatonic_intervals": [
+          -4,
+          -2,
+          -1,
+          -4,
+          -2,
+          -4,
+          4,
+          3,
+          2,
+          2,
+          3
+        ],
+        "distinct_measures_count": 6,
+        "earliest_measure_mc": 19,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 12,
+        "occurrence_count": 6,
+        "rank_position": 2,
+        "selection_rationale": "Qualified motor candidate excluded solely by selection_limit_motor=1.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "unit_duration_qn": "1/3"
+      },
+      {
+        "candidate_id": "cand.mot.003",
+        "diatonic_intervals": [
+          4,
+          5,
+          1,
+          1,
+          1
+        ],
+        "distinct_measures_count": 15,
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 6,
+        "occurrence_count": 16,
+        "rank_position": 3,
+        "selection_rationale": "Motor candidate overlaps >=50% with higher-ranked selected motor cand.mot.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mot.001",
+        "unit_duration_qn": "1/3"
+      },
+      {
+        "candidate_id": "cand.mot.004",
+        "diatonic_intervals": [
+          -2,
+          1,
+          -2,
+          1,
+          -2
+        ],
+        "distinct_measures_count": 10,
+        "earliest_measure_mc": 2,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 6,
+        "occurrence_count": 10,
+        "rank_position": 4,
+        "selection_rationale": "Motor candidate overlaps >=50% with higher-ranked selected motor cand.mot.001.",
+        "selection_status": "suppressed_by_overlap",
+        "suppressed_by_candidate_id": "cand.mot.001",
+        "unit_duration_qn": "1/3"
+      },
+      {
+        "candidate_id": "cand.mot.005",
+        "diatonic_intervals": [
+          4,
+          3,
+          2,
+          2,
+          3
+        ],
+        "distinct_measures_count": 7,
+        "earliest_measure_mc": 19,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 6,
+        "occurrence_count": 7,
+        "rank_position": 5,
+        "selection_rationale": "Qualified motor candidate excluded solely by selection_limit_motor=1.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "unit_duration_qn": "1/3"
+      },
+      {
+        "candidate_id": "cand.mot.006",
+        "diatonic_intervals": [
+          -4,
+          -2,
+          -1,
+          -4,
+          -2
+        ],
+        "distinct_measures_count": 6,
+        "earliest_measure_mc": 19,
+        "earliest_stream": "mov_1:piano:S2V1",
+        "length_notes": 6,
+        "occurrence_count": 6,
+        "rank_position": 6,
+        "selection_rationale": "Qualified motor candidate excluded solely by selection_limit_motor=1.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "unit_duration_qn": "1/3"
+      },
+      {
+        "candidate_id": "cand.mot.007",
+        "diatonic_intervals": [
+          -2,
+          1,
+          3,
+          0,
+          0
+        ],
+        "distinct_measures_count": 3,
+        "earliest_measure_mc": 7,
+        "earliest_stream": "mov_1:piano:S1V1",
+        "length_notes": 6,
+        "occurrence_count": 3,
+        "rank_position": 7,
+        "selection_rationale": "Qualified motor candidate excluded solely by selection_limit_motor=1.",
+        "selection_status": "not_selected_due_to_limit",
+        "suppressed_by_candidate_id": null,
+        "unit_duration_qn": "1/2"
+      }
+    ],
+    "melodic_catalog_omitted_count": 0,
+    "melodic_catalog_recorded_count": 128,
+    "melodic_catalog_truncated": false,
+    "melodic_catalog_truncation_reason": null,
+    "melodic_selection_status_counts": {
+      "not_selected_due_to_limit": 37,
+      "other_explicitly_excluded": 0,
+      "selected": 8,
+      "suppressed_by_overlap": 83
+    },
     "melodic_window_lengths": [
       5,
       6,
       8
     ],
     "mode": "seedless_only",
+    "motor_catalog_omitted_count": 0,
+    "motor_catalog_recorded_count": 7,
+    "motor_catalog_truncated": false,
+    "motor_catalog_truncation_reason": null,
+    "motor_selection_status_counts": {
+      "not_selected_due_to_limit": 4,
+      "other_explicitly_excluded": 0,
+      "selected": 1,
+      "suppressed_by_overlap": 2
+    },
     "motor_window_lengths": [
       12,
       6
     ],
     "qualified_melodic_clusters_count": 128,
+    "qualified_motor_clusters_count": 7,
     "raw_melodic_clusters_count": 766,
     "raw_motor_clusters_count": 89,
     "requested_mode": "reconciliation",
-    "seedless_result_digest_sha256": "dc84bb6600e574e28ba4e543e652bc3eec17203b79431193413bce92461b8d65",
+    "seedless_result_digest_sha256": "9c1557b3dc33d570b370bd11eb75eb68b42ccc5978de4c88b46177ffe4f7aaa7",
     "selected_melodic_families_count": 8,
     "selected_motor_families_count": 1,
+    "selection_limit_melodic": 8,
+    "selection_limit_motor": 1,
     "total_melodic_windows_scanned": 2714,
     "total_motor_windows_scanned": 760
   },
@@ -24725,7 +26949,7 @@
     {
       "deferred_scope_summary": "Multi-work corpus comparison awaits MB-030.",
       "implemented_scope_summary": "Executed reconciliation search: 8 motif/motor families, 3 detached sub-cells, 10 co-occurrences, and 1 reciprocal role exchanges with symmetric null baselines.",
-      "output_digest_sha256": "dc84bb6600e574e28ba4e543e652bc3eec17203b79431193413bce92461b8d65",
+      "output_digest_sha256": "9c1557b3dc33d570b370bd11eb75eb68b42ccc5978de4c88b46177ffe4f7aaa7",
       "pass_name": "Pass 3: Seedless & Curated Long-Range Motif, Fragment, and Role-Exchange Search",
       "pass_number": 3,
       "produced_edge_count": 45,
@@ -24805,74 +27029,130 @@
     "reference_provenance": "project_curated_reference"
   },
   "schema_name": "medtner.work_analysis_bundle",
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "source_file_sha256": "5c1514755ae4f5be1d0babc1dd8c0abd04ccae8571f067c25fcf03fbc74306f3",
   "stale_review_resolutions": [
     {
+      "coordinate_revalidation_verified_spans": 1,
+      "interpretation_unchanged_rationale": null,
       "invalidation_id": "inv.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.001",
-      "outcome_summary": "Re-verified deterministic event/note coordinates against CanonicalScore after upstream motor agency annotation; coordinate facts remain invariant.",
+      "outcome_summary": "Re-validated event/note/time coordinates directly against CanonicalScore after upstream motor agency annotation; coordinate facts remain invariant.",
+      "reexecution_config_digest_sha256": null,
+      "reexecution_engine_version": null,
+      "reexecution_function_ref": null,
+      "reexecution_input_digest_sha256": null,
+      "reexecution_output_digest_sha256": null,
+      "reexecution_output_payload": null,
+      "reexecution_score_digest_sha256": "161bc3e98e4f0b6ffd9ac96a7fa3f8d95a1eb141bdaff5c399805d603aabec11",
       "resolution_id": "res.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.001",
-      "resolution_method": "deterministic_reexecution",
+      "resolution_method": "coordinate_revalidation",
+      "review_evidence_ref": null,
       "reviewed_upstream_digests": {
-        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span07": "89ba136c179a11b2678ba6d2a5535194d59932b4e9ae0d20ab85cc47e45ac82c",
-        "an.MEDTNER_OP26_NO1.L8.mov_1": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
-        "an.MEDTNER_OP26_NO1.L9.work": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3"
+        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span07": "c31dfe23878502c2ccafb660292ea64ad03259c76ddcde58c4622d4037fc8a7a",
+        "an.MEDTNER_OP26_NO1.L8.mov_1": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
+        "an.MEDTNER_OP26_NO1.L9.work": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195"
       },
       "reviewer_id": "pass7_deterministic_coordinate_verifier",
+      "reviewer_type": "automated_verifier",
       "target_entity_id": "an.MEDTNER_OP26_NO1.L2.role_exchange.mov_1.mc43.01",
-      "target_entity_kind": "node"
+      "target_entity_kind": "node",
+      "target_post_review_digest_sha256": "76712b4e3b5a937406ae4bfe93571f93169d2a5a7220c94223dc9774a0be8bf2",
+      "target_pre_review_digest_sha256": "76712b4e3b5a937406ae4bfe93571f93169d2a5a7220c94223dc9774a0be8bf2",
+      "target_responsibility_kind": "coordinate_fact"
     },
     {
+      "coordinate_revalidation_verified_spans": 1,
+      "interpretation_unchanged_rationale": null,
       "invalidation_id": "inv.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.001",
-      "outcome_summary": "Re-verified deterministic event/note coordinates against CanonicalScore after upstream motor agency annotation; coordinate facts remain invariant.",
+      "outcome_summary": "Re-validated event/note/time coordinates directly against CanonicalScore after upstream motor agency annotation; coordinate facts remain invariant.",
+      "reexecution_config_digest_sha256": null,
+      "reexecution_engine_version": null,
+      "reexecution_function_ref": null,
+      "reexecution_input_digest_sha256": null,
+      "reexecution_output_digest_sha256": null,
+      "reexecution_output_payload": null,
+      "reexecution_score_digest_sha256": "161bc3e98e4f0b6ffd9ac96a7fa3f8d95a1eb141bdaff5c399805d603aabec11",
       "resolution_id": "res.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.002",
-      "resolution_method": "deterministic_reexecution",
+      "resolution_method": "coordinate_revalidation",
+      "review_evidence_ref": null,
       "reviewed_upstream_digests": {
-        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span02": "f627c277b45652d7bf3fea55c81253bce118f35d4561c17aca253e909cad4151",
-        "an.MEDTNER_OP26_NO1.L8.mov_1": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
-        "an.MEDTNER_OP26_NO1.L9.work": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3"
+        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span02": "94210a674f668764c28d3d055122c8de7a3c3f9d4008d6ac30baabe11a72a6b3",
+        "an.MEDTNER_OP26_NO1.L8.mov_1": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
+        "an.MEDTNER_OP26_NO1.L9.work": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195"
       },
       "reviewer_id": "pass7_deterministic_coordinate_verifier",
+      "reviewer_type": "automated_verifier",
       "target_entity_id": "an.MEDTNER_OP26_NO1.L3.detached_subcell.mov_1.mc10.03",
-      "target_entity_kind": "node"
+      "target_entity_kind": "node",
+      "target_post_review_digest_sha256": "4c83e81dd4559d3aae9d45992121eab6e6540bdf07875f6c9db811cd9523cc28",
+      "target_pre_review_digest_sha256": "4c83e81dd4559d3aae9d45992121eab6e6540bdf07875f6c9db811cd9523cc28",
+      "target_responsibility_kind": "coordinate_fact"
     },
     {
+      "coordinate_revalidation_verified_spans": 1,
+      "interpretation_unchanged_rationale": null,
       "invalidation_id": "inv.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.001",
-      "outcome_summary": "Re-verified deterministic event/note coordinates against CanonicalScore after upstream motor agency annotation; coordinate facts remain invariant.",
+      "outcome_summary": "Re-validated event/note/time coordinates directly against CanonicalScore after upstream motor agency annotation; coordinate facts remain invariant.",
+      "reexecution_config_digest_sha256": null,
+      "reexecution_engine_version": null,
+      "reexecution_function_ref": null,
+      "reexecution_input_digest_sha256": null,
+      "reexecution_output_digest_sha256": null,
+      "reexecution_output_payload": null,
+      "reexecution_score_digest_sha256": "161bc3e98e4f0b6ffd9ac96a7fa3f8d95a1eb141bdaff5c399805d603aabec11",
       "resolution_id": "res.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.003",
-      "resolution_method": "deterministic_reexecution",
+      "resolution_method": "coordinate_revalidation",
+      "review_evidence_ref": null,
       "reviewed_upstream_digests": {
-        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span04": "964b8e8f61c1933a9d5a5cf9175e9568e66593ef2271ad815ccd311ab9dcde66",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span05": "03d497b611153089acba4fca6d486d356486785aba0066f0e1dffc584f1388ab",
-        "an.MEDTNER_OP26_NO1.L8.mov_1": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
-        "an.MEDTNER_OP26_NO1.L9.work": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3"
+        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span04": "de76e253cf66589d4354227adc84e42b79b189ddb7c2ee8879b6db664a390bae",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span05": "da575b9b2840f21ea2f59a8b58b72d491fcd182b5ff14900e26b642ceed21406",
+        "an.MEDTNER_OP26_NO1.L8.mov_1": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
+        "an.MEDTNER_OP26_NO1.L9.work": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195"
       },
       "reviewer_id": "pass7_deterministic_coordinate_verifier",
+      "reviewer_type": "automated_verifier",
       "target_entity_id": "an.MEDTNER_OP26_NO1.L3.detached_subcell.mov_1.mc33.01",
-      "target_entity_kind": "node"
+      "target_entity_kind": "node",
+      "target_post_review_digest_sha256": "f2732daa32f910868c2fe96f196d50f323993fdae5abfc91ae2649dead4c09b5",
+      "target_pre_review_digest_sha256": "f2732daa32f910868c2fe96f196d50f323993fdae5abfc91ae2649dead4c09b5",
+      "target_responsibility_kind": "coordinate_fact"
     },
     {
+      "coordinate_revalidation_verified_spans": 1,
+      "interpretation_unchanged_rationale": null,
       "invalidation_id": "inv.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.001",
-      "outcome_summary": "Re-verified deterministic event/note coordinates against CanonicalScore after upstream motor agency annotation; coordinate facts remain invariant.",
+      "outcome_summary": "Re-validated event/note/time coordinates directly against CanonicalScore after upstream motor agency annotation; coordinate facts remain invariant.",
+      "reexecution_config_digest_sha256": null,
+      "reexecution_engine_version": null,
+      "reexecution_function_ref": null,
+      "reexecution_input_digest_sha256": null,
+      "reexecution_output_digest_sha256": null,
+      "reexecution_output_payload": null,
+      "reexecution_score_digest_sha256": "161bc3e98e4f0b6ffd9ac96a7fa3f8d95a1eb141bdaff5c399805d603aabec11",
       "resolution_id": "res.BND_MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3_MB035B.004",
-      "resolution_method": "deterministic_reexecution",
+      "resolution_method": "coordinate_revalidation",
+      "review_evidence_ref": null,
       "reviewed_upstream_digests": {
-        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "9ff4f50b30ae5d60f9bffdab43cd103baa6a6a974d282b7f33c27d946393076e",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "c35210289c4340bb96af244e3073f89f72e00109143c92e8bbb8a6dced9bb8ac",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span05": "03d497b611153089acba4fca6d486d356486785aba0066f0e1dffc584f1388ab",
-        "an.MEDTNER_OP26_NO1.L7.mov_1.span06": "e615a9411cff0bd99d59198a8f1906fea08adadd57458377f7c0213b9bba1d68",
-        "an.MEDTNER_OP26_NO1.L8.mov_1": "a25170a17cadc079995a65d74baf4188cc72b3f3f10d980319c6a61ac9395d63",
-        "an.MEDTNER_OP26_NO1.L9.work": "6e13d1db18d3f797955d7af835f5200e46379c69c245e8571d5f7017a196f6b3"
+        "an.MEDTNER_OP26_NO1.L2.motor_establisher.MOTIF_STRUCTURAL_ACCOMP_MOTOR_01": "45b5915af205757570b0ee1e2e30d1ce4bc621ae6033e51921206825109dc9e4",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span01": "3ef984736091c90eb8603cbb2cc8e546e31b44f4965c1f0b629f8febebbf827a",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span05": "da575b9b2840f21ea2f59a8b58b72d491fcd182b5ff14900e26b642ceed21406",
+        "an.MEDTNER_OP26_NO1.L7.mov_1.span06": "8e4f2eb8d9ce73b4b8dac2815b07747adde2a98c45161b5bfc581b03ebf63a80",
+        "an.MEDTNER_OP26_NO1.L8.mov_1": "8ed4f79d0af7babebd7d8669c5beaa8db7afc739a004c1005a8e1b8da19b36ed",
+        "an.MEDTNER_OP26_NO1.L9.work": "6a68014ae024d9577c2046338dbfa785bc525a380a3455328680ad430bd97195"
       },
       "reviewer_id": "pass7_deterministic_coordinate_verifier",
+      "reviewer_type": "automated_verifier",
       "target_entity_id": "an.MEDTNER_OP26_NO1.L3.detached_subcell.mov_1.mc38.02",
-      "target_entity_kind": "node"
+      "target_entity_kind": "node",
+      "target_post_review_digest_sha256": "8afdf1c8babd0e13f04b5dcad2b003d20836400d404560ed5c18754e06d9cf48",
+      "target_pre_review_digest_sha256": "8afdf1c8babd0e13f04b5dcad2b003d20836400d404560ed5c18754e06d9cf48",
+      "target_responsibility_kind": "coordinate_fact"
     }
   ],
   "work_unit": {

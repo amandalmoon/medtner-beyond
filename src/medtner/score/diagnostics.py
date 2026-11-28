@@ -102,6 +102,9 @@ class ConversionDiagnostics(BaseModel):
 
     source_format: str = Field(min_length=1)
     source_file_sha256: str | None = None
+    repeat_inspection_completed: bool = False
+    inspected_movement_ids: list[str] = Field(default_factory=list)
+    active_repeat_volta_jump_count: int | None = Field(default=None, ge=0)
     issues: list[ConversionIssue] = Field(default_factory=list)
     layout_pagination_tag_counts: dict[str, int] = Field(default_factory=dict)
     engraving_only_tag_counts: dict[str, int] = Field(default_factory=dict)

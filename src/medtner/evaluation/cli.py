@@ -26,7 +26,25 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--skip-pytest",
         action="store_true",
-        help="Skip invoking pytest subprocess (useful when called from inside a test).",
+        help="Skip invoking pytest subprocess (always fails closed for official completion).",
+    )
+    parser.add_argument(
+        "--pytest-junit-xml",
+        type=Path,
+        default=None,
+        help="Path to JUnit XML produced in the same run (requires --test-manifest).",
+    )
+    parser.add_argument(
+        "--test-manifest",
+        type=Path,
+        default=None,
+        help="Path to TestExecutionManifest JSON bound to --pytest-junit-xml.",
+    )
+    parser.add_argument(
+        "--expected-commit",
+        type=str,
+        default=None,
+        help="Optional explicit commit SHA override (HEAD and CI SHA are always verified even when omitted).",
     )
     return parser
 
@@ -39,6 +57,9 @@ def main(argv: list[str] | None = None) -> int:
         paths=paths,
         gate_id=args.gate,
         run_pytest=not args.skip_pytest,
+        pytest_junit_xml_path=args.pytest_junit_xml,
+        test_manifest_path=args.test_manifest,
+        expected_commit_sha=args.expected_commit,
         output_report_path=args.output,
     )
     print(json.dumps(report, indent=2, ensure_ascii=False))

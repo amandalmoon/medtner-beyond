@@ -138,6 +138,27 @@
           "title": "Provenance Source",
           "type": "string"
         },
+        "reanalysis_status": {
+          "default": "current",
+          "enum": [
+            "current",
+            "stale",
+            "pending_reanalysis"
+          ],
+          "title": "Reanalysis Status",
+          "type": "string"
+        },
+        "responsibility_kind": {
+          "default": "computed_observation",
+          "enum": [
+            "coordinate_fact",
+            "computed_observation",
+            "interpretation",
+            "creative_choice"
+          ],
+          "title": "Responsibility Kind",
+          "type": "string"
+        },
         "retrospective_revisions": {
           "items": {
             "$ref": "#/$defs/RetrospectiveRevisionEntry"
@@ -373,6 +394,27 @@
             "independent_human_review"
           ],
           "title": "Provenance Source",
+          "type": "string"
+        },
+        "reanalysis_status": {
+          "default": "current",
+          "enum": [
+            "current",
+            "stale",
+            "pending_reanalysis"
+          ],
+          "title": "Reanalysis Status",
+          "type": "string"
+        },
+        "responsibility_kind": {
+          "default": "creative_choice",
+          "enum": [
+            "coordinate_fact",
+            "computed_observation",
+            "interpretation",
+            "creative_choice"
+          ],
+          "title": "Responsibility Kind",
           "type": "string"
         },
         "review_stale": {
@@ -1098,9 +1140,30 @@
           "title": "Q9 Alternative Readings Or Choices",
           "type": "array"
         },
+        "reanalysis_status": {
+          "default": "current",
+          "enum": [
+            "current",
+            "stale",
+            "pending_reanalysis"
+          ],
+          "title": "Reanalysis Status",
+          "type": "string"
+        },
         "record_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Record Id",
+          "type": "string"
+        },
+        "responsibility_kind": {
+          "default": "interpretation",
+          "enum": [
+            "coordinate_fact",
+            "computed_observation",
+            "interpretation",
+            "creative_choice"
+          ],
+          "title": "Responsibility Kind",
           "type": "string"
         },
         "review_stale": {
@@ -1678,7 +1741,7 @@
     },
     "NullModelEvaluationSummary": {
       "additionalProperties": false,
-      "description": "Symmetric, reproducible Monte Carlo null-model evaluation with post-selection bias accounting (STAT-01..06).",
+      "description": "Symmetric, reproducible Monte Carlo null-model evaluation with post-selection bias accounting (STAT-01..06, R-04b).",
       "properties": {
         "candidate_pool_size": {
           "default": 1,
@@ -1712,6 +1775,26 @@
           },
           "title": "Destroyed Properties",
           "type": "array"
+        },
+        "discovery_mode": {
+          "default": "seedless",
+          "enum": [
+            "seedless",
+            "curated",
+            "reconciliation"
+          ],
+          "title": "Discovery Mode",
+          "type": "string"
+        },
+        "evaluation_split": {
+          "default": "development",
+          "enum": [
+            "in_sample",
+            "development",
+            "held_out"
+          ],
+          "title": "Evaluation Split",
+          "type": "string"
         },
         "familywise_max_stat_p_value": {
           "anyOf": [
@@ -1755,6 +1838,16 @@
           "title": "Match Mode",
           "type": "string"
         },
+        "max_stat_adjustment_scope": {
+          "default": "within_length_exploratory",
+          "enum": [
+            "within_length_exploratory",
+            "cross_length_exploratory",
+            "none"
+          ],
+          "title": "Max Stat Adjustment Scope",
+          "type": "string"
+        },
         "min_resolvable_p_value": {
           "exclusiveMinimum": 0.0,
           "maximum": 1.0,
@@ -1766,12 +1859,28 @@
           "title": "Observed Non Overlapping Count",
           "type": "integer"
         },
+        "observed_vs_null_aggregation_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Observed Vs Null Aggregation Notes",
+          "type": "array"
+        },
         "preserved_properties": {
           "items": {
             "type": "string"
           },
           "title": "Preserved Properties",
           "type": "array"
+        },
+        "reference_conditioning": {
+          "default": "unconditioned",
+          "enum": [
+            "unconditioned",
+            "conditioned_on_curated_reference"
+          ],
+          "title": "Reference Conditioning",
+          "type": "string"
         },
         "rng_seed_hex": {
           "minLength": 8,
@@ -2185,8 +2294,33 @@
     },
     "StaleReviewResolutionRecord": {
       "additionalProperties": false,
-      "description": "Explicit, hash-bound re-evaluation record required to clear review_stale on an impacted entity (FIX-05).",
+      "description": "Explicit, hash-bound re-evaluation record required to clear review_stale on an impacted entity (FIX-05, R-01).",
       "properties": {
+        "coordinate_revalidation_verified_spans": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coordinate Revalidation Verified Spans"
+        },
+        "interpretation_unchanged_rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interpretation Unchanged Rationale"
+        },
         "invalidation_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Invalidation Id",
@@ -2197,6 +2331,95 @@
           "title": "Outcome Summary",
           "type": "string"
         },
+        "reexecution_config_digest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reexecution Config Digest Sha256"
+        },
+        "reexecution_engine_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reexecution Engine Version"
+        },
+        "reexecution_function_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reexecution Function Ref"
+        },
+        "reexecution_input_digest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reexecution Input Digest Sha256"
+        },
+        "reexecution_output_digest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reexecution Output Digest Sha256"
+        },
+        "reexecution_output_payload": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reexecution Output Payload"
+        },
+        "reexecution_score_digest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reexecution Score Digest Sha256"
+        },
         "resolution_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
           "title": "Resolution Id",
@@ -2204,12 +2427,25 @@
         },
         "resolution_method": {
           "enum": [
+            "coordinate_revalidation",
             "deterministic_reexecution",
             "curator_reassessment",
             "independent_human_review"
           ],
           "title": "Resolution Method",
           "type": "string"
+        },
+        "review_evidence_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Evidence Ref"
         },
         "reviewed_upstream_digests": {
           "additionalProperties": {
@@ -2222,6 +2458,15 @@
         "reviewer_id": {
           "minLength": 1,
           "title": "Reviewer Id",
+          "type": "string"
+        },
+        "reviewer_type": {
+          "enum": [
+            "automated_verifier",
+            "project_curator",
+            "independent_human_reviewer"
+          ],
+          "title": "Reviewer Type",
           "type": "string"
         },
         "target_entity_id": {
@@ -2237,6 +2482,26 @@
           ],
           "title": "Target Entity Kind",
           "type": "string"
+        },
+        "target_post_review_digest_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Target Post Review Digest Sha256",
+          "type": "string"
+        },
+        "target_pre_review_digest_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Target Pre Review Digest Sha256",
+          "type": "string"
+        },
+        "target_responsibility_kind": {
+          "enum": [
+            "coordinate_fact",
+            "computed_observation",
+            "interpretation",
+            "creative_choice"
+          ],
+          "title": "Target Responsibility Kind",
+          "type": "string"
         }
       },
       "required": [
@@ -2244,8 +2509,12 @@
         "invalidation_id",
         "target_entity_kind",
         "target_entity_id",
+        "target_responsibility_kind",
+        "target_pre_review_digest_sha256",
+        "target_post_review_digest_sha256",
         "reviewed_upstream_digests",
         "resolution_method",
+        "reviewer_type",
         "reviewer_id",
         "outcome_summary"
       ],
@@ -2365,7 +2634,7 @@
       "type": "object"
     }
   },
-  "$id": "https://medtner-beyond.local/schemas/work_analysis_bundle/1.0.0",
+  "$id": "https://medtner-beyond.local/schemas/work_analysis_bundle/1.1.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "Top-level canonical analysis artifact for one work/unit under MB-035A/B/C.",
@@ -2466,7 +2735,7 @@
       "type": "array"
     },
     "engine_version": {
-      "default": "0.5.0",
+      "default": "0.5.1",
       "minLength": 1,
       "title": "Engine Version",
       "type": "string"
@@ -2550,7 +2819,7 @@
       "type": "string"
     },
     "schema_version": {
-      "default": "1.0.0",
+      "default": "1.1.0",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "title": "Schema Version",
       "type": "string"

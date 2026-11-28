@@ -980,10 +980,17 @@
   "description": "Deterministic serialized motif lineage graph artifact with strict scope and provenance guards.",
   "properties": {
     "active_repeat_volta_jump_count": {
-      "default": 0,
-      "minimum": 0,
-      "title": "Active Repeat Volta Jump Count",
-      "type": "integer"
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active Repeat Volta Jump Count"
     },
     "applicability_scope": {
       "additionalProperties": true,

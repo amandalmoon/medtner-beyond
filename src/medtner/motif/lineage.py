@@ -6,7 +6,7 @@ import json
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import mido
 import networkx as nx
@@ -694,11 +694,28 @@ def detect_motif_lineage(
     rendered_pdf_path: Path | None = None,
     benchmark: MotifBenchmarkSet | None = None,
     work_genre: str | None = None,
+    require_verified_repeat_order: bool = False,
 ) -> MotifLineageArtifact:
-    """Run motif fingerprinting, candidate search, false-positive logging, and NetworkX graph build."""
-    active_repeat_count = 0
-    repeat_status = "unknown"
-    if raw_mscx_path is not None and raw_mscx_path.is_file():
+    """Run motif fingerprinting, candidate search, false-positive logging, and NetworkX graph build (R-04c)."""
+    from medtner.registry.ingest import compute_file_sha256
+
+    active_repeat_count: int | None = None
+    repeat_status: Literal[
+        "verified_repeat_free",
+        "contains_repeat",
+        "unknown",
+        "unfolded_verified",
+    ] = "unknown"
+
+    if raw_mscx_path is not None:
+        if not raw_mscx_path.is_file():
+            raise FileNotFoundError(f"raw_mscx_path does not exist: {raw_mscx_path}")
+        raw_sha, _ = compute_file_sha256(raw_mscx_path)
+        if score.source_file_sha256 is not None and raw_sha != score.source_file_sha256:
+            raise ValueError(
+                f"Refusing repeat verification from mismatched raw source: {raw_mscx_path} sha256={raw_sha} "
+                f"!= score.source_file_sha256={score.source_file_sha256}."
+            )
         inv = extract_mscx_feature_inventory(raw_mscx_path)
         active_repeat_count = (
             int(inv["active_repeats"])
@@ -706,18 +723,46 @@ def detect_motif_lineage(
             + int(inv["active_jumps_or_markers"])
         )
         repeat_status = "contains_repeat" if active_repeat_count > 0 else "verified_repeat_free"
-    elif score.diagnostics is not None and score.source_format in ("mscx", "musicxml"):
+    elif score.diagnostics is not None:
+        score_mov_ids = {mv.movement_id for mv in score.movements}
+        inspected_mov_ids = set(score.diagnostics.inspected_movement_ids)
         rep_issues = [
             iss
-            for iss in score.diagnostics.conversion_issues
-            if any(k in iss.category.lower() for k in ("repeat", "volta", "jump"))
+            for iss in score.diagnostics.issues
+            if any(
+                k in iss.code.lower() or k in iss.element_tag.lower()
+                for k in ("repeat", "volta", "jump", "marker", "ending", "coda", "segno")
+            )
         ]
-        active_repeat_count = len(rep_issues)
-        repeat_status = "contains_repeat" if active_repeat_count > 0 else "verified_repeat_free"
+        if rep_issues or (
+            score.diagnostics.active_repeat_volta_jump_count is not None
+            and score.diagnostics.active_repeat_volta_jump_count > 0
+        ):
+            active_repeat_count = max(
+                len(rep_issues),
+                int(score.diagnostics.active_repeat_volta_jump_count or 0),
+            )
+            repeat_status = "contains_repeat"
+        elif (
+            score.diagnostics.repeat_inspection_completed
+            and score_mov_ids
+            and score_mov_ids.issubset(inspected_mov_ids)
+            and score.diagnostics.active_repeat_volta_jump_count == 0
+        ):
+            active_repeat_count = 0
+            repeat_status = "verified_repeat_free"
+        else:
+            active_repeat_count = None
+            repeat_status = "unknown"
 
-    if active_repeat_count != 0 or repeat_status == "contains_repeat":
+    if repeat_status == "contains_repeat" or (active_repeat_count is not None and active_repeat_count > 0):
         raise ValueError(
             f"Refusing motif lineage analysis on {score.work_id}: {active_repeat_count} active repeats/voltas/jumps found."
+        )
+    if require_verified_repeat_order and repeat_status == "unknown":
+        raise ValueError(
+            f"Refusing long-range performance-order inference on {score.work_id}: "
+            "repeat_verification_status='unknown' (incomplete or unverified repeat inspection)."
         )
 
     preferred_notes: dict[str, str] = {}
@@ -992,6 +1037,7 @@ def detect_motif_lineage(
         "instrumentations": _infer_instrumentation_labels(score),
         "repeat_verification_status": repeat_status,
         "performance_order_verified": repeat_status in ("verified_repeat_free", "unfolded_verified"),
+        "long_range_performance_order_inferred": repeat_status in ("verified_repeat_free", "unfolded_verified"),
         "generalization_to_medtner_corpus_permitted": False,
         "scope_restriction_notice": (
             f"Candidate motif lineage findings are strictly scoped to {score.work_id} "

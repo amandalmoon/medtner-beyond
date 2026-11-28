@@ -92,6 +92,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_rs.add_argument("--bundle", type=Path, required=True)
     p_rs.add_argument(
+        "--canonical-score",
+        type=Path,
+        default=None,
+        help="CanonicalScore JSON required for coordinate_revalidation and deterministic_reexecution.",
+    )
+    p_rs.add_argument(
         "--entity-kind",
         choices=("node", "deep_event", "choice_study"),
         required=True,
@@ -101,13 +107,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_rs.add_argument(
         "--resolution-method",
         choices=(
+            "coordinate_revalidation",
             "deterministic_reexecution",
             "curator_reassessment",
             "independent_human_review",
         ),
         default="curator_reassessment",
     )
+    p_rs.add_argument(
+        "--reviewer-type",
+        choices=("automated_verifier", "project_curator", "independent_human_reviewer"),
+        default=None,
+    )
     p_rs.add_argument("--reviewer-id", type=str, required=True)
+    p_rs.add_argument("--reexecution-function-ref", type=str, default=None)
+    p_rs.add_argument("--review-evidence-ref", type=str, default=None)
+    p_rs.add_argument("--unchanged-rationale", type=str, default=None)
     p_rs.add_argument("--outcome-summary", type=str, required=True)
     p_rs.add_argument("--output-bundle", type=Path, default=None)
     return parser
@@ -270,8 +285,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             valid_claims: set[str] | None = None
             acquired_eds: set[str] = {score.edition_id}
+            expected_raw_sha: str | None = None
             if not score.is_synthetic_fixture and paths.catalogue_dir.is_dir():
                 verify_score_against_ssot_and_raw_manifest(score, paths)
+                expected_raw_sha = score.source_file_sha256
                 kb = load_knowledge_bundle(paths.knowledge_dir)
                 valid_claims = {c.claim_id for c in kb.claims}
                 local_srcs = {
@@ -286,9 +303,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 score,
                 expected_canonical_file_sha256=can_sha,
                 expected_canonical_semantic_digest=sem_digest,
+                expected_source_file_sha256=expected_raw_sha,
                 valid_claim_ids=valid_claims,
                 acquired_edition_ids=acquired_eds,
                 require_zero_stale_for_gate=args.require_zero_stale,
+                strict_gate_mode=not score.is_synthetic_fixture,
             )
             print(json.dumps(audit, indent=2, sort_keys=True))
             return 0
@@ -302,12 +321,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                 input_paths=[] if out_path == args.bundle else [args.bundle],
                 is_synthetic_fixture=store.bundle.is_synthetic_fixture,
             )
+            score_obj = None
+            if args.canonical_score is not None:
+                score_obj, _, _, _ = load_canonical_score_with_provenance(args.canonical_score)
             res = store.resolve_stale_entity(
                 target_entity_kind=args.entity_kind,
                 target_entity_id=args.entity_id,
                 invalidation_id=args.invalidation_id,
                 resolution_method=args.resolution_method,
+                reviewer_type=args.reviewer_type,
                 reviewer_id=args.reviewer_id,
+                score=score_obj,
+                reexecution_function_ref=args.reexecution_function_ref,
+                review_evidence_ref=args.review_evidence_ref,
+                interpretation_unchanged_rationale=args.unchanged_rationale,
                 outcome_summary=args.outcome_summary,
             )
             store.save(out_path, paths=paths)

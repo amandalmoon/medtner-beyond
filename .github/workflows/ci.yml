@@ -54,5 +54,29 @@ jobs:
           --canonical-score data/canonical/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json
           --require-zero-stale
 
-      - name: Run full test suite
-        run: uv run --locked pytest -v
+      - name: Run full test suite with JUnit XML and TestExecutionManifest
+        id: run_tests
+        run: >-
+          uv run --locked python -m medtner.evaluation.test_runner
+          --junit-xml artifacts/reports/pytest_junit.xml
+          --manifest artifacts/reports/test_execution_manifest.json
+
+      - name: Run official MB-035B public-scope regression gate
+        if: always() && hashFiles('artifacts/reports/pytest_junit.xml') != ''
+        run: >-
+          uv run --locked python -m medtner.evaluation.cli
+          --gate MB-035B
+          --pytest-junit-xml artifacts/reports/pytest_junit.xml
+          --test-manifest artifacts/reports/test_execution_manifest.json
+          --output artifacts/reports/mb035b_regression_report.json
+
+      - name: Upload CI gate and test evidence artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mb035b-gate-evidence-${{ matrix.os }}
+          if-no-files-found: warn
+          path: |
+            artifacts/reports/pytest_junit.xml
+            artifacts/reports/test_execution_manifest.json
+            artifacts/reports/mb035b_regression_report.json

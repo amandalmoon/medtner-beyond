@@ -2,24 +2,205 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from fractions import Fraction
 import json
 import os
 import uuid
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
+from medtner import __version__
 from medtner.analysis.models import (
     AnalyticalNode,
+    CompositionalChoiceStudy,
     DependencyInvalidationRecord,
+    EntityResponsibilityKind,
+    EventDeepAnalysisRecord,
     LayerRelationEdge,
     MultiLayerAnalysisGraph,
     RetrospectiveRevisionEntry,
+    ReviewerType,
     ScoreCoordinateSpan,
     StaleReviewResolutionRecord,
     WorkAnalysisBundle,
+    compute_payload_digest,
 )
 from medtner.config import ProjectPaths, assert_safe_output_path
 from medtner.knowledge.loader import serialize_canonical_json
+from medtner.score.models import CanonicalScore
+
+
+def verify_coordinate_spans_against_score(
+    spans: list[ScoreCoordinateSpan],
+    score: CanonicalScore,
+) -> int:
+    """Independently verify every coordinate span (movement, measure, part, staff, voice, event_id, note_id, time) against CanonicalScore (R-01)."""
+    if not spans:
+        raise ValueError("coordinate_revalidation requires at least one ScoreCoordinateSpan.")
+
+    measure_bounds: dict[tuple[str, int], tuple[str, Fraction, Fraction]] = {}
+    event_meta: dict[str, tuple[str, int, str, int, str, Fraction]] = {}
+    note_to_event: dict[str, str] = {}
+
+    for mov in score.movements:
+        cum_qn = Fraction(0, 1)
+        for m in mov.measures:
+            m_start = cum_qn
+            m_end = cum_qn + m.actual_duration_qn.as_fraction()
+            cum_qn = m_end
+            measure_bounds[(mov.movement_id, m.measure_mc)] = (m.measure_printed, m_start, m_end)
+            for pm in m.part_measures:
+                for st in pm.staves:
+                    for vc in st.voices:
+                        for ev in vc.events:
+                            ev_on = ev.onset_in_movement_qn.as_fraction()
+                            event_meta[ev.event_id] = (
+                                mov.movement_id,
+                                m.measure_mc,
+                                pm.part_id,
+                                st.staff_number,
+                                vc.voice_id,
+                                ev_on,
+                            )
+                            for na in ev.notes:
+                                if na.note_id:
+                                    note_to_event[na.note_id] = ev.event_id
+
+    verified = 0
+    for sp in spans:
+        if sp.work_id != score.work_id or sp.edition_id != score.edition_id:
+            raise ValueError(
+                f"Coordinate span work/edition ({sp.work_id}/{sp.edition_id}) != score ({score.work_id}/{score.edition_id})."
+            )
+        if sp.score_version_id != score.score_version_id:
+            raise ValueError(
+                f"Coordinate span score_version_id {sp.score_version_id!r} != score {score.score_version_id!r}."
+            )
+        b0 = measure_bounds.get((sp.movement_id, sp.measure_mc_start))
+        b1 = measure_bounds.get((sp.movement_id, sp.measure_mc_end))
+        if b0 is None or b1 is None:
+            raise ValueError(
+                f"Coordinate span references nonexistent movement/measure ({sp.movement_id}, {sp.measure_mc_start}..{sp.measure_mc_end})."
+            )
+        if sp.measure_printed_start != b0[0] or sp.measure_printed_end != b1[0]:
+            raise ValueError(
+                f"Coordinate span printed measure ({sp.measure_printed_start}..{sp.measure_printed_end}) != score ({b0[0]}..{b1[0]})."
+            )
+        t0 = sp.onset_start_in_movement_qn.as_fraction() if sp.onset_start_in_movement_qn is not None else b0[1]
+        t1 = sp.end_in_movement_qn.as_fraction() if sp.end_in_movement_qn is not None else b1[2]
+        if t0 < b0[1] or t1 > b1[2]:
+            raise ValueError(
+                f"Coordinate span time [{t0}, {t1}] exceeds measure bounds [{b0[1]}, {b1[2]}]."
+            )
+        span_eid_set = set(sp.event_ids)
+        for eid in sp.event_ids:
+            em = event_meta.get(eid)
+            if em is None:
+                raise ValueError(f"Coordinate span references nonexistent event_id {eid!r}.")
+            ev_mov, ev_mc, ev_part, ev_staff, ev_voice, ev_on = em
+            if ev_mov != sp.movement_id or not (sp.measure_mc_start <= ev_mc <= sp.measure_mc_end):
+                raise ValueError(f"Event {eid!r} lies outside span movement/measure bounds.")
+            if sp.part_id is not None and ev_part != sp.part_id:
+                raise ValueError(f"Event {eid!r} part {ev_part!r} != {sp.part_id!r}.")
+            if sp.staff_number is not None and ev_staff != sp.staff_number:
+                raise ValueError(f"Event {eid!r} staff {ev_staff} != {sp.staff_number}.")
+            if sp.voice_id is not None and ev_voice != sp.voice_id:
+                raise ValueError(f"Event {eid!r} voice {ev_voice!r} != {sp.voice_id!r}.")
+            if not (t0 <= ev_on <= t1):
+                raise ValueError(f"Event {eid!r} onset {ev_on} lies outside span time [{t0}, {t1}].")
+        for nid in sp.note_ids:
+            owner_eid = note_to_event.get(nid)
+            if owner_eid is None:
+                raise ValueError(f"Coordinate span references nonexistent note_id {nid!r}.")
+            if span_eid_set and owner_eid not in span_eid_set:
+                raise ValueError(f"Note {nid!r} belongs to event {owner_eid!r}, not in span.event_ids.")
+        verified += 1
+    return verified
+
+
+@dataclass(frozen=True)
+class RegisteredReexecutionSpec:
+    """Registered deterministic analytical re-execution handler bound to a responsibility kind (R-01)."""
+
+    function_ref: str
+    allowed_responsibility_kind: EntityResponsibilityKind
+    engine_version: str
+    handler: Callable[[AnalyticalNode, CanonicalScore, dict[str, Any]], tuple[AnalyticalNode, dict[str, Any]]]
+
+
+def _recompute_span_event_stats(
+    node: AnalyticalNode,
+    score: CanonicalScore,
+    analysis_config: dict[str, Any],
+) -> tuple[AnalyticalNode, dict[str, Any]]:
+    """Deterministic registered recomputation of span event/notehead/rest/register statistics against CanonicalScore."""
+    verify_coordinate_spans_against_score(node.coordinate_spans, score)
+    ev_count = 0
+    note_count = 0
+    rest_count = 0
+    midis: list[int] = []
+    mov_map = {m.movement_id: m for m in score.movements}
+
+    for sp in node.coordinate_spans:
+        mov = mov_map[sp.movement_id]
+        target_eids = set(sp.event_ids)
+        for meas in mov.measures:
+            if not (sp.measure_mc_start <= meas.measure_mc <= sp.measure_mc_end):
+                continue
+            if sp.is_discontiguous_event_set and sp.discontiguous_measure_mcs:
+                if meas.measure_mc not in sp.discontiguous_measure_mcs:
+                    continue
+            for pm in meas.part_measures:
+                if sp.part_id is not None and pm.part_id != sp.part_id:
+                    continue
+                for st in pm.staves:
+                    if sp.staff_number is not None and st.staff_number != sp.staff_number:
+                        continue
+                    for vc in st.voices:
+                        if sp.voice_id is not None and vc.voice_id != sp.voice_id:
+                            continue
+                        for ev in vc.events:
+                            if target_eids and ev.event_id not in target_eids:
+                                continue
+                            ev_count += 1
+                            if ev.kind == "rest":
+                                rest_count += 1
+                            else:
+                                note_count += len(ev.notes)
+                                for na in ev.notes:
+                                    midis.append(na.sounding_pitch.midi_number)
+
+    output_payload: dict[str, Any] = {
+        "function_ref": "medtner.analysis.reexec.recompute_span_event_stats",
+        "node_id": node.node_id,
+        "recomputed_event_count": ev_count,
+        "recomputed_notehead_count": note_count,
+        "recomputed_rest_count": rest_count,
+        "recomputed_register_min_midi": min(midis) if midis else None,
+        "recomputed_register_max_midi": max(midis) if midis else None,
+        "analysis_config_keys": sorted(analysis_config.keys()),
+    }
+    updated_facts = {
+        **node.observed_facts,
+        "recomputed_event_count": ev_count,
+        "recomputed_notehead_count": note_count,
+        "recomputed_rest_count": rest_count,
+        "recomputed_register_min_midi": output_payload["recomputed_register_min_midi"],
+        "recomputed_register_max_midi": output_payload["recomputed_register_max_midi"],
+    }
+    updated_node = node.model_copy(update={"observed_facts": updated_facts}).with_computed_digest()
+    return updated_node, output_payload
+
+
+REGISTERED_REEXECUTION_FUNCTIONS: dict[str, RegisteredReexecutionSpec] = {
+    "medtner.analysis.reexec.recompute_span_event_stats": RegisteredReexecutionSpec(
+        function_ref="medtner.analysis.reexec.recompute_span_event_stats",
+        allowed_responsibility_kind="computed_observation",
+        engine_version=__version__,
+        handler=_recompute_span_event_stats,
+    ),
+}
 
 
 def _span_overlaps_window(
@@ -287,7 +468,9 @@ class WorkMemoryStore:
                 updated_nodes_list.append(new_node)
                 replaced = True
             elif n.node_id in impacted_set:
-                updated_nodes_list.append(n.model_copy(update={"review_stale": True}))
+                updated_nodes_list.append(
+                    n.model_copy(update={"review_stale": True, "reanalysis_status": "stale"})
+                )
             else:
                 updated_nodes_list.append(n)
         if not replaced:
@@ -298,7 +481,9 @@ class WorkMemoryStore:
         for d in self._bundle.deep_event_analyses:
             if set(d.depends_on_node_ids) & trigger_set and prev_node is not None:
                 impacted_deep_ids.append(d.record_id)
-                new_deep_list.append(d.model_copy(update={"review_stale": True}))
+                new_deep_list.append(
+                    d.model_copy(update={"review_stale": True, "reanalysis_status": "stale"})
+                )
             else:
                 new_deep_list.append(d)
 
@@ -307,7 +492,9 @@ class WorkMemoryStore:
         for st in self._bundle.compositional_choice_studies:
             if set(st.depends_on_node_ids) & trigger_set and prev_node is not None:
                 impacted_study_ids.append(st.study_id)
-                new_studies_list.append(st.model_copy(update={"review_stale": True}))
+                new_studies_list.append(
+                    st.model_copy(update={"review_stale": True, "reanalysis_status": "stale"})
+                )
             else:
                 new_studies_list.append(st)
 
@@ -366,6 +553,84 @@ class WorkMemoryStore:
                     frontier.append(u)
         return {aid: node_map[aid].content_digest_sha256 for aid in sorted(ancestors)}
 
+    def _latest_invalidation_for_target(
+        self,
+        target_entity_kind: Literal["node", "deep_event", "choice_study"],
+        target_entity_id: str,
+    ) -> DependencyInvalidationRecord | None:
+        """Find the most recent DependencyInvalidationRecord impacting this specific entity."""
+        latest: DependencyInvalidationRecord | None = None
+        for inv in self._bundle.invalidation_history:
+            if target_entity_kind == "node" and target_entity_id in inv.impacted_node_ids:
+                latest = inv
+            elif target_entity_kind == "deep_event" and target_entity_id in inv.impacted_deep_event_ids:
+                latest = inv
+            elif target_entity_kind == "choice_study" and target_entity_id in inv.impacted_choice_study_ids:
+                latest = inv
+        return latest
+
+    def mark_pending_reanalysis(
+        self,
+        *,
+        target_entity_kind: Literal["node", "deep_event", "choice_study"],
+        target_entity_id: str,
+    ) -> None:
+        """Mark a stale entity as pending_reanalysis while strictly preserving review_stale=True (R-01)."""
+        if target_entity_kind == "node":
+            new_nodes = []
+            found = False
+            for n in self._bundle.graph.nodes:
+                if n.node_id == target_entity_id:
+                    found = True
+                    new_nodes.append(
+                        n.model_copy(
+                            update={"review_stale": True, "reanalysis_status": "pending_reanalysis"}
+                        )
+                    )
+                else:
+                    new_nodes.append(n)
+            if not found:
+                raise KeyError(f"Unknown node {target_entity_id!r}.")
+            self._bundle = self._bundle.model_copy(
+                update={"graph": self._bundle.graph.model_copy(update={"nodes": new_nodes})}
+            )
+        elif target_entity_kind == "deep_event":
+            new_deep = []
+            found = False
+            for d in self._bundle.deep_event_analyses:
+                if d.record_id == target_entity_id:
+                    found = True
+                    new_deep.append(
+                        d.model_copy(
+                            update={"review_stale": True, "reanalysis_status": "pending_reanalysis"}
+                        )
+                    )
+                else:
+                    new_deep.append(d)
+            if not found:
+                raise KeyError(f"Unknown deep_event {target_entity_id!r}.")
+            self._bundle = self._bundle.model_copy(update={"deep_event_analyses": new_deep})
+        elif target_entity_kind == "choice_study":
+            new_studies = []
+            found = False
+            for s in self._bundle.compositional_choice_studies:
+                if s.study_id == target_entity_id:
+                    found = True
+                    new_studies.append(
+                        s.model_copy(
+                            update={"review_stale": True, "reanalysis_status": "pending_reanalysis"}
+                        )
+                    )
+                else:
+                    new_studies.append(s)
+            if not found:
+                raise KeyError(f"Unknown choice_study {target_entity_id!r}.")
+            self._bundle = self._bundle.model_copy(
+                update={"compositional_choice_studies": new_studies}
+            )
+        else:
+            raise ValueError(f"Unsupported target_entity_kind {target_entity_kind!r}.")
+
     def resolve_stale_entity(
         self,
         *,
@@ -373,17 +638,45 @@ class WorkMemoryStore:
         target_entity_id: str,
         invalidation_id: str,
         resolution_method: Literal[
+            "coordinate_revalidation",
             "deterministic_reexecution",
             "curator_reassessment",
             "independent_human_review",
         ],
         reviewer_id: str,
         outcome_summary: str,
+        reviewer_type: ReviewerType | None = None,
+        score: CanonicalScore | None = None,
+        reexecution_function_ref: str | None = None,
+        review_evidence_ref: str | None = None,
+        interpretation_unchanged_rationale: str | None = None,
+        updated_entity: AnalyticalNode | EventDeepAnalysisRecord | CompositionalChoiceStudy | None = None,
     ) -> StaleReviewResolutionRecord:
-        """Explicitly resolve review_stale on ONE entity bound to current upstream digests (FIX-05)."""
-        inv_ids = {inv.invalidation_id for inv in self._bundle.invalidation_history}
-        if invalidation_id not in inv_ids:
+        """Explicitly resolve review_stale on ONE entity bound to latest invalidation, real execution, and pre/post digests (FIX-05, R-01)."""
+        inv_map = {inv.invalidation_id: inv for inv in self._bundle.invalidation_history}
+        if invalidation_id not in inv_map:
             raise ValueError(f"Unknown invalidation_id {invalidation_id!r}.")
+
+        latest_inv = self._latest_invalidation_for_target(target_entity_kind, target_entity_id)
+        if latest_inv is None:
+            raise ValueError(
+                f"Target {target_entity_kind} {target_entity_id!r} was not impacted by any recorded invalidation."
+            )
+        if latest_inv.invalidation_id != invalidation_id:
+            raise ValueError(
+                f"Stale invalidation_id mismatch for {target_entity_kind} {target_entity_id!r}: "
+                f"supplied {invalidation_id!r}, but latest invalidation impacting target is {latest_inv.invalidation_id!r}."
+            )
+
+        inferred_reviewer_type: ReviewerType = reviewer_type or (
+            "automated_verifier"
+            if resolution_method in ("coordinate_revalidation", "deterministic_reexecution")
+            else (
+                "project_curator"
+                if resolution_method == "curator_reassessment"
+                else "independent_human_reviewer"
+            )
+        )
 
         node_map = {n.node_id: n for n in self._bundle.graph.nodes}
         incoming_edge_sources = {
@@ -392,10 +685,21 @@ class WorkMemoryStore:
             if e.target_node_id == target_entity_id
         }
 
+        reexec_fn_ref_out: str | None = None
+        reexec_eng_ver_out: str | None = None
+        reexec_in_dig_out: str | None = None
+        reexec_score_dig_out: str | None = None
+        reexec_cfg_dig_out: str | None = None
+        reexec_out_dig_out: str | None = None
+        reexec_out_payload_out: dict[str, Any] | None = None
+        coord_spans_verified_out: int | None = None
+
         if target_entity_kind == "node":
             if target_entity_id not in node_map:
                 raise KeyError(f"Unknown node {target_entity_id!r}.")
             target_n = node_map[target_entity_id]
+            target_resp = target_n.responsibility_kind
+            pre_digest = target_n.compute_content_digest()
             up_digests = self._compute_upstream_digests_for_node_ids(
                 sorted(
                     set(target_n.depends_on_node_ids)
@@ -405,15 +709,70 @@ class WorkMemoryStore:
             )
             if not up_digests:
                 up_digests = {target_n.node_id: target_n.content_digest_sha256}
-            new_nodes = [
-                n.model_copy(
-                    update={
-                        "review_stale": False,
-                        "last_reviewed_upstream_digests": up_digests,
+
+            final_n = target_n
+            if resolution_method == "coordinate_revalidation":
+                if score is None:
+                    raise ValueError(
+                        "coordinate_revalidation requires an actual CanonicalScore instance to verify coordinates."
+                    )
+                if target_resp != "coordinate_fact":
+                    raise ValueError(
+                        f"coordinate_revalidation cannot clear node {target_entity_id!r} with "
+                        f"responsibility_kind={target_resp!r} (only 'coordinate_fact' permitted)."
+                    )
+                coord_spans_verified_out = verify_coordinate_spans_against_score(
+                    target_n.coordinate_spans, score
+                )
+                reexec_score_dig_out = compute_payload_digest(score.model_dump(mode="json"))
+            elif resolution_method == "deterministic_reexecution":
+                if score is None:
+                    raise ValueError(
+                        "deterministic_reexecution requires an actual CanonicalScore instance."
+                    )
+                if not reexecution_function_ref or reexecution_function_ref not in REGISTERED_REEXECUTION_FUNCTIONS:
+                    raise ValueError(
+                        f"Refusing deterministic_reexecution: {reexecution_function_ref!r} is not a "
+                        f"registered analysis function (registered={sorted(REGISTERED_REEXECUTION_FUNCTIONS)})."
+                    )
+                spec = REGISTERED_REEXECUTION_FUNCTIONS[reexecution_function_ref]
+                if spec.allowed_responsibility_kind != target_resp:
+                    raise ValueError(
+                        f"Registered function {reexecution_function_ref!r} applies to "
+                        f"{spec.allowed_responsibility_kind!r}, not target {target_resp!r}."
+                    )
+                reexec_score_dig_out = compute_payload_digest(score.model_dump(mode="json"))
+                reexec_cfg_dig_out = compute_payload_digest(self._bundle.analysis_config)
+                reexec_in_dig_out = compute_payload_digest(
+                    {
+                        "target_entity_id": target_entity_id,
+                        "target_pre_review_digest": pre_digest,
+                        "upstream_digests": up_digests,
+                        "score_digest": reexec_score_dig_out,
+                        "config_digest": reexec_cfg_dig_out,
                     }
                 )
-                if n.node_id == target_entity_id
-                else n
+                final_n, output_payload = spec.handler(target_n, score, self._bundle.analysis_config)
+                reexec_fn_ref_out = spec.function_ref
+                reexec_eng_ver_out = spec.engine_version
+                reexec_out_payload_out = output_payload
+                reexec_out_dig_out = compute_payload_digest(output_payload)
+            elif updated_entity is not None:
+                if not isinstance(updated_entity, AnalyticalNode) or updated_entity.node_id != target_entity_id:
+                    raise ValueError("updated_entity must be an AnalyticalNode matching target_entity_id.")
+                final_n = updated_entity.with_computed_digest()
+
+            post_digest = final_n.compute_content_digest()
+            final_n = final_n.model_copy(
+                update={
+                    "content_digest_sha256": post_digest,
+                    "review_stale": False,
+                    "reanalysis_status": "current",
+                    "last_reviewed_upstream_digests": up_digests,
+                }
+            )
+            new_nodes = [
+                final_n if n.node_id == target_entity_id else n
                 for n in self._bundle.graph.nodes
             ]
             new_deep = self._bundle.deep_event_analyses
@@ -426,19 +785,31 @@ class WorkMemoryStore:
             )
             if target_d is None:
                 raise KeyError(f"Unknown deep_event {target_entity_id!r}.")
+            target_resp = target_d.responsibility_kind
+            if resolution_method in ("coordinate_revalidation", "deterministic_reexecution"):
+                raise ValueError(
+                    f"Cannot resolve interpretation deep_event {target_entity_id!r} via {resolution_method!r}."
+                )
+            pre_digest = target_d.compute_content_digest()
             up_digests = self._compute_upstream_digests_for_node_ids(
                 list(target_d.depends_on_node_ids)
             )
+            final_d = target_d
+            if updated_entity is not None:
+                if not isinstance(updated_entity, EventDeepAnalysisRecord) or updated_entity.record_id != target_entity_id:
+                    raise ValueError("updated_entity must be an EventDeepAnalysisRecord matching target_entity_id.")
+                final_d = updated_entity
+            post_digest = final_d.compute_content_digest()
+            final_d = final_d.model_copy(
+                update={
+                    "review_stale": False,
+                    "reanalysis_status": "current",
+                    "last_reviewed_upstream_digests": up_digests,
+                }
+            )
             new_nodes = self._bundle.graph.nodes
             new_deep = [
-                d.model_copy(
-                    update={
-                        "review_stale": False,
-                        "last_reviewed_upstream_digests": up_digests,
-                    }
-                )
-                if d.record_id == target_entity_id
-                else d
+                final_d if d.record_id == target_entity_id else d
                 for d in self._bundle.deep_event_analyses
             ]
             new_studies = self._bundle.compositional_choice_studies
@@ -454,20 +825,32 @@ class WorkMemoryStore:
             )
             if target_s is None:
                 raise KeyError(f"Unknown choice_study {target_entity_id!r}.")
+            target_resp = target_s.responsibility_kind
+            if resolution_method in ("coordinate_revalidation", "deterministic_reexecution"):
+                raise ValueError(
+                    f"Cannot resolve creative_choice study {target_entity_id!r} via {resolution_method!r}."
+                )
+            pre_digest = target_s.compute_content_digest()
             up_digests = self._compute_upstream_digests_for_node_ids(
                 list(target_s.depends_on_node_ids)
+            )
+            final_s = target_s
+            if updated_entity is not None:
+                if not isinstance(updated_entity, CompositionalChoiceStudy) or updated_entity.study_id != target_entity_id:
+                    raise ValueError("updated_entity must be a CompositionalChoiceStudy matching target_entity_id.")
+                final_s = updated_entity
+            post_digest = final_s.compute_content_digest()
+            final_s = final_s.model_copy(
+                update={
+                    "review_stale": False,
+                    "reanalysis_status": "current",
+                    "last_reviewed_upstream_digests": up_digests,
+                }
             )
             new_nodes = self._bundle.graph.nodes
             new_deep = self._bundle.deep_event_analyses
             new_studies = [
-                s.model_copy(
-                    update={
-                        "review_stale": False,
-                        "last_reviewed_upstream_digests": up_digests,
-                    }
-                )
-                if s.study_id == target_entity_id
-                else s
+                final_s if s.study_id == target_entity_id else s
                 for s in self._bundle.compositional_choice_studies
             ]
         else:
@@ -479,9 +862,23 @@ class WorkMemoryStore:
             invalidation_id=invalidation_id,
             target_entity_kind=target_entity_kind,
             target_entity_id=target_entity_id,
+            target_responsibility_kind=target_resp,
+            target_pre_review_digest_sha256=pre_digest,
+            target_post_review_digest_sha256=post_digest,
             reviewed_upstream_digests=up_digests,
             resolution_method=resolution_method,
+            reviewer_type=inferred_reviewer_type,
             reviewer_id=reviewer_id,
+            reexecution_function_ref=reexec_fn_ref_out,
+            reexecution_engine_version=reexec_eng_ver_out,
+            reexecution_input_digest_sha256=reexec_in_dig_out,
+            reexecution_score_digest_sha256=reexec_score_dig_out,
+            reexecution_config_digest_sha256=reexec_cfg_dig_out,
+            reexecution_output_digest_sha256=reexec_out_dig_out,
+            reexecution_output_payload=reexec_out_payload_out,
+            coordinate_revalidation_verified_spans=coord_spans_verified_out,
+            review_evidence_ref=review_evidence_ref,
+            interpretation_unchanged_rationale=interpretation_unchanged_rationale,
             outcome_summary=outcome_summary,
         )
         new_graph = self._bundle.graph.model_copy(update={"nodes": new_nodes})

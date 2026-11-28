@@ -338,15 +338,46 @@ def evaluate_pattern_against_null_models(
     statistical_test_scope: Literal[
         "exploratory_post_selection_adjusted", "pre_specified_seed_test"
     ] = "pre_specified_seed_test",
+    discovery_mode: Literal["seedless", "curated", "reconciliation"] = "seedless",
+    evaluation_split: Literal["in_sample", "development", "held_out"] = "development",
+    reference_conditioning: Literal[
+        "unconditioned", "conditioned_on_curated_reference"
+    ] = "unconditioned",
+    max_stat_adjustment_scope: Literal[
+        "within_length_exploratory", "cross_length_exploratory", "none"
+    ] | None = None,
     candidate_pool_size: int = 1,
     is_motor_pattern: bool = False,
     trials: int = 160,
     rng_seed: int = 2601,
     precomputed_max_null_counts: list[int] | None = None,
 ) -> NullModelEvaluationSummary:
-    """Symmetric, reproducible IID & 1st-order diatonic-step Markov null evaluation (STAT-01..06)."""
+    """Symmetric, reproducible IID & 1st-order diatonic-step Markov null evaluation (STAT-01..06, R-04b)."""
     if trials <= 0:
         raise ValueError(f"null_trials must be >= 1, got {trials}.")
+
+    resolved_max_scope: Literal[
+        "within_length_exploratory", "cross_length_exploratory", "none"
+    ] = (
+        max_stat_adjustment_scope
+        if max_stat_adjustment_scope is not None
+        else (
+            "within_length_exploratory"
+            if statistical_test_scope == "exploratory_post_selection_adjusted"
+            else "none"
+        )
+    )
+    agg_notes = [
+        f"window_length_k={len(target_diatonic_intervals) + 1}",
+        f"pattern_routing={'motor_iso_le_1/2_qn' if is_motor_pattern else 'melodic_excluding_iso_le_1/3_qn'}",
+        "non_overlapping_greedy_scan_shared_between_observed_and_null",
+        "internal_rest_gap_cutoff_ge_1_qn_and_pure_unidirectional_scale_excluded",
+        (
+            "max_stat_adjustment_covers_fixed_length_k_only_not_full_multi_length_search"
+            if resolved_max_scope == "within_length_exploratory"
+            else f"max_stat_adjustment_scope={resolved_max_scope}"
+        ),
+    ]
 
     k = len(target_diatonic_intervals) + 1
     target_norm_durs = _normalized_dur_tuple_from_durs(target_durations)
@@ -400,6 +431,10 @@ def evaluate_pattern_against_null_models(
         return NullModelEvaluationSummary(
             match_mode=match_mode,
             statistical_test_scope="insufficient_stream_length",
+            discovery_mode=discovery_mode,
+            evaluation_split=evaluation_split,
+            reference_conditioning=reference_conditioning,
+            max_stat_adjustment_scope=resolved_max_scope,
             trials=trials,
             rng_seed_hex=seed_hex,
             observed_non_overlapping_count=observed_count,
@@ -419,6 +454,7 @@ def evaluate_pattern_against_null_models(
             else None,
             preserved_properties=[],
             destroyed_properties=["insufficient_tokens_for_window_k"],
+            observed_vs_null_aggregation_notes=agg_notes,
         )
 
     rng = random.Random(seed_int)
@@ -495,6 +531,10 @@ def evaluate_pattern_against_null_models(
     return NullModelEvaluationSummary(
         match_mode=match_mode,
         statistical_test_scope=statistical_test_scope,
+        discovery_mode=discovery_mode,
+        evaluation_split=evaluation_split,
+        reference_conditioning=reference_conditioning,
+        max_stat_adjustment_scope=resolved_max_scope,
         trials=trials,
         rng_seed_hex=seed_hex,
         observed_non_overlapping_count=observed_count,
@@ -520,6 +560,7 @@ def evaluate_pattern_against_null_models(
             "vertical_harmonic_chord_progression_alignment",
             "long_range_formal_phrase_repetition_plan",
         ],
+        observed_vs_null_aggregation_notes=agg_notes,
     )
 
 
@@ -585,10 +626,20 @@ def discover_seedless_motifs(
     *,
     null_trials: int = 160,
     rng_seed: int = 2601,
+    max_selected_melodic: int = 8,
+    max_selected_motor: int = 1,
+    max_catalog_entries: int | None = None,
+    evaluation_split: Literal["in_sample", "development", "held_out"] = "development",
 ) -> dict[str, Any]:
-    """Purely seedless discovery over CanonicalScore with ZERO access to curated seeds or benchmark files (MOT-01)."""
+    """Purely seedless discovery over CanonicalScore with ZERO access to curated seeds or benchmark files (MOT-01, R-04a/b)."""
     if null_trials <= 0:
         raise ValueError(f"null_trials must be >= 1, got {null_trials}.")
+    if max_selected_melodic < 1:
+        raise ValueError(f"max_selected_melodic must be >= 1, got {max_selected_melodic}.")
+    if max_selected_motor < 1:
+        raise ValueError(f"max_selected_motor must be >= 1, got {max_selected_motor}.")
+    if max_catalog_entries is not None and max_catalog_entries < 1:
+        raise ValueError(f"max_catalog_entries must be >= 1 or None, got {max_catalog_entries}.")
 
     # Unconditioned stream extraction: preferred_note_ids_by_event is strictly None!
     streams = extract_movement_voice_note_streams(score, preferred_note_ids_by_event=None)
@@ -691,29 +742,61 @@ def discover_seedless_motifs(
 
     selected_seedless_melodic: list[list[list[StreamNoteToken]]] = []
     retained_catalog_ledger: list[dict[str, Any]] = []
-    covered_seed_events: set[str] = set()
+    covered_seed_events_by_cand: list[tuple[str, set[str]]] = []
+    melodic_status_counts: dict[str, int] = {
+        "selected": 0,
+        "suppressed_by_overlap": 0,
+        "not_selected_due_to_limit": 0,
+        "other_explicitly_excluded": 0,
+    }
 
-    for rank_score, diat, _norm_d, occ_list in ranked_seedless_melodic:
+    for rank_idx, (rank_score, diat, _norm_d, occ_list) in enumerate(
+        ranked_seedless_melodic, start=1
+    ):
+        cand_id = f"cand.mel.{rank_idx:03d}"
         rep_eids = {t.event_id for t in occ_list[0]}
-        overlap_suppressed = len(rep_eids & covered_seed_events) >= max(2, len(rep_eids) // 2)
+        suppressor_id: str | None = None
+        for prev_cid, prev_eids in covered_seed_events_by_cand:
+            if len(rep_eids & prev_eids) >= max(2, len(rep_eids) // 2):
+                suppressor_id = prev_cid
+                break
+
+        if suppressor_id is not None:
+            sel_status = "suppressed_by_overlap"
+            sel_rationale = f"Representative span overlaps >=50% with higher-ranked selected candidate {suppressor_id}."
+            filter_counts["suppressed_overlapping_cluster_kept_in_ledger"] += 1
+        elif len(selected_seedless_melodic) < max_selected_melodic:
+            sel_status = "selected"
+            sel_rationale = (
+                f"Selected as representative melodic family #{len(selected_seedless_melodic) + 1} "
+                f"(rank #{rank_idx}, score={rank_score:.4f}, non-overlapping with prior selections)."
+            )
+            covered_seed_events_by_cand.append((cand_id, rep_eids))
+            selected_seedless_melodic.append(occ_list)
+        else:
+            sel_status = "not_selected_due_to_limit"
+            sel_rationale = (
+                f"Qualified non-overlapping candidate excluded solely by selection_limit_melodic={max_selected_melodic}."
+            )
+            filter_counts["not_selected_due_to_melodic_limit"] += 1
+
+        melodic_status_counts[sel_status] += 1
         retained_catalog_ledger.append(
             {
+                "candidate_id": cand_id,
+                "rank_position": rank_idx,
                 "length_notes": len(occ_list[0]),
                 "diatonic_intervals": list(diat),
                 "occurrence_count": len(occ_list),
                 "earliest_measure_mc": occ_list[0][0].measure_mc,
                 "earliest_stream": f"{occ_list[0][0].movement_id}:{occ_list[0][0].part_id}:S{occ_list[0][0].staff_number}V{occ_list[0][0].voice_id}",
                 "rank_score": round(rank_score, 4),
-                "suppressed_by_higher_rank_overlap": overlap_suppressed,
+                "selection_status": sel_status,
+                "selection_rationale": sel_rationale,
+                "suppressed_by_candidate_id": suppressor_id,
+                "suppressed_by_higher_rank_overlap": suppressor_id is not None,
             }
         )
-        if overlap_suppressed:
-            filter_counts["suppressed_overlapping_cluster_kept_in_ledger"] += 1
-            continue
-        covered_seed_events.update(rep_eids)
-        selected_seedless_melodic.append(occ_list)
-        if len(selected_seedless_melodic) >= 8:
-            break
 
     ranked_motors: list[tuple[int, tuple[int, ...], Fraction, list[list[StreamNoteToken]]]] = []
     for (m_diat, m_dur), m_occs in motor_clusters.items():
@@ -722,6 +805,58 @@ def discover_seedless_motifs(
         if len(distinct_bars) >= 3:
             ranked_motors.append((len(distinct_bars), m_diat, m_dur, sorted_m_occs))
     ranked_motors.sort(key=lambda x: (-len(x[1]), -x[0], _window_sort_key(x[3][0])))
+
+    selected_motors: list[tuple[int, tuple[int, ...], Fraction, list[list[StreamNoteToken]]]] = []
+    motor_catalog_ledger: list[dict[str, Any]] = []
+    covered_motor_events_by_cand: list[tuple[str, set[str]]] = []
+    motor_status_counts: dict[str, int] = {
+        "selected": 0,
+        "suppressed_by_overlap": 0,
+        "not_selected_due_to_limit": 0,
+        "other_explicitly_excluded": 0,
+    }
+    for m_rank_idx, (m_bars, m_diat, m_dur, m_occs) in enumerate(ranked_motors, start=1):
+        m_cid = f"cand.mot.{m_rank_idx:03d}"
+        m_rep_eids = {t.event_id for t in m_occs[0]}
+        m_sup_id: str | None = None
+        for prev_cid, prev_eids in covered_motor_events_by_cand:
+            if len(m_rep_eids & prev_eids) >= max(2, len(m_rep_eids) // 2):
+                m_sup_id = prev_cid
+                break
+        if m_sup_id is not None:
+            m_status = "suppressed_by_overlap"
+            m_rat = f"Motor candidate overlaps >=50% with higher-ranked selected motor {m_sup_id}."
+            filter_counts["suppressed_overlapping_motor_kept_in_ledger"] += 1
+        elif len(selected_motors) < max_selected_motor:
+            m_status = "selected"
+            m_rat = (
+                f"Selected as structural accompaniment motor #{len(selected_motors) + 1} "
+                f"(rank #{m_rank_idx}, distinct_bars={m_bars}, len={len(m_occs[0])})."
+            )
+            covered_motor_events_by_cand.append((m_cid, m_rep_eids))
+            selected_motors.append((m_bars, m_diat, m_dur, m_occs))
+        else:
+            m_status = "not_selected_due_to_limit"
+            m_rat = f"Qualified motor candidate excluded solely by selection_limit_motor={max_selected_motor}."
+            filter_counts["not_selected_due_to_motor_limit"] += 1
+
+        motor_status_counts[m_status] += 1
+        motor_catalog_ledger.append(
+            {
+                "candidate_id": m_cid,
+                "rank_position": m_rank_idx,
+                "length_notes": len(m_occs[0]),
+                "unit_duration_qn": RationalTime(m_dur).to_compact_str(),
+                "diatonic_intervals": list(m_diat),
+                "occurrence_count": len(m_occs),
+                "distinct_measures_count": m_bars,
+                "earliest_measure_mc": m_occs[0][0].measure_mc,
+                "earliest_stream": f"{m_occs[0][0].movement_id}:{m_occs[0][0].part_id}:S{m_occs[0][0].staff_number}V{m_occs[0][0].voice_id}",
+                "selection_status": m_status,
+                "selection_rationale": m_rat,
+                "suppressed_by_candidate_id": m_sup_id,
+            }
+        )
 
     used_mel_lengths = tuple(sorted({len(occs[0]) for occs in selected_seedless_melodic}))
     max_mel_dists = _precompute_max_kgram_null_distributions(
@@ -769,6 +904,10 @@ def discover_seedless_motifs(
             streams=streams,
             match_mode="exact_diatonic_and_rhythm",
             statistical_test_scope="exploratory_post_selection_adjusted",
+            discovery_mode="seedless",
+            evaluation_split=evaluation_split,
+            reference_conditioning="unconditioned",
+            max_stat_adjustment_scope="within_length_exploratory",
             candidate_pool_size=max(1, len(melodic_clusters)),
             is_motor_pattern=False,
             trials=null_trials,
@@ -815,8 +954,8 @@ def discover_seedless_motifs(
             )
         )
 
-    if ranked_motors:
-        _, mot_diat, mot_dur, mot_occs = ranked_motors[0]
+    if selected_motors:
+        _, mot_diat, mot_dur, mot_occs = selected_motors[0]
         earliest_mot = mot_occs[0]  # Chronologically earliest (e.g., mc=2 S2V1!)
         mot_chrom = _chromatic_intervals(earliest_mot)
         mot_durs = [t.duration_qn for t in earliest_mot]
@@ -893,6 +1032,10 @@ def discover_seedless_motifs(
             streams=streams,
             match_mode="exact_diatonic_and_rhythm",
             statistical_test_scope="exploratory_post_selection_adjusted",
+            discovery_mode="seedless",
+            evaluation_split=evaluation_split,
+            reference_conditioning="unconditioned",
+            max_stat_adjustment_scope="within_length_exploratory",
             candidate_pool_size=max(1, len(motor_clusters)),
             is_motor_pattern=True,
             trials=null_trials,
@@ -956,15 +1099,47 @@ def discover_seedless_motifs(
             )
         )
 
+    stored_melodic_catalog = (
+        retained_catalog_ledger[:max_catalog_entries]
+        if max_catalog_entries is not None
+        else retained_catalog_ledger
+    )
+    stored_motor_catalog = (
+        motor_catalog_ledger[:max_catalog_entries]
+        if max_catalog_entries is not None
+        else motor_catalog_ledger
+    )
+    mel_omitted = len(retained_catalog_ledger) - len(stored_melodic_catalog)
+    mot_omitted = len(motor_catalog_ledger) - len(stored_motor_catalog)
+
     ledger = {
         "mode": "seedless_only",
+        "evaluation_split": evaluation_split,
         "melodic_window_lengths": list(melodic_window_lengths),
         "motor_window_lengths": list(motor_window_lengths),
+        "selection_limit_melodic": max_selected_melodic,
+        "selection_limit_motor": max_selected_motor,
+        "catalog_storage_limit": max_catalog_entries,
         "total_melodic_windows_scanned": total_melodic_windows_scanned,
         "total_motor_windows_scanned": total_motor_windows_scanned,
         "raw_melodic_clusters_count": len(melodic_clusters),
         "raw_motor_clusters_count": len(motor_clusters),
         "qualified_melodic_clusters_count": len(ranked_seedless_melodic),
+        "melodic_selection_status_counts": melodic_status_counts,
+        "melodic_catalog_recorded_count": len(stored_melodic_catalog),
+        "melodic_catalog_truncated": mel_omitted > 0,
+        "melodic_catalog_omitted_count": mel_omitted,
+        "melodic_catalog_truncation_reason": (
+            f"catalog_storage_limit={max_catalog_entries}" if mel_omitted > 0 else None
+        ),
+        "qualified_motor_clusters_count": len(ranked_motors),
+        "motor_selection_status_counts": motor_status_counts,
+        "motor_catalog_recorded_count": len(stored_motor_catalog),
+        "motor_catalog_truncated": mot_omitted > 0,
+        "motor_catalog_omitted_count": mot_omitted,
+        "motor_catalog_truncation_reason": (
+            f"catalog_storage_limit={max_catalog_entries}" if mot_omitted > 0 else None
+        ),
         "selected_melodic_families_count": sum(
             1 for s in seedless_summaries if s.pattern_class == "thematic_melodic_kernel"
         ),
@@ -972,7 +1147,8 @@ def discover_seedless_motifs(
             1 for s in seedless_summaries if s.pattern_class == "structural_accompaniment_motor"
         ),
         "filter_rejection_counts": dict(sorted(filter_counts.items())),
-        "full_candidate_cluster_catalog": retained_catalog_ledger,
+        "full_candidate_cluster_catalog": stored_melodic_catalog,
+        "full_motor_candidate_catalog": stored_motor_catalog,
     }
     digest_payload = json.dumps(
         [m.model_dump(mode="json") for m in seedless_summaries],
@@ -1262,13 +1438,18 @@ def discover_and_trace_motifs(
                             sub_split_hits.append(w_sub)
                             full_covered_eids.update(t.event_id for t in w_sub)
 
-        # STAT-01: Null evaluation uses the EXACT SAME all_search_streams and tolerant_seed_similarity matcher!
+        # STAT-01 / R-04b: Null evaluation uses the EXACT SAME all_search_streams and tolerant_seed_similarity matcher,
+        # explicitly recording curated in_sample conditioning!
         null_eval = evaluate_pattern_against_null_models(
             target_diatonic_intervals=s_diat,
             target_durations=s_durs,
             streams=all_search_streams,
             match_mode="tolerant_seed_similarity",
             statistical_test_scope="pre_specified_seed_test",
+            discovery_mode="reconciliation" if mode == "reconciliation" else "curated",
+            evaluation_split="in_sample",
+            reference_conditioning="conditioned_on_curated_reference",
+            max_stat_adjustment_scope="none",
             candidate_pool_size=len(curated_seeds),
             is_motor_pattern=False,
             trials=null_trials,

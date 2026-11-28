@@ -401,7 +401,7 @@ class MotifLineageArtifact(MotifStrictModel):
         "unknown",
         "unfolded_verified",
     ] = "unknown"
-    active_repeat_volta_jump_count: int = Field(default=0, ge=0)
+    active_repeat_volta_jump_count: int | None = Field(default=None, ge=0)
     applicability_scope: dict[str, Any]
     seeds: list[MotifOccurrence] = Field(min_length=1)
     candidate_occurrences: list[MotifOccurrence] = Field(default_factory=list)
@@ -415,10 +415,24 @@ class MotifLineageArtifact(MotifStrictModel):
 
     @model_validator(mode="after")
     def _validate_scope_and_referential_integrity(self) -> MotifLineageArtifact:
-        if self.active_repeat_volta_jump_count != 0:
+        if self.repeat_verification_status == "contains_repeat" or (
+            self.active_repeat_volta_jump_count is not None
+            and self.active_repeat_volta_jump_count != 0
+        ):
             raise ValueError(
                 "MotifLineageArtifact refuses analysis on scores with active un-unfolded repeats/voltas/jumps."
             )
+        if self.repeat_verification_status == "unknown":
+            if self.active_repeat_volta_jump_count is not None:
+                raise ValueError(
+                    "MotifLineageArtifact with repeat_verification_status='unknown' must set "
+                    "active_repeat_volta_jump_count=None (never 0)."
+                )
+            if self.applicability_scope.get("long_range_performance_order_inferred") is True:
+                raise ValueError(
+                    "MotifLineageArtifact with repeat_verification_status='unknown' cannot claim "
+                    "long_range_performance_order_inferred=True."
+                )
         if self.applicability_scope.get("generalization_to_medtner_corpus_permitted") is not False:
             raise ValueError(
                 "Epistemic scope violation: MotifLineageArtifact must set "

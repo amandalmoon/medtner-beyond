@@ -908,6 +908,7 @@ def run_mb035b_bounded_holistic_analysis(
                     f"mc={det_sp.measure_mc_start} {det['staff_voice']})"
                 ),
                 provenance_source="automated_deterministic",
+                responsibility_kind="coordinate_fact",
                 analysis_status="hypothesis",
                 capability_basis="implemented_deterministic",
                 coordinate_spans=[det_sp],
@@ -954,6 +955,7 @@ def run_mb035b_bounded_holistic_analysis(
                     f"{rs['staff_voice_a']} <-> {rs['staff_voice_b']})"
                 ),
                 provenance_source="automated_deterministic",
+                responsibility_kind="coordinate_fact",
                 analysis_status="observed",
                 capability_basis="implemented_deterministic",
                 coordinate_spans=[rs_span],
@@ -1366,23 +1368,35 @@ def run_mb035b_bounded_holistic_analysis(
                 rationale="Triggered automatically by downstream sub-cell detachment / reciprocal stream role exchange.",
             ),
         )
-        # FIX-05: Deterministically re-verify ONLY automated_deterministic dependent nodes via explicit hash-bound resolution!
-        # Any project_curated_reference dependent nodes/deep_events/studies remain review_stale=True until human/curator review!
+        # FIX-05 / R-01: Re-validate ONLY automated_deterministic coordinate_fact dependent nodes
+        # against the actual CanonicalScore via coordinate_revalidation. Any computed_observation,
+        # interpretation, or creative_choice dependent entities remain review_stale=True (pending_reanalysis
+        # or stale) until genuine registered re-execution or curator/human review!
         if inv_rec is not None:
             node_by_id = {n.node_id: n for n in store.bundle.graph.nodes}
             for imp_nid in inv_rec.impacted_node_ids:
                 imp_node = node_by_id[imp_nid]
-                if imp_node.provenance_source == "automated_deterministic":
+                if (
+                    imp_node.provenance_source == "automated_deterministic"
+                    and imp_node.responsibility_kind == "coordinate_fact"
+                ):
                     store.resolve_stale_entity(
                         target_entity_kind="node",
                         target_entity_id=imp_nid,
                         invalidation_id=inv_rec.invalidation_id,
-                        resolution_method="deterministic_reexecution",
+                        resolution_method="coordinate_revalidation",
+                        reviewer_type="automated_verifier",
                         reviewer_id="pass7_deterministic_coordinate_verifier",
+                        score=score,
                         outcome_summary=(
-                            "Re-verified deterministic event/note coordinates against CanonicalScore after "
+                            "Re-validated event/note/time coordinates directly against CanonicalScore after "
                             "upstream motor agency annotation; coordinate facts remain invariant."
                         ),
+                    )
+                elif imp_node.provenance_source == "automated_deterministic":
+                    store.mark_pending_reanalysis(
+                        target_entity_kind="node",
+                        target_entity_id=imp_nid,
                     )
 
     updated_ledger = _build_pass_ledger(
@@ -1421,12 +1435,42 @@ def verify_work_analysis_bundle_integrity(
     *,
     expected_canonical_file_sha256: str | None = None,
     expected_canonical_semantic_digest: str | None = None,
+    expected_source_file_sha256: str | None = None,
     valid_claim_ids: set[str] | None = None,
     acquired_edition_ids: set[str] | None = None,
     require_zero_stale_for_gate: bool = False,
+    strict_gate_mode: bool = False,
 ) -> dict[str, Any]:
-    """Pass 7 bijective verifier catching missing/duplicate/relocated events & notes, span bounds, hash drift, and unreviewed stale clears (FIX-07)."""
-    # 1. Identity & cryptographic hash provenance checks
+    """Pass 7 bijective verifier catching missing/duplicate/relocated events & notes, span bounds, hash drift, and unreviewed stale clears (FIX-07, R-01, R-04d)."""
+    from medtner.analysis.memory import REGISTERED_REEXECUTION_FUNCTIONS
+    from medtner.analysis.models import compute_payload_digest
+    from medtner.corpus.pipeline import compute_canonical_semantic_digest
+
+    # 1. Identity & cryptographic hash provenance checks (R-04d strict boundary)
+    if strict_gate_mode:
+        if not expected_canonical_file_sha256:
+            raise ValueError("strict_gate_mode requires expected_canonical_file_sha256.")
+        if not expected_canonical_semantic_digest:
+            raise ValueError("strict_gate_mode requires expected_canonical_semantic_digest.")
+        if valid_claim_ids is None:
+            raise ValueError("strict_gate_mode requires valid_claim_ids from authoritative knowledge SSOT.")
+        if not bundle.is_synthetic_fixture:
+            if not bundle.source_file_sha256 or not score.source_file_sha256:
+                raise ValueError("strict_gate_mode requires non-null source_file_sha256 on real-work bundle and score.")
+            if expected_source_file_sha256 is not None and bundle.source_file_sha256 != expected_source_file_sha256:
+                raise ValueError(
+                    f"strict_gate_mode source_file_sha256 mismatch: bundle={bundle.source_file_sha256!r} != raw={expected_source_file_sha256!r}."
+                )
+        recomputed_sem = compute_canonical_semantic_digest(score)
+        if recomputed_sem != expected_canonical_semantic_digest:
+            raise ValueError(
+                f"strict_gate_mode semantic digest verification failed: recomputed {recomputed_sem!r} != expected {expected_canonical_semantic_digest!r}."
+            )
+        if bundle.canonical_semantic_digest != recomputed_sem:
+            raise ValueError(
+                f"strict_gate_mode bundle canonical_semantic_digest {bundle.canonical_semantic_digest!r} != recomputed {recomputed_sem!r}."
+            )
+
     if bundle.work_unit.parent_work_id != score.work_id:
         raise ValueError(
             f"Bundle work_id {bundle.work_unit.parent_work_id!r} != score.work_id {score.work_id!r}."
@@ -1751,72 +1795,110 @@ def verify_work_analysis_bundle_integrity(
         for sp in oq.coordinate_spans:
             _verify_span(sp, f"OpenQuestion {oq.question_id}")
 
-    # 5. FIX-05 Stale & Resolution Cryptographic Audit
+    # 5. FIX-05 / R-01 Stale & Resolution Cryptographic Audit
     # Every entity ever invalidated MUST either remain review_stale=True OR carry a valid StaleReviewResolutionRecord
-    # whose reviewed_upstream_digests match the CURRENT digests of its upstream ancestors!
+    # bound to the LATEST invalidation, ALL current upstream ancestor digests, current target post-review digest,
+    # and genuine execution/revalidation evidence!
     mem_helper = WorkMemoryStore(bundle)
     cur_node_map = {n.node_id: n for n in mem_helper.bundle.graph.nodes}
+    score_payload_digest = compute_payload_digest(score.model_dump(mode="json"))
     resolutions_by_target: dict[tuple[str, str], list[Any]] = defaultdict(list)
     for res in bundle.stale_review_resolutions:
         resolutions_by_target[(res.target_entity_kind, res.target_entity_id)].append(res)
 
-    invalidated_nodes = {
-        nid for inv in bundle.invalidation_history for nid in inv.impacted_node_ids
-    }
-    invalidated_deeps = {
-        did for inv in bundle.invalidation_history for did in inv.impacted_deep_event_ids
-    }
-    invalidated_studies = {
-        sid for inv in bundle.invalidation_history for sid in inv.impacted_choice_study_ids
-    }
+    latest_inv_by_target: dict[tuple[str, str], str] = {}
+    for inv in bundle.invalidation_history:
+        for nid in inv.impacted_node_ids:
+            latest_inv_by_target[("node", nid)] = inv.invalidation_id
+        for did in inv.impacted_deep_event_ids:
+            latest_inv_by_target[("deep_event", did)] = inv.invalidation_id
+        for sid in inv.impacted_choice_study_ids:
+            latest_inv_by_target[("choice_study", sid)] = inv.invalidation_id
 
-    for nid in sorted(invalidated_nodes):
-        n_obj = cur_node_map.get(nid)
-        if n_obj is None or n_obj.review_stale:
-            continue
-        res_list = resolutions_by_target.get(("node", nid), [])
+    def _audit_resolved_entity(
+        kind: Literal["node", "deep_event", "choice_study"],
+        eid: str,
+        entity: Any,
+        expected_up_digests: dict[str, str],
+    ) -> None:
+        res_list = resolutions_by_target.get((kind, eid), [])
         if not res_list:
             raise ValueError(
-                f"Unjustified stale clearance on node {nid!r}: review_stale=False without StaleReviewResolutionRecord!"
+                f"Unjustified stale clearance on {kind} {eid!r}: review_stale=False without StaleReviewResolutionRecord!"
             )
         latest_res = res_list[-1]
-        for up_id, recorded_dig in latest_res.reviewed_upstream_digests.items():
-            if up_id not in cur_node_map or cur_node_map[up_id].content_digest_sha256 != recorded_dig:
-                raise ValueError(
-                    f"Outdated stale resolution on node {nid!r}: upstream {up_id!r} changed after review!"
-                )
-
-    for did in sorted(invalidated_deeps):
-        d_obj = next((d for d in bundle.deep_event_analyses if d.record_id == did), None)
-        if d_obj is None or d_obj.review_stale:
-            continue
-        res_list = resolutions_by_target.get(("deep_event", did), [])
-        if not res_list:
+        expected_inv_id = latest_inv_by_target[(kind, eid)]
+        if latest_res.invalidation_id != expected_inv_id:
             raise ValueError(
-                f"Unjustified stale clearance on deep_event {did!r}: review_stale=False without StaleReviewResolutionRecord!"
+                f"Outdated stale resolution on {kind} {eid!r}: resolution references {latest_res.invalidation_id!r}, "
+                f"but latest invalidation is {expected_inv_id!r}!"
             )
-        latest_res = res_list[-1]
-        for up_id, recorded_dig in latest_res.reviewed_upstream_digests.items():
-            if up_id not in cur_node_map or cur_node_map[up_id].content_digest_sha256 != recorded_dig:
-                raise ValueError(
-                    f"Outdated stale resolution on deep_event {did!r}: upstream {up_id!r} changed after review!"
-                )
-
-    for sid in sorted(invalidated_studies):
-        s_obj = next((s for s in bundle.compositional_choice_studies if s.study_id == sid), None)
-        if s_obj is None or s_obj.review_stale:
-            continue
-        res_list = resolutions_by_target.get(("choice_study", sid), [])
-        if not res_list:
+        if latest_res.target_responsibility_kind != entity.responsibility_kind:
             raise ValueError(
-                f"Unjustified stale clearance on choice_study {sid!r}: review_stale=False without StaleReviewResolutionRecord!"
+                f"Responsibility kind mismatch on {kind} {eid!r}: resolution={latest_res.target_responsibility_kind!r} "
+                f"!= entity={entity.responsibility_kind!r}."
             )
-        latest_res = res_list[-1]
-        for up_id, recorded_dig in latest_res.reviewed_upstream_digests.items():
-            if up_id not in cur_node_map or cur_node_map[up_id].content_digest_sha256 != recorded_dig:
+        cur_target_digest = entity.compute_content_digest()
+        if latest_res.target_post_review_digest_sha256 != cur_target_digest:
+            raise ValueError(
+                f"Post-review tampering detected on {kind} {eid!r}: current content digest {cur_target_digest!r} "
+                f"!= reviewed post_review_digest {latest_res.target_post_review_digest_sha256!r}!"
+            )
+        if latest_res.reviewed_upstream_digests != expected_up_digests:
+            raise ValueError(
+                f"Outdated stale resolution on {kind} {eid!r}: upstream dependencies changed or missing after review!"
+            )
+        if latest_res.resolution_method == "coordinate_revalidation":
+            if latest_res.reexecution_score_digest_sha256 != score_payload_digest:
                 raise ValueError(
-                    f"Outdated stale resolution on choice_study {sid!r}: upstream {up_id!r} changed after review!"
+                    f"Outdated coordinate_revalidation on {kind} {eid!r}: score digest changed since revalidation!"
                 )
+        elif latest_res.resolution_method == "deterministic_reexecution":
+            fn_ref = latest_res.reexecution_function_ref
+            if not fn_ref or fn_ref not in REGISTERED_REEXECUTION_FUNCTIONS:
+                raise ValueError(
+                    f"Unregistered deterministic_reexecution function {fn_ref!r} on {kind} {eid!r}!"
+                )
+            spec = REGISTERED_REEXECUTION_FUNCTIONS[fn_ref]
+            if spec.allowed_responsibility_kind != entity.responsibility_kind:
+                raise ValueError(
+                    f"Function {fn_ref!r} responsibility {spec.allowed_responsibility_kind!r} != {entity.responsibility_kind!r}."
+                )
+            if latest_res.reexecution_score_digest_sha256 != score_payload_digest:
+                raise ValueError(
+                    f"Outdated deterministic_reexecution on {kind} {eid!r}: score digest changed since execution!"
+                )
+            if kind == "node" and latest_res.reexecution_output_payload:
+                for k_out, v_out in latest_res.reexecution_output_payload.items():
+                    if k_out.startswith("recomputed_") and entity.observed_facts.get(k_out) != v_out:
+                        raise ValueError(
+                            f"Re-execution output mismatch on node {eid!r}: observed_facts[{k_out!r}] != reexecution payload!"
+                        )
+
+    for (kind, eid) in sorted(latest_inv_by_target):
+        if kind == "node":
+            n_obj = cur_node_map.get(eid)
+            if n_obj is None or n_obj.review_stale:
+                continue
+            incoming_src = {e.source_node_id for e in bundle.graph.edges if e.target_node_id == eid}
+            exp_ups = mem_helper._compute_upstream_digests_for_node_ids(
+                sorted(set(n_obj.depends_on_node_ids) | set(n_obj.parent_node_ids) | incoming_src)
+            )
+            if not exp_ups:
+                exp_ups = {n_obj.node_id: n_obj.content_digest_sha256}
+            _audit_resolved_entity("node", eid, n_obj, exp_ups)
+        elif kind == "deep_event":
+            d_obj = next((d for d in bundle.deep_event_analyses if d.record_id == eid), None)
+            if d_obj is None or d_obj.review_stale:
+                continue
+            exp_ups = mem_helper._compute_upstream_digests_for_node_ids(list(d_obj.depends_on_node_ids))
+            _audit_resolved_entity("deep_event", eid, d_obj, exp_ups)
+        elif kind == "choice_study":
+            s_obj = next((s for s in bundle.compositional_choice_studies if s.study_id == eid), None)
+            if s_obj is None or s_obj.review_stale:
+                continue
+            exp_ups = mem_helper._compute_upstream_digests_for_node_ids(list(s_obj.depends_on_node_ids))
+            _audit_resolved_entity("choice_study", eid, s_obj, exp_ups)
 
     stale_node_ids = sorted(n.node_id for n in bundle.graph.nodes if n.review_stale)
     stale_deep_ids = sorted(d.record_id for d in bundle.deep_event_analyses if d.review_stale)

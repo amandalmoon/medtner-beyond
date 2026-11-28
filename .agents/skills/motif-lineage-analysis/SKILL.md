@@ -22,7 +22,7 @@ description: >-
 
 2. **Invoke module entrypoint directly via `medtner.motif.lineage`**:
    ```powershell
-   uv run --locked python -m medtner.motif.lineage analyze --canonical-score <CANONICAL_JSON> --benchmark <BENCHMARK_JSON> --output-json <LINEAGE_JSON>
+   uv run --locked python -m medtner.motif.cli analyze --canonical-score <CANONICAL_JSON> --benchmark <BENCHMARK_JSON> --output-json <LINEAGE_JSON>
    ```
 
 ## Validation

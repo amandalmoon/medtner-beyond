@@ -1,6 +1,6 @@
 # Medtner Beyond
 
-Evidence-driven computational musicology and composition research system (`v0.5.0`) studying Nikolai Medtner's compositional principles, musical philosophy, performance practice, and structural reasoning — aimed at transferring verified principles and explicitly separated creative hypotheses to new musical material (from *Skazka* miniatures to cyclic sonatas, Violin Concerto, and Symphony) without copying existing melodies.
+Evidence-driven computational musicology and composition research system (`v0.5.1`) studying Nikolai Medtner's compositional principles, musical philosophy, performance practice, and structural reasoning — aimed at transferring verified principles and explicitly separated creative hypotheses to new musical material (from *Skazka* miniatures to cyclic sonatas, Violin Concerto, and Symphony) without copying existing melodies.
 
 > **Current Verified Status**: See `docs/project_status_ledger.yaml` and `docs/masterplan_roadmap.md` for exact per-ticket implementation, verification scope, and deferred capabilities. `MB-001`–`MB-020` and `MB-035A` are implemented and regression-tested; `MB-035B` provides a **bounded real-score prototype** on `MEDTNER_OP26_NO1` (`ED_OP26_NO1_DCML_V2_3`), while domain-specific harmony/counterpoint/rhythm/form/expression/audio engines (`MB-040`–`MB-090`), `MB-035C`, and composition engines (`MC-01`–`MC-03`, `MB-100`–`MB-190`) remain planned.
 
@@ -11,7 +11,7 @@ Evidence-driven computational musicology and composition research system (`v0.5.
    - `data/raw/` holds immutable raw sources tracked in `data/raw/manifest.json` with SHA-256 verification.
    - `data/canonical/` is the single runtime path for normalized `CanonicalScore v1.2.0` JSON files regenerated from `data/raw/`.
    - `data/annotations/<WORK>__<EDITION>/reference_analysis.json` stores explicitly tagged `project_curated_reference` analyses separated from generic Python analysis code.
-   - `data/analyses/<WORK>__<EDITION>/work_analysis_bundle.json` stores deterministic `WorkAnalysisBundle v1.0.0` outputs with hash-bound stale dependency tracking.
+   - `data/analyses/<WORK>__<EDITION>/work_analysis_bundle.json` stores deterministic `WorkAnalysisBundle v1.1.0` outputs with execution-backed stale dependency tracking.
    - `data/registry/medtner_index.sqlite` is a read-only derived SQLite index verified against both `knowledge/` YAML and indexed JSON artifacts.
 2. **Public Checkout vs. Full Research Checkout (`DATA-01`)**
    - Seven non-redistributable local literature derivatives (`data/raw/literature/*`) are excluded from public Git checkouts.

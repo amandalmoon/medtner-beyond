@@ -649,7 +649,10 @@ def test_t11_selective_stale_resolution_forged_clear_rejection_and_second_edit_i
         target_entity_id=first_id,
         invalidation_id=inv_id,
         resolution_method="curator_reassessment",
+        reviewer_type="project_curator",
         reviewer_id="curator_1",
+        review_evidence_ref="review.op26n01.curator_note.001",
+        interpretation_unchanged_rationale="Checked motor agency revision against mc33..34 deep analysis; interpretation remains valid.",
         outcome_summary="Reviewed first item only.",
     )
     d_map = {d.record_id: d for d in store.bundle.deep_event_analyses}
@@ -662,7 +665,8 @@ def test_t11_selective_stale_resolution_forged_clear_rejection_and_second_edit_i
 
     # 2. Forging review_stale=False on second_id WITHOUT StaleReviewResolutionRecord MUST fail closed!
     forged_deeps = [
-        d.model_copy(update={"review_stale": False}) for d in store.bundle.deep_event_analyses
+        d.model_copy(update={"review_stale": False, "reanalysis_status": "current"})
+        for d in store.bundle.deep_event_analyses
     ]
     forged_bundle = store.bundle.model_copy(update={"deep_event_analyses": forged_deeps})
     with pytest.raises(ValueError, match="Unjustified stale clearance"):
@@ -681,7 +685,9 @@ def test_t11_selective_stale_resolution_forged_clear_rejection_and_second_edit_i
     assert {d.record_id: d.review_stale for d in store.bundle.deep_event_analyses}[first_id] is True
     # Attempting to flip first_id back to False while keeping only the old resolution record MUST fail closed!
     stale_bypass = [
-        d.model_copy(update={"review_stale": False}) if d.record_id == first_id else d
+        d.model_copy(update={"review_stale": False, "reanalysis_status": "current"})
+        if d.record_id == first_id
+        else d
         for d in store.bundle.deep_event_analyses
     ]
     with pytest.raises(ValueError, match="Outdated stale resolution"):

@@ -40,12 +40,32 @@
       "additionalProperties": false,
       "description": "Complete ledger of warnings, critical losses, pagination breaks, and pure graphical tags.",
       "properties": {
+        "active_repeat_volta_jump_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Repeat Volta Jump Count"
+        },
         "engraving_only_tag_counts": {
           "additionalProperties": {
             "type": "integer"
           },
           "title": "Engraving Only Tag Counts",
           "type": "object"
+        },
+        "inspected_movement_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Inspected Movement Ids",
+          "type": "array"
         },
         "issues": {
           "items": {
@@ -60,6 +80,11 @@
           },
           "title": "Layout Pagination Tag Counts",
           "type": "object"
+        },
+        "repeat_inspection_completed": {
+          "default": false,
+          "title": "Repeat Inspection Completed",
+          "type": "boolean"
         },
         "source_file_sha256": {
           "anyOf": [

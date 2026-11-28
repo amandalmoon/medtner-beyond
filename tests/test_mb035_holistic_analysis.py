@@ -65,7 +65,7 @@ from medtner.score.musicxml_io import (
 from medtner.score.roundtrip import compare_canonical_scores
 
 SYNTH_SHA = "a" * 64
-EXPECTED_OP26_V1_2_SHA256 = "aeabf21be06f6d314bc4553a87e2d27a174b4787b566156d0001315797fe5934"
+EXPECTED_OP26_V1_2_SHA256 = "cb782601f823ebe5f1d24108795dafc048bb521fcc29447f905915f15c0d2112"
 
 
 def ensure_op26n01_v1_2_canonical(
@@ -574,7 +574,10 @@ def test_op26n01_mb035b_real_holistic_vertical_slice_memory_and_annotated_musicx
                 target_entity_id=d.record_id,
                 invalidation_id=inv_id,
                 resolution_method="curator_reassessment",
+                reviewer_type="project_curator",
                 reviewer_id="curator_ref_check_v1",
+                review_evidence_ref=f"review.op26n01.{d.record_id}",
+                interpretation_unchanged_rationale="Checked Pass 6 motor agency note against curated deep analysis; interpretation remains consistent.",
                 outcome_summary="Verified reference deep analysis remains consistent with Pass 6 motor agency note.",
             )
     for s in list(store.bundle.compositional_choice_studies):
@@ -584,7 +587,10 @@ def test_op26n01_mb035b_real_holistic_vertical_slice_memory_and_annotated_musicx
                 target_entity_id=s.study_id,
                 invalidation_id=inv_id,
                 resolution_method="curator_reassessment",
+                reviewer_type="project_curator",
                 reviewer_id="curator_ref_check_v1",
+                review_evidence_ref=f"review.op26n01.{s.study_id}",
+                interpretation_unchanged_rationale="Checked Pass 6 motor agency note against curated choice study; study remains consistent.",
                 outcome_summary="Verified choice study remains consistent with Pass 6 motor agency note.",
             )
 

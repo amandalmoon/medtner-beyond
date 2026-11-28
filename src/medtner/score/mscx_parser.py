@@ -1655,9 +1655,20 @@ def parse_mscx_to_canonical(
                 )
             )
 
+    repeat_issue_count = sum(
+        1
+        for iss in issues
+        if any(
+            tok in iss.code.lower() or tok in iss.element_tag.lower()
+            for tok in ("repeat", "volta", "jump", "marker", "coda", "segno", "dacapo", "dalsegno")
+        )
+    )
     diagnostics = ConversionDiagnostics(
         source_format="mscx",
         source_file_sha256=source_sha256,
+        repeat_inspection_completed=True,
+        inspected_movement_ids=[movement_id],
+        active_repeat_volta_jump_count=repeat_issue_count,
         issues=issues,
         layout_pagination_tag_counts=dict(sorted(pagination_counts.items())),
         engraving_only_tag_counts=dict(sorted(engraving_counts.items())),

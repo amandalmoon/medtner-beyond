@@ -2107,9 +2107,20 @@ def parse_musicxml_to_canonical(
 
     measures_out = _link_tied_note_ids(measures_out)
 
+    repeat_issue_count = sum(
+        1
+        for iss in issues
+        if any(
+            tok in iss.code.lower() or tok in iss.element_tag.lower()
+            for tok in ("repeat", "volta", "jump", "marker", "ending", "coda", "segno")
+        )
+    )
     diagnostics = ConversionDiagnostics(
         source_format="musicxml",
         source_file_sha256=resolved_source_sha,
+        repeat_inspection_completed=True,
+        inspected_movement_ids=[resolved_mov_id],
+        active_repeat_volta_jump_count=repeat_issue_count,
         issues=issues,
         engraving_only_tag_counts=dict(sorted(engraving_counts.items())),
     )
@@ -2213,7 +2224,31 @@ def parse_musicxml_movements_to_canonical(
         if mov.movement_number != idx:
             mov = mov.model_copy(update={"movement_number": idx})
         combined_movements.append(mov)
-    return head.model_copy(update={"movements": combined_movements})
+    all_diags = [ps.diagnostics for ps in parsed_scores]
+    merged_diag = head.diagnostics
+    if all(d is not None for d in all_diags):
+        merged_issues = [iss for d in all_diags if d is not None for iss in d.issues]
+        merged_inspected = list(
+            dict.fromkeys(
+                mid for d in all_diags if d is not None for mid in d.inspected_movement_ids
+            )
+        )
+        all_inspected_flag = all(d.repeat_inspection_completed for d in all_diags if d is not None)
+        merged_rep_cnt = (
+            sum(d.active_repeat_volta_jump_count for d in all_diags if d is not None and d.active_repeat_volta_jump_count is not None)
+            if all(d is not None and d.active_repeat_volta_jump_count is not None for d in all_diags)
+            else None
+        )
+        merged_diag = ConversionDiagnostics(
+            source_format=head.diagnostics.source_format if head.diagnostics else "musicxml",
+            source_file_sha256=head.source_file_sha256,
+            repeat_inspection_completed=all_inspected_flag,
+            inspected_movement_ids=merged_inspected,
+            active_repeat_volta_jump_count=merged_rep_cnt,
+            issues=merged_issues,
+            engraving_only_tag_counts=head.diagnostics.engraving_only_tag_counts if head.diagnostics else {},
+        )
+    return head.model_copy(update={"movements": combined_movements, "diagnostics": merged_diag})
 
 
 def _active_ottava_shift(

@@ -132,6 +132,44 @@ ObservableVoiceRole = Literal[
     "scale_or_arpeggio_dissolution",
 ]
 
+EntityResponsibilityKind = Literal[
+    "coordinate_fact",
+    "computed_observation",
+    "interpretation",
+    "creative_choice",
+]
+
+ReviewerType = Literal[
+    "automated_verifier",
+    "project_curator",
+    "independent_human_reviewer",
+]
+
+ReanalysisStatus = Literal[
+    "current",
+    "stale",
+    "pending_reanalysis",
+]
+
+
+def _validate_stale_reanalysis_invariant(
+    *,
+    entity_label: str,
+    review_stale: bool,
+    reanalysis_status: ReanalysisStatus,
+) -> None:
+    """Enforce the 6-state review_stale / reanalysis_status truth table (R-01)."""
+    if not review_stale and reanalysis_status != "current":
+        raise ValueError(
+            f"State invariant violation on {entity_label}: review_stale=False forbids "
+            f"reanalysis_status={reanalysis_status!r} (must be 'current')."
+        )
+    if review_stale and reanalysis_status == "current":
+        raise ValueError(
+            f"State invariant violation on {entity_label}: review_stale=True forbids "
+            "reanalysis_status='current' (must be 'stale' or 'pending_reanalysis')."
+        )
+
 
 class AnalysisStrictModel(BaseModel):
     """Strict immutable base model for multi-layer work analysis structures."""
@@ -292,6 +330,7 @@ class AnalyticalNode(AnalysisStrictModel):
     domain: str = Field(min_length=1)
     label: str = Field(min_length=1)
     provenance_source: ProvenanceSource = "automated_deterministic"
+    responsibility_kind: EntityResponsibilityKind = "computed_observation"
     analysis_status: AnalysisStatus
     capability_basis: CapabilityStatus = "implemented_deterministic"
     coordinate_spans: list[ScoreCoordinateSpan] = Field(min_length=1)
@@ -304,7 +343,17 @@ class AnalyticalNode(AnalysisStrictModel):
     retrospective_revisions: list[RetrospectiveRevisionEntry] = Field(default_factory=list)
     content_digest_sha256: str = Field(default="", pattern=r"^([a-f0-9]{64})?$")
     review_stale: bool = False
+    reanalysis_status: ReanalysisStatus = "current"
     last_reviewed_upstream_digests: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _validate_node_state_invariants(self) -> AnalyticalNode:
+        _validate_stale_reanalysis_invariant(
+            entity_label=f"AnalyticalNode {self.node_id!r}",
+            review_stale=self.review_stale,
+            reanalysis_status=self.reanalysis_status,
+        )
+        return self
 
     @property
     def covered_work_ids(self) -> list[str]:
@@ -314,16 +363,21 @@ class AnalyticalNode(AnalysisStrictModel):
     def covered_movement_ids(self) -> list[str]:
         return list(dict.fromkeys(sp.movement_id for sp in self.coordinate_spans))
 
-    def with_computed_digest(self) -> AnalyticalNode:
+    def compute_content_digest(self) -> str:
+        """Compute deterministic content digest strictly excluding management/review state fields (R-01)."""
         payload = self.model_dump(
             mode="json",
             exclude={
                 "content_digest_sha256",
                 "review_stale",
+                "reanalysis_status",
                 "last_reviewed_upstream_digests",
             },
         )
-        return self.model_copy(update={"content_digest_sha256": compute_payload_digest(payload)})
+        return compute_payload_digest(payload)
+
+    def with_computed_digest(self) -> AnalyticalNode:
+        return self.model_copy(update={"content_digest_sha256": self.compute_content_digest()})
 
 
 class LayerRelationEdge(AnalysisStrictModel):
@@ -390,20 +444,126 @@ class DependencyInvalidationRecord(AnalysisStrictModel):
 
 
 class StaleReviewResolutionRecord(AnalysisStrictModel):
-    """Explicit, hash-bound re-evaluation record required to clear review_stale on an impacted entity (FIX-05)."""
+    """Explicit, hash-bound re-evaluation record required to clear review_stale on an impacted entity (FIX-05, R-01)."""
 
     resolution_id: str = Field(pattern=ID_PATTERN)
     invalidation_id: str = Field(pattern=ID_PATTERN)
     target_entity_kind: Literal["node", "deep_event", "choice_study"]
     target_entity_id: str = Field(pattern=ID_PATTERN)
+    target_responsibility_kind: EntityResponsibilityKind
+    target_pre_review_digest_sha256: str = Field(pattern=SHA256_PATTERN)
+    target_post_review_digest_sha256: str = Field(pattern=SHA256_PATTERN)
     reviewed_upstream_digests: dict[str, str] = Field(min_length=1)
     resolution_method: Literal[
+        "coordinate_revalidation",
         "deterministic_reexecution",
         "curator_reassessment",
         "independent_human_review",
     ]
+    reviewer_type: ReviewerType
     reviewer_id: str = Field(min_length=1)
+    reexecution_function_ref: str | None = None
+    reexecution_engine_version: str | None = None
+    reexecution_input_digest_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    reexecution_score_digest_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    reexecution_config_digest_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    reexecution_output_digest_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    reexecution_output_payload: dict[str, Any] | None = None
+    coordinate_revalidation_verified_spans: int | None = Field(default=None, ge=1)
+    review_evidence_ref: str | None = None
+    interpretation_unchanged_rationale: str | None = None
     outcome_summary: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _validate_resolution_evidence_and_responsibility(self) -> StaleReviewResolutionRecord:
+        if self.resolution_method == "coordinate_revalidation":
+            if self.target_responsibility_kind != "coordinate_fact":
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: coordinate_revalidation is permitted ONLY for "
+                    f"target_responsibility_kind='coordinate_fact', got {self.target_responsibility_kind!r}."
+                )
+            if self.reviewer_type != "automated_verifier":
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: coordinate_revalidation requires reviewer_type='automated_verifier'."
+                )
+            if not self.coordinate_revalidation_verified_spans or not self.reexecution_score_digest_sha256:
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: coordinate_revalidation requires verified span count "
+                    "and reexecution_score_digest_sha256 against CanonicalScore."
+                )
+
+        elif self.resolution_method == "deterministic_reexecution":
+            if self.target_responsibility_kind != "computed_observation":
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: deterministic_reexecution is permitted ONLY for "
+                    f"target_responsibility_kind='computed_observation', got {self.target_responsibility_kind!r}."
+                )
+            if self.reviewer_type != "automated_verifier":
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: deterministic_reexecution requires reviewer_type='automated_verifier'."
+                )
+            missing = [
+                fld
+                for fld in (
+                    "reexecution_function_ref",
+                    "reexecution_engine_version",
+                    "reexecution_input_digest_sha256",
+                    "reexecution_score_digest_sha256",
+                    "reexecution_config_digest_sha256",
+                    "reexecution_output_digest_sha256",
+                )
+                if not getattr(self, fld)
+            ]
+            if missing or self.reexecution_output_payload is None:
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: deterministic_reexecution requires real execution "
+                    f"evidence fields {missing} and non-null reexecution_output_payload."
+                )
+            recomputed = compute_payload_digest(self.reexecution_output_payload)
+            if recomputed != self.reexecution_output_digest_sha256:
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: reexecution_output_digest_sha256 "
+                    f"({self.reexecution_output_digest_sha256}) != recomputed payload digest ({recomputed})."
+                )
+
+        elif self.resolution_method == "curator_reassessment":
+            if self.reviewer_type != "project_curator":
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: curator_reassessment requires reviewer_type='project_curator'."
+                )
+            if not self.review_evidence_ref or not self.review_evidence_ref.strip():
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: curator_reassessment requires non-empty review_evidence_ref."
+                )
+
+        elif self.resolution_method == "independent_human_review":
+            if self.reviewer_type != "independent_human_reviewer":
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: independent_human_review requires "
+                    "reviewer_type='independent_human_reviewer'."
+                )
+            if not self.review_evidence_ref or not self.review_evidence_ref.strip():
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: independent_human_review requires non-empty review_evidence_ref."
+                )
+            lower_id = self.reviewer_id.lower()
+            forbidden_ai_tokens = ("llm", "agent", "auto", "bot", "gpt", "gemini", "claude")
+            if any(tok in lower_id for tok in forbidden_ai_tokens):
+                raise ValueError(
+                    f"Resolution {self.resolution_id!r}: reviewer_id {self.reviewer_id!r} cannot be recorded "
+                    "as independent_human_review (automated/LLM self-review is not independent human review)."
+                )
+
+        if (
+            self.target_responsibility_kind in ("interpretation", "creative_choice")
+            and self.target_pre_review_digest_sha256 == self.target_post_review_digest_sha256
+            and not (self.interpretation_unchanged_rationale and self.interpretation_unchanged_rationale.strip())
+        ):
+            raise ValueError(
+                f"Resolution {self.resolution_id!r}: unchanged digest on {self.target_responsibility_kind!r} "
+                "requires explicit interpretation_unchanged_rationale (matching digest alone does not prove review)."
+            )
+        return self
 
 
 class MultiLayerAnalysisGraph(AnalysisStrictModel):
@@ -508,6 +668,7 @@ class EventDeepAnalysisRecord(AnalysisStrictModel):
     record_id: str = Field(pattern=ID_PATTERN)
     title: str = Field(min_length=1)
     provenance_source: ProvenanceSource = "project_curated_reference"
+    responsibility_kind: EntityResponsibilityKind = "interpretation"
     coordinate_spans: list[ScoreCoordinateSpan] = Field(min_length=1)
     depends_on_node_ids: list[str] = Field(default_factory=list)
     q1_what_happens_in_score_fact: str = Field(min_length=1)
@@ -527,7 +688,25 @@ class EventDeepAnalysisRecord(AnalysisStrictModel):
     q10_transferable_principle_candidate: str = Field(min_length=1)
     unimplemented_domains_disclosed: list[str] = Field(default_factory=list)
     review_stale: bool = False
+    reanalysis_status: ReanalysisStatus = "current"
     last_reviewed_upstream_digests: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _validate_deep_state_invariants(self) -> EventDeepAnalysisRecord:
+        _validate_stale_reanalysis_invariant(
+            entity_label=f"EventDeepAnalysisRecord {self.record_id!r}",
+            review_stale=self.review_stale,
+            reanalysis_status=self.reanalysis_status,
+        )
+        return self
+
+    def compute_content_digest(self) -> str:
+        """Compute deterministic content digest strictly excluding management/review state fields (R-01)."""
+        payload = self.model_dump(
+            mode="json",
+            exclude={"review_stale", "reanalysis_status", "last_reviewed_upstream_digests"},
+        )
+        return compute_payload_digest(payload)
 
 
 class CounterfactualAlternative(AnalysisStrictModel):
@@ -552,6 +731,7 @@ class CompositionalChoiceStudy(AnalysisStrictModel):
 
     study_id: str = Field(pattern=ID_PATTERN)
     provenance_source: ProvenanceSource = "project_curated_reference"
+    responsibility_kind: EntityResponsibilityKind = "creative_choice"
     coordinate_spans: list[ScoreCoordinateSpan] = Field(min_length=1)
     depends_on_node_ids: list[str] = Field(default_factory=list)
     contextual_musical_problem: str = Field(min_length=1)
@@ -560,7 +740,25 @@ class CompositionalChoiceStudy(AnalysisStrictModel):
     counterfactual_alternatives: list[CounterfactualAlternative] = Field(min_length=1)
     claims_private_composer_intent: Literal[False] = False
     review_stale: bool = False
+    reanalysis_status: ReanalysisStatus = "current"
     last_reviewed_upstream_digests: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _validate_study_state_invariants(self) -> CompositionalChoiceStudy:
+        _validate_stale_reanalysis_invariant(
+            entity_label=f"CompositionalChoiceStudy {self.study_id!r}",
+            review_stale=self.review_stale,
+            reanalysis_status=self.reanalysis_status,
+        )
+        return self
+
+    def compute_content_digest(self) -> str:
+        """Compute deterministic content digest strictly excluding management/review state fields (R-01)."""
+        payload = self.model_dump(
+            mode="json",
+            exclude={"review_stale", "reanalysis_status", "last_reviewed_upstream_digests"},
+        )
+        return compute_payload_digest(payload)
 
 
 class CreativeExplorationHypothesis(AnalysisStrictModel):
@@ -612,7 +810,7 @@ class OpenQuestionRecord(AnalysisStrictModel):
 
 
 class NullModelEvaluationSummary(AnalysisStrictModel):
-    """Symmetric, reproducible Monte Carlo null-model evaluation with post-selection bias accounting (STAT-01..06)."""
+    """Symmetric, reproducible Monte Carlo null-model evaluation with post-selection bias accounting (STAT-01..06, R-04b)."""
 
     match_mode: Literal["exact_diatonic_and_rhythm", "tolerant_seed_similarity"]
     statistical_test_scope: Literal[
@@ -620,6 +818,14 @@ class NullModelEvaluationSummary(AnalysisStrictModel):
         "pre_specified_seed_test",
         "insufficient_stream_length",
     ]
+    discovery_mode: Literal["seedless", "curated", "reconciliation"] = "seedless"
+    evaluation_split: Literal["in_sample", "development", "held_out"] = "development"
+    reference_conditioning: Literal["unconditioned", "conditioned_on_curated_reference"] = (
+        "unconditioned"
+    )
+    max_stat_adjustment_scope: Literal[
+        "within_length_exploratory", "cross_length_exploratory", "none"
+    ] = "within_length_exploratory"
     trials: int = Field(ge=1)
     rng_seed_hex: str = Field(min_length=8)
     observed_non_overlapping_count: int = Field(ge=0)
@@ -637,6 +843,7 @@ class NullModelEvaluationSummary(AnalysisStrictModel):
     familywise_max_stat_p_value: float | None = Field(default=None, gt=0.0, le=1.0)
     preserved_properties: list[str] = Field(default_factory=list)
     destroyed_properties: list[str] = Field(default_factory=list)
+    observed_vs_null_aggregation_notes: list[str] = Field(default_factory=list)
 
 
 class DiscoveredMotifSummary(AnalysisStrictModel):

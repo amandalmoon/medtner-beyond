@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -10,7 +12,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from medtner import (
     CANONICAL_SCORE_SCHEMA_VERSION,
@@ -357,7 +359,16 @@ def _collect_roundtrip_and_oracle_summaries(paths: ProjectPaths) -> dict[str, An
     }
 
 
-GATE_PROFILE_SCHEMA_VERSION = "1.0.0"
+GATE_PROFILE_SCHEMA_VERSION = "1.1.0"
+
+CheckStatus = Literal["pass", "fail", "skip", "not_run", "not_applicable", "blocked"]
+
+NEXT_S4R_REQUIRED_TEST_NODE_IDS: list[str] = [
+    "tests/test_s4r_next01_next04.py::test_next01_r01_execution_backed_stale_resolution_and_state_invariants",
+    "tests/test_s4r_next01_next04.py::test_next02_r02_test_manifest_gate_and_full_semantic_diff",
+    "tests/test_s4r_next01_next04.py::test_next03_r03_schema_compatibility_legacy_migration_and_doc_sync",
+    "tests/test_s4r_next01_next04.py::test_next04_r04_catalog_invariants_null_scope_repeats_and_strict_gate",
+]
 
 TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
     "MB-001": {
@@ -370,6 +381,7 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "derived_sqlite_index_sync",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [],
         "description": "Repository bootstrap, raw immutability, SSOT->SQLite sync, and synthetic isolation.",
     },
     "MB-002": {
@@ -380,6 +392,7 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "score_roundtrip_evidence_verified",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [],
         "description": "Symbolic score vertical slice and 13-dimension round-trip equivalence.",
     },
     "MB-002.1": {
@@ -391,6 +404,7 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "score_roundtrip_evidence_verified",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [],
         "description": "Targeted hardening (Ottava 26/26, beams, stems, hairpins, XSD 4.0, ms3 oracle).",
     },
     "MB-003": {
@@ -401,6 +415,7 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "motif_prototype_evidence_verified",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [],
         "description": "Curated motif lineage prototype, false-positive ledger, and DAG verification.",
     },
     "MB-010": {
@@ -412,6 +427,7 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "philosophy_full_local_quotes_verified",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [],
         "description": "Full verbatim primary-quote, scan, and Russian term verification (requires local restricted literature).",
     },
     "MB-010.1": {
@@ -423,6 +439,7 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "philosophy_full_local_quotes_verified",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [],
         "description": "10-point philosophy hardening and rendering timing drift registry.",
     },
     "MB-020": {
@@ -434,6 +451,7 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "derived_sqlite_index_sync",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [],
         "description": "Complete 105-entity work & 16-edition catalogue reconciliation.",
     },
     "MB-035A": {
@@ -448,6 +466,10 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "analysis_engine_generic_independence",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [
+            "tests/test_mb035_audit_spec_t01_t19.py::test_t11_selective_stale_resolution_forged_clear_rejection_and_second_edit_invalidation",
+            *NEXT_S4R_REQUIRED_TEST_NODE_IDS,
+        ],
         "description": "Expressive MultiLayerAnalysisGraph, WorkMemoryStore, multi-movement fixes, and schema/index freshness.",
     },
     "MB-035B": {
@@ -461,9 +483,17 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "package_and_lock_version_sync",
             "analysis_engine_generic_independence",
             "mb035b_bundle_bijective_and_hash_audit",
+            "mb035b_bundle_semantic_regeneration_match",
             "pytest_suite_green",
         ],
-        "description": "Bounded real-score Op. 26 No. 1 slice with bijective event/hash audit, separated reference annotation, and symmetric null models.",
+        "required_pytest_node_ids": [
+            "tests/test_mb035_audit_spec_t01_t19.py::test_t05_t06_t07_t08_reference_independence_seedless_invariance_and_epistemic_guards",
+            "tests/test_mb035_audit_spec_t01_t19.py::test_t09_t10_symmetric_null_models_and_one_to_one_benchmark_matching",
+            "tests/test_mb035_audit_spec_t01_t19.py::test_t11_selective_stale_resolution_forged_clear_rejection_and_second_edit_invalidation",
+            "tests/test_mb035_audit_spec_t01_t19.py::test_t12_t13_t16_t17_t18_t19_gates_index_freshness_safety_and_version_sync",
+            *NEXT_S4R_REQUIRED_TEST_NODE_IDS,
+        ],
+        "description": "Bounded real-score Op. 26 No. 1 slice with bijective event/hash audit, full semantic regeneration match, separated reference annotation, and symmetric null models.",
     },
     "MB-035C": {
         "required_checks": [
@@ -471,9 +501,203 @@ TICKET_GATE_PROFILES: dict[str, dict[str, Any]] = {
             "mb035c_all_domain_engines_implemented",
             "pytest_suite_green",
         ],
+        "required_pytest_node_ids": [],
         "description": "Full 8-Pass integrated multi-work analysis after MB-040..MB-090 land.",
     },
 }
+
+
+def compare_work_analysis_bundles_semantically(
+    committed: Any,
+    regenerated: Any,
+) -> dict[str, Any]:
+    """Compare ALL 10 deterministic semantic domains between committed and regenerated WorkAnalysisBundle (R-02 §3)."""
+    c_dump = committed.model_dump(mode="json")
+    r_dump = regenerated.model_dump(mode="json")
+
+    domain_field_groups: dict[str, list[str]] = {
+        "analysis_inputs": [
+            "schema_version",
+            "gate_level",
+            "bundle_id",
+            "work_unit",
+            "is_synthetic_fixture",
+            "source_file_sha256",
+            "canonical_score_sha256",
+            "canonical_semantic_digest",
+            "analysis_config",
+        ],
+        "graph_nodes": ["graph.nodes"],
+        "graph_edges": ["graph.edges", "graph.edition_correspondences"],
+        "discovered_motifs": ["discovered_motifs", "co_occurrences"],
+        "search_catalog": ["motif_search_ledger"],
+        "statistical_results": ["discovered_motifs.null_evaluation"],
+        "whole_work_survey": ["measure_voice_survey"],
+        "review_and_invalidation": ["invalidation_history", "stale_review_resolutions"],
+        "analysis_coverage": ["capability_manifest", "pass_ledger", "completion_matrix"],
+        "reference_annotations": [
+            "reference_annotation_mode",
+            "reference_comparison_summary",
+            "deep_event_analyses",
+            "compositional_choice_studies",
+            "creative_hypotheses",
+            "competing_interpretations",
+            "open_questions",
+        ],
+    }
+
+    def _extract_key(doc: dict[str, Any], key_path: str) -> Any:
+        if key_path == "graph.nodes":
+            return doc.get("graph", {}).get("nodes", [])
+        if key_path == "graph.edges":
+            return doc.get("graph", {}).get("edges", [])
+        if key_path == "graph.edition_correspondences":
+            return doc.get("graph", {}).get("edition_correspondences", [])
+        if key_path == "discovered_motifs.null_evaluation":
+            return [
+                (m.get("family_id"), m.get("null_evaluation"))
+                for m in doc.get("discovered_motifs", [])
+            ]
+        return doc.get(key_path)
+
+    mismatched_domains: list[str] = []
+    domain_digests: dict[str, dict[str, Any]] = {}
+    for dom_name, keys in domain_field_groups.items():
+        c_slice = {k: _extract_key(c_dump, k) for k in keys}
+        r_slice = {k: _extract_key(r_dump, k) for k in keys}
+        c_ser = serialize_canonical_json(c_slice)
+        r_ser = serialize_canonical_json(r_slice)
+        c_sha = hashlib.sha256(c_ser.encode("utf-8")).hexdigest()
+        r_sha = hashlib.sha256(r_ser.encode("utf-8")).hexdigest()
+        matched = c_sha == r_sha
+        if not matched:
+            mismatched_domains.append(dom_name)
+        domain_digests[dom_name] = {
+            "matched": matched,
+            "committed_sha256": c_sha,
+            "regenerated_sha256": r_sha,
+        }
+
+    return {
+        "passed": len(mismatched_domains) == 0,
+        "mismatched_domains": mismatched_domains,
+        "excluded_non_semantic_fields": ["audit_summary"],
+        "exclusion_rationale": "audit_summary is independently recomputed by live Pass 7 verifier.",
+        "domain_comparisons": domain_digests,
+    }
+
+
+def verify_test_execution_evidence(
+    *,
+    junit_xml_path: Path,
+    manifest_path: Path,
+    paths: ProjectPaths,
+    required_node_ids: list[str],
+    expected_commit_sha: str | None = None,
+) -> dict[str, Any]:
+    """Cryptographically bind JUnit XML + TestExecutionManifest to HEAD, tracked sources, uv.lock, OS, CI run, and required node IDs (R-02)."""
+    import xml.etree.ElementTree as ET
+    from medtner.evaluation.test_runner import (
+        compute_tracked_source_digest,
+        get_git_commit_and_clean_state,
+    )
+
+    errors: list[str] = []
+    if not junit_xml_path.is_file():
+        return {"passed": False, "errors": [f"Missing JUnit XML: {junit_xml_path}"]}
+    if not manifest_path.is_file():
+        return {"passed": False, "errors": [f"Missing TestExecutionManifest: {manifest_path}"]}
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    actual_junit_sha, _ = compute_file_sha256(junit_xml_path)
+    if manifest.get("junit_xml_sha256") != actual_junit_sha:
+        errors.append(
+            f"JUnit XML SHA-256 mismatch: manifest={manifest.get('junit_xml_sha256')} != actual={actual_junit_sha}"
+        )
+
+    head_sha, _ = get_git_commit_and_clean_state(paths.root)
+    target_commit = expected_commit_sha or head_sha
+    if target_commit and manifest.get("commit_sha") != target_commit:
+        errors.append(
+            f"Commit SHA mismatch: manifest={manifest.get('commit_sha')} != expected={target_commit}"
+        )
+    ci_sha = os.environ.get("GITHUB_SHA")
+    if ci_sha and manifest.get("commit_sha") != ci_sha:
+        errors.append(f"CI GITHUB_SHA mismatch: manifest={manifest.get('commit_sha')} != GITHUB_SHA={ci_sha}")
+
+    actual_src_digest = compute_tracked_source_digest(paths.root)
+    if manifest.get("tracked_source_digest_sha256") != actual_src_digest:
+        errors.append(
+            f"Tracked source digest mismatch: manifest={manifest.get('tracked_source_digest_sha256')} != actual={actual_src_digest}"
+        )
+
+    uv_lock_path = paths.root / "uv.lock"
+    if uv_lock_path.is_file():
+        actual_lock_sha, _ = compute_file_sha256(uv_lock_path)
+        if manifest.get("lockfile_sha256") != actual_lock_sha:
+            errors.append(
+                f"uv.lock SHA-256 mismatch: manifest={manifest.get('lockfile_sha256')} != actual={actual_lock_sha}"
+            )
+
+    if manifest.get("operating_system") != platform.system():
+        errors.append(
+            f"OS mismatch: manifest={manifest.get('operating_system')} != current={platform.system()}"
+        )
+
+    is_ci = os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+    if is_ci:
+        for env_key, man_key in (
+            ("GITHUB_RUN_ID", "ci_run_id"),
+            ("GITHUB_JOB", "ci_job_id"),
+            ("GITHUB_RUN_ATTEMPT", "ci_run_attempt"),
+        ):
+            cur_v = os.environ.get(env_key)
+            if cur_v and manifest.get(man_key) != cur_v:
+                errors.append(f"CI {env_key} mismatch: manifest={manifest.get(man_key)} != current={cur_v}")
+
+    if manifest.get("test_exit_code") != 0:
+        errors.append(f"Non-zero test_exit_code in manifest: {manifest.get('test_exit_code')}")
+
+    # Parse JUnit XML to verify 0 failures / 0 errors
+    junit_failures = 0
+    junit_errors = 0
+    junit_tests = 0
+    try:
+        root = ET.parse(junit_xml_path).getroot()
+        suites = [root] if root.tag == "testsuite" else root.findall(".//testsuite")
+        for s in suites:
+            junit_tests += int(s.attrib.get("tests", 0))
+            junit_failures += int(s.attrib.get("failures", 0))
+            junit_errors += int(s.attrib.get("errors", 0))
+        if junit_failures > 0 or junit_errors > 0 or junit_tests == 0:
+            errors.append(
+                f"JUnit XML reported tests={junit_tests}, failures={junit_failures}, errors={junit_errors}"
+            )
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"Invalid JUnit XML: {exc}")
+
+    # Verify every required pytest node ID executed and PASSED (never skipped, deselected, or missing!)
+    node_outcomes: dict[str, str] = manifest.get("executed_node_outcomes") or {}
+    missing_or_failed_nodes: list[str] = []
+    for req_nid in required_node_ids:
+        outcome = node_outcomes.get(req_nid)
+        if outcome != "passed":
+            missing_or_failed_nodes.append(f"{req_nid}:{outcome or 'missing'}")
+    if missing_or_failed_nodes:
+        errors.append(f"Required pytest node IDs not passed: {missing_or_failed_nodes}")
+
+    return {
+        "passed": len(errors) == 0,
+        "errors": errors,
+        "manifest_trust_level": (
+            "ci_github_actions_env" if is_ci else "local_execution_manifest_not_signed_ci"
+        ),
+        "commit_sha": manifest.get("commit_sha"),
+        "junit_xml_sha256": actual_junit_sha,
+        "junit_tests_count": junit_tests,
+        "required_node_ids_checked": len(required_node_ids),
+        "summary_counts": manifest.get("summary_counts"),
+    }
 
 
 def run_regression_gate(
@@ -482,15 +706,40 @@ def run_regression_gate(
     gate_id: str = "MB-001",
     run_pytest: bool = True,
     allow_skip_pytest_for_nested_test: bool = False,
+    pytest_junit_xml_path: Path | None = None,
+    test_manifest_path: Path | None = None,
+    expected_commit_sha: str | None = None,
     output_report_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Execute ticket-scoped fail-closed regression gate and emit a full provenance report (FIX-09)."""
+    """Execute ticket-scoped fail-closed regression gate and emit a full provenance report (FIX-09, R-02)."""
+    is_public_checkout = os.environ.get("MEDTNER_PUBLIC_CHECKOUT", "").strip() == "1"
+    verification_scope = (
+        "public_structural_and_symbolic" if is_public_checkout else "full_research_checkout"
+    )
     checks: list[dict[str, Any]] = []
-    check_map: dict[str, bool] = {}
+    check_status_map: dict[str, CheckStatus] = {}
 
-    def record_check(name: str, passed: bool, details: str) -> None:
-        check_map[name] = passed
-        checks.append({"check": name, "passed": passed, "details": details})
+    def record_check(
+        name: str,
+        passed_or_status: bool | CheckStatus,
+        details: str,
+        *,
+        scope: str | None = None,
+    ) -> None:
+        if isinstance(passed_or_status, bool):
+            st: CheckStatus = "pass" if passed_or_status else "fail"
+        else:
+            st = passed_or_status
+        check_status_map[name] = st
+        checks.append(
+            {
+                "check": name,
+                "status": st,
+                "passed": st == "pass",
+                "scope": scope or verification_scope,
+                "details": details,
+            }
+        )
 
     profile = TICKET_GATE_PROFILES.get(gate_id)
     record_check(
@@ -666,10 +915,15 @@ def run_regression_gate(
     )
 
     # 5e. Ticket-specific evidence checks (MB-002..MB-035C)
+    full_quotes_verified = bool(philosophy_evidence_summary.get("verbatim_quotes_fully_verified"))
     record_check(
         "philosophy_full_local_quotes_verified",
-        bool(philosophy_evidence_summary.get("verbatim_quotes_fully_verified")),
-        f"mode={philosophy_evidence_summary.get('verification_mode')}; quotes={philosophy_evidence_summary.get('verbatim_text_quotes_verified')}",
+        "pass" if full_quotes_verified else ("blocked" if is_public_checkout else "fail"),
+        (
+            f"mode={philosophy_evidence_summary.get('verification_mode')}; "
+            f"quotes={philosophy_evidence_summary.get('verbatim_text_quotes_verified')}"
+        ),
+        scope="full_research_checkout",
     )
     if bundle is not None:
         record_check(
@@ -680,48 +934,102 @@ def run_regression_gate(
     else:
         record_check("catalogue_completeness_mb020", False, "knowledge bundle failed to load")
 
-    # 6. Automated pytest execution
+    # 6. Automated pytest / JUnit + TestExecutionManifest verification (R-02)
+    req_node_ids: list[str] = list((profile or {}).get("required_pytest_node_ids", []))
     pytest_summary: dict[str, Any] = {
-        "invoked": run_pytest,
-        "official_completion_eligible": run_pytest,
+        "invoked": False,
+        "official_completion_eligible": False,
         "exit_code": None,
         "duration_seconds": None,
         "summary_line": None,
+        "manifest_verification": None,
     }
-    if run_pytest:
-        t0 = time.perf_counter()
-        proc = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q"],
-            cwd=str(paths.root),
-            capture_output=True,
-            text=True,
-            check=False,
+    if pytest_junit_xml_path is not None:
+        resolved_junit = (
+            pytest_junit_xml_path
+            if pytest_junit_xml_path.is_absolute()
+            else (paths.root / pytest_junit_xml_path)
         )
-        elapsed = round(time.perf_counter() - t0, 3)
-        lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
-        summary_line = lines[-1] if lines else (proc.stderr or "").strip()
+        resolved_manifest = (
+            (
+                test_manifest_path
+                if test_manifest_path.is_absolute()
+                else (paths.root / test_manifest_path)
+            )
+            if test_manifest_path is not None
+            else (resolved_junit.parent / "test_execution_manifest.json")
+        )
+        ev = verify_test_execution_evidence(
+            junit_xml_path=resolved_junit,
+            manifest_path=resolved_manifest,
+            paths=paths,
+            required_node_ids=req_node_ids,
+            expected_commit_sha=expected_commit_sha,
+        )
         pytest_summary = {
             "invoked": True,
-            "official_completion_eligible": True,
-            "exit_code": proc.returncode,
-            "duration_seconds": elapsed,
-            "summary_line": summary_line,
+            "official_completion_eligible": bool(ev["passed"]),
+            "exit_code": 0 if ev["passed"] else 1,
+            "duration_seconds": None,
+            "summary_line": (
+                f"verified JUnit+manifest ({ev.get('junit_tests_count')} tests, "
+                f"{ev.get('required_node_ids_checked')} required node IDs)"
+                if ev["passed"]
+                else "; ".join(ev.get("errors", []))
+            ),
+            "manifest_verification": ev,
         }
         record_check(
             "pytest_suite_green",
-            proc.returncode == 0,
-            f"exit_code={proc.returncode}; {summary_line}",
+            bool(ev["passed"]),
+            pytest_summary["summary_line"] or "",
         )
+    elif run_pytest:
+        import tempfile
+        from medtner.evaluation.test_runner import run_pytest_with_manifest
+
+        t0 = time.perf_counter()
+        with tempfile.TemporaryDirectory(prefix="medtner_gate_pytest_") as tmp_dir:
+            tmp_junit = Path(tmp_dir) / "pytest_junit.xml"
+            tmp_man = Path(tmp_dir) / "test_execution_manifest.json"
+            rc, _man = run_pytest_with_manifest(
+                paths=paths,
+                junit_xml_path=tmp_junit,
+                manifest_path=tmp_man,
+                extra_pytest_args=["-q"],
+            )
+            ev = verify_test_execution_evidence(
+                junit_xml_path=tmp_junit,
+                manifest_path=tmp_man,
+                paths=paths,
+                required_node_ids=req_node_ids,
+                expected_commit_sha=expected_commit_sha,
+            )
+        elapsed = round(time.perf_counter() - t0, 3)
+        pytest_ok = rc == 0 and bool(ev["passed"])
+        pytest_summary = {
+            "invoked": True,
+            "official_completion_eligible": pytest_ok,
+            "exit_code": rc,
+            "duration_seconds": elapsed,
+            "summary_line": (
+                f"exit_code={rc}; tests={ev.get('junit_tests_count')}; required_nodes={ev.get('required_node_ids_checked')}"
+                if pytest_ok
+                else f"exit_code={rc}; {'; '.join(ev.get('errors', []))}"
+            ),
+            "manifest_verification": ev,
+        }
+        record_check("pytest_suite_green", pytest_ok, pytest_summary["summary_line"] or "")
     elif allow_skip_pytest_for_nested_test:
         record_check(
             "pytest_suite_green",
-            True,
+            "pass",
             "nested_unit_test_invocation (official_completion_eligible=False)",
         )
     else:
         record_check(
             "pytest_suite_green",
-            False,
+            "fail",
             "pytest skipped via --skip-pytest; fail-closed for official ticket gate completion",
         )
 
@@ -797,26 +1105,60 @@ def run_regression_gate(
     )
     mb035b_live_audit_ok = False
     mb035b_live_detail = "bundle or canonical score missing"
+    mb035b_regen_required = "mb035b_bundle_semantic_regeneration_match" in (
+        (profile or {}).get("required_checks", [])
+    )
+    mb035b_regen_status: CheckStatus = "not_applicable" if not mb035b_regen_required else "fail"
+    mb035b_regen_detail = (
+        "not required for this gate profile"
+        if not mb035b_regen_required
+        else "regeneration not run"
+    )
+    mb035b_regen_comparison: dict[str, Any] = {}
     mb035c_ready = False
 
     if op26_bundle_path.is_file():
         b_data = json.loads(op26_bundle_path.read_text(encoding="utf-8"))
         try:
             from medtner.analysis.models import WorkAnalysisBundle
-            from medtner.analysis.passes import verify_work_analysis_bundle_integrity
-            from medtner.corpus.pipeline import load_canonical_score_with_provenance
+            from medtner.analysis.passes import (
+                load_reference_analysis_annotation,
+                run_mb035b_bounded_holistic_analysis,
+                verify_work_analysis_bundle_integrity,
+            )
+            from medtner.corpus.pipeline import (
+                load_canonical_score_with_provenance,
+                verify_score_against_ssot_and_raw_manifest,
+            )
+            from medtner.motif.models import MotifBenchmarkSet
 
             b_model = WorkAnalysisBundle.model_validate(b_data)
             if op26_can_path.is_file():
+                # Section 9 strict provenance chain: raw file -> raw manifest -> canonical -> bundle
                 c_score, c_sha, c_sem, c_mig = load_canonical_score_with_provenance(op26_can_path)
+                verify_score_against_ssot_and_raw_manifest(c_score, paths)
+                raw_op26_path = paths.raw_dir / "dcml_medtner_tales_v2_3/op26n01.mscx"
+                actual_raw_sha = compute_file_sha256(raw_op26_path)[0] if raw_op26_path.is_file() else None
                 valid_clms = {c.claim_id for c in bundle.claims} if bundle is not None else None
+                acquired_eds: set[str] = {c_score.edition_id}
+                if bundle is not None:
+                    local_srcs = {
+                        s.source_id for s in bundle.sources if s.access_status == "acquired_local"
+                    }
+                    acquired_eds |= {
+                        e.edition_id for e in bundle.editions if e.source_id in local_srcs
+                    }
+
                 live_aud = verify_work_analysis_bundle_integrity(
                     b_model,
                     c_score,
                     expected_canonical_file_sha256=c_sha,
                     expected_canonical_semantic_digest=c_sem,
+                    expected_source_file_sha256=actual_raw_sha,
                     valid_claim_ids=valid_clms,
+                    acquired_edition_ids=acquired_eds,
                     require_zero_stale_for_gate=True,
+                    strict_gate_mode=True,
                 )
                 mb035b_live_audit_ok = (
                     not c_mig
@@ -825,8 +1167,46 @@ def run_regression_gate(
                 )
                 mb035b_live_detail = (
                     f"events={live_aud['unique_events_accounted']}; notes={live_aud['noteheads_accounted']}; "
-                    f"can_sha={c_sha[:12]}; ref_externalized={op26_ref_path.is_file()}"
+                    f"can_sha={c_sha[:12]}; raw_sha={(actual_raw_sha or '')[:12]}; ref_externalized={op26_ref_path.is_file()}"
                 )
+
+                # R-02 Section 3: Full 10-domain deterministic regeneration semantic comparison (only when required by gate)
+                if mb035b_regen_required:
+                    cfg = b_model.analysis_config or {}
+                    bench_path = paths.annotations_dir / "MEDTNER_OP26_NO1_motif_benchmark.json"
+                    bench_obj = (
+                        MotifBenchmarkSet.model_validate(
+                            json.loads(bench_path.read_text(encoding="utf-8"))
+                        )
+                        if bench_path.is_file() and cfg.get("motif_mode", "reconciliation") != "seedless_only"
+                        else None
+                    )
+                    ref_obj = (
+                        load_reference_analysis_annotation(op26_ref_path)
+                        if op26_ref_path.is_file() and cfg.get("reference_mode", "compare_only") != "exclude"
+                        else None
+                    )
+                    regen_bundle = run_mb035b_bounded_holistic_analysis(
+                        c_score,
+                        benchmark=bench_obj,
+                        motif_mode=cfg.get("motif_mode", "reconciliation"),
+                        reference_annotation=ref_obj,
+                        reference_mode=cfg.get("reference_mode", "compare_only"),
+                        canonical_score_sha256=c_sha,
+                        canonical_semantic_digest=c_sem,
+                        null_trials=int(cfg.get("null_trials", 160)),
+                        rng_seed=int(cfg.get("rng_seed", 2601)),
+                    )
+                    mb035b_regen_comparison = compare_work_analysis_bundles_semantically(
+                        b_model, regen_bundle
+                    )
+                    mb035b_regen_status = "pass" if mb035b_regen_comparison["passed"] else "fail"
+                    mb035b_regen_detail = (
+                        "ok (10/10 semantic domains matched committed bundle)"
+                        if mb035b_regen_status == "pass"
+                        else f"semantic_mismatch_domains={mb035b_regen_comparison['mismatched_domains']}"
+                    )
+
                 mb035c_ready = (
                     b_model.gate_level == "MB-035C_full_integrated"
                     and all(
@@ -846,15 +1226,20 @@ def run_regression_gate(
                     "compositional_choice_studies_count": len(b_model.compositional_choice_studies),
                     "completion_matrix": b_model.completion_matrix.model_dump(mode="json"),
                     "live_audit_summary": live_aud,
+                    "semantic_regeneration_comparison": mb035b_regen_comparison,
                 }
         except Exception as exc:  # noqa: BLE001
             mb035b_live_audit_ok = False
             mb035b_live_detail = f"live_audit_failed: {exc}"
+            if mb035b_regen_required:
+                mb035b_regen_status = "fail"
+                mb035b_regen_detail = f"regeneration_failed: {exc}"
 
     record_check("mb035b_bundle_bijective_and_hash_audit", mb035b_live_audit_ok, mb035b_live_detail)
+    record_check("mb035b_bundle_semantic_regeneration_match", mb035b_regen_status, mb035b_regen_detail)
     record_check(
         "mb035c_all_domain_engines_implemented",
-        mb035c_ready,
+        "pass" if mb035c_ready else "blocked",
         "ok" if mb035c_ready else "deferred pending MB-040..MB-090 domain engines",
     )
 
@@ -863,21 +1248,29 @@ def run_regression_gate(
         required_check_names: list[str] = ["ticket_gate_profile_known"]
     else:
         required_check_names = ["ticket_gate_profile_known", *profile["required_checks"]]
-        overall_passed = all(check_map.get(req, False) for req in required_check_names)
+        overall_passed = all(check_status_map.get(req) == "pass" for req in required_check_names)
 
     failed_required_checks = [
-        req for req in required_check_names if not check_map.get(req, False)
+        req for req in required_check_names if check_status_map.get(req) != "pass"
+    ]
+    omitted_or_blocked_checks = [
+        {"check": c["check"], "status": c["status"], "details": c["details"]}
+        for c in checks
+        if c["status"] in ("blocked", "not_run", "skip")
     ]
 
     report: dict[str, Any] = {
         "schema_name": "medtner.regression_gate_report",
-        "schema_version": "1.3.0",
+        "schema_version": "1.4.0",
         "gate_profile_schema_version": GATE_PROFILE_SCHEMA_VERSION,
         "gate_id": gate_id,
+        "verification_scope": verification_scope,
+        "full_research_checkout_verified": (not is_public_checkout) and overall_passed and check_status_map.get("philosophy_full_local_quotes_verified") == "pass",
         "gate_passed": overall_passed,
         "official_completion_eligible": bool(pytest_summary["official_completion_eligible"]) and overall_passed,
         "required_checks_for_gate": required_check_names,
         "failed_required_checks": failed_required_checks,
+        "omitted_or_blocked_checks": omitted_or_blocked_checks,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "environment": _collect_environment_metadata(),
         "vcs": _run_git_info(paths.root),
