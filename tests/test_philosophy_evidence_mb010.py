@@ -33,7 +33,7 @@ def test_mb010_canonical_philosophy_evidence_verifies_scan_russian_karpeyev_and_
     summary = verify_knowledge_evidence_integrity(bundle, paths.raw_dir)
 
     assert summary["passed"] is True
-    assert summary["sources_registered"] == 14
+    assert summary["sources_registered"] == 17
     assert set(summary["local_sources_sha256_verified"]) == {
         "SRC_DCML_TALES_V2_3_OP26N01",
         "SRC_KARPEYEV_2014_APPENDIX2_ILES_NOTES_TEXT",
@@ -45,7 +45,7 @@ def test_mb010_canonical_philosophy_evidence_verifies_scan_russian_karpeyev_and_
         "SRC_MUSE_1951_PRINT_SCAN_OCR_PAGES",
     }
     assert summary["posthumous_mediated_sources_count"] == 1
-    assert summary["unacquired_or_metadata_sources_count"] == 5  # RSL Daily Work + Hsu 2012 + 3 archives
+    assert summary["unacquired_or_metadata_sources_count"] == 6  # RSL Daily Work + Hsu 2012 + 1959-63 Collected Ed + 3 archives
     assert len(summary["non_redistributable_local_sources"]) == 7  # all local literature files blocked from external redistribution
     assert summary["claims_registered"] == 21
     assert summary["verbatim_text_quotes_verified"] == 21

@@ -1,5 +1,5 @@
 {
-  "derived_from_knowledge_tree_sha256": "1a3bdcda971453f6a12d362d9272c99e5a1c0b7dc9191c773b847204056c0aa7",
+  "derived_from_knowledge_tree_sha256": "2a1c39abb03eb0a063d1d730cdf79011d9910fc6c79b6566d6ae6f4ba6dd3055",
   "orthogonal_axis_counts": {
     "code_implementation": {
       "not_started": 17,
@@ -431,11 +431,26 @@
   ],
   "totals": {
     "claims_registered": 21,
+    "completed_primary_corpus_denominator": 82,
     "counterexamples_registered": 1,
-    "editions_registered": 1,
+    "editions_registered": 16,
+    "non_corpus_process_and_witness_entities": 23,
     "rendering_regressions_registered": 1,
-    "sources_registered": 14,
+    "sources_registered": 17,
     "techniques_registered": 18,
-    "works_registered": 1
+    "works_by_entity_type": {
+      "arrangement_by_medtner": 3,
+      "authoritative_manuscript_witness": 2,
+      "fragment": 5,
+      "lost_work": 1,
+      "posthumous_edition_work": 3,
+      "projected_work": 2,
+      "published_original_composition": 73,
+      "revision_or_alternate_version": 2,
+      "transcription_by_medtner": 3,
+      "unfinished_work": 5,
+      "unpublished_complete_composition": 6
+    },
+    "works_registered": 105
   }
 }

@@ -1,15 +1,1190 @@
-# Canonical Works Catalogue (SSOT)
-# Populated only with verified Medtner work entities. Never insert synthetic works here.
+# Canonical Works Catalogue (SSOT — MB-020 Reconciled Complete Registry)
+# Reconciled across medtner.org.uk, Flamm (1995) / Russisches Musikarchiv Werkverzeichnis, Bitzan (2019), and Karpeyev (2014) EIMC inventory.
+# Covers all 11 WorkEntityType classes while keeping fragments, sketches, unfinished, lost, projected, arrangements, transcriptions, revisions, and manuscript witnesses strictly separated from the completed-work corpus denominator.
+# IMPORTANT: Only works with locally SHA-256-ingested scores in data/raw/ carry `source_accessibility: available` (currently MEDTNER_OP26_NO1). Published works awaiting MB-030 ingestion are marked `partial`.
+
 works:
+  # ==========================================================================
+  # 1. PUBLISHED ORIGINAL COMPOSITIONS — SOLO PIANO SONATAS (All 14 Sonatas)
+  # ==========================================================================
+  - work_id: MEDTNER_OP05
+    title: "Piano Sonata in F minor, Op. 5 (Sonata No. 1, 4 movements)"
+    opus: "5"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1896", "1903"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "First published by M. P. Belaieff (1904); Collected Edition Vol. 1. Analyzed in Bitzan (2019) Part 3."
+
+  - work_id: MEDTNER_OP11_NO1
+    title: "Sonata-Triad (Sonaten-Triade), Op. 11: No. 1 Sonata in A-flat major (Sonata No. 2)"
+    opus: "11/1"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1904", "1906"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "First part of Sonata-Triad Op. 11 (Jurgenson, 1906; Collected Edition Vol. 1); analyzed in Bitzan (2019)."
+
+  - work_id: MEDTNER_OP11_NO2
+    title: "Sonata-Triad (Sonaten-Triade), Op. 11: No. 2 Sonata-Elegy in D minor (Sonata No. 3)"
+    opus: "11/2"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1904", "1907"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Second part of Sonata-Triad Op. 11 (Jurgenson, 1907; Collected Edition Vol. 1); cyclic thematic links across Op. 11."
+
+  - work_id: MEDTNER_OP11_NO3
+    title: "Sonata-Triad (Sonaten-Triade), Op. 11: No. 3 Sonata in C major (Sonata No. 4)"
+    opus: "11/3"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1904", "1907"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Concluding sonata of Sonata-Triad Op. 11 (Jurgenson, 1908; Collected Edition Vol. 1)."
+
+  - work_id: MEDTNER_OP22
+    title: "Piano Sonata in G minor, Op. 22 (Sonata No. 5, single movement with Interludium)"
+    opus: "22"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1901", "1910"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1910); Collected Edition Vol. 2. Incorporates reworked material from early Violin Prelude sketch in D minor."
+
+  - work_id: MEDTNER_OP25_NO1
+    title: "Two Sonatas, Op. 25: No. 1 Sonata-Skazka in C minor (Sonata No. 6)"
+    opus: "25/1"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1910", "1911"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1911); Collected Edition Vol. 2. Genre synthesis of Skazka miniature and three-movement cyclic sonata."
+
+  - work_id: MEDTNER_OP25_NO2
+    title: "Two Sonatas, Op. 25: No. 2 Sonata in E minor 'Night Wind' (Sonata No. 7, after Tyutchev)"
+    opus: "25/2"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1910", "1911"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1912); Collected Edition Vol. 2. Monumental single-movement cyclic/double-function sonata."
+
+  - work_id: MEDTNER_OP27
+    title: "Sonata-Ballade in F-sharp major, Op. 27 (Sonata No. 8)"
+    opus: "27"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1912", "1914"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1914); Collected Edition Vol. 3. Three linked movements culminating in fugal-hymnic synthesis."
+
+  - work_id: MEDTNER_OP30
+    title: "Piano Sonata in A minor, Op. 30 ('War Sonata', Sonata No. 9)"
+    opus: "30"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1914", "1915"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1915); Collected Edition Vol. 3 (note: Dover reprint uses non-Collected-Edition plates for Op. 30)."
+
+  - work_id: MEDTNER_OP38_NO1
+    title: "Forgotten Melodies, Cycle I, Op. 38: No. 1 Sonata-Reminiscenza in A minor (Sonata No. 10)"
+    opus: "38/1"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1918", "1920"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Opening sonata of Forgotten Melodies I, Op. 38 (Zimmermann, 1922; Zen-On critical edition); unified by cyclic motto theme."
+
+  - work_id: MEDTNER_OP39_NO5
+    title: "Forgotten Melodies, Cycle II, Op. 39: No. 5 Sonata Tragica in C minor (Sonata No. 11)"
+    opus: "39/5"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1919", "1920"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Culminating sonata of Forgotten Melodies II, Op. 39 (Zimmermann, 1923; Flamm critical edition) recalling No. 4 Canzona matinata."
+
+  - work_id: MEDTNER_OP53_NO1
+    title: "Two Sonatas, Op. 53: No. 1 Sonata Romantica in B-flat minor (Sonata No. 12)"
+    opus: "53/1"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1929", "1930"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1932); Collected Edition Vol. 4. Four attacca movements extensively annotated in Edna Iles's EIMC notebooks."
+
+  - work_id: MEDTNER_OP53_NO2
+    title: "Two Sonatas, Op. 53: No. 2 Sonata Minacciosa ('Sonate orageuse') in F minor (Sonata No. 13)"
+    opus: "53/2"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1929", "1931"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1932); Collected Edition Vol. 4. Single-movement late dramatic sonata with central fugue."
+
+  - work_id: MEDTNER_OP56
+    title: "Sonata-Idylle in G major, Op. 56 (Sonata No. 14, Pastorale & Allegro moderato e cantabile)"
+    opus: "56"
+    entity_type: published_original_composition
+    genre: piano_sonata
+    status: complete_published
+    composition_dates: ["1935", "1937"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Novello (1938); Collected Edition Vol. 4. Case-study work of Karpeyev (2014) Ch. 7."
+
+  # ==========================================================================
+  # 2. PUBLISHED ORIGINAL COMPOSITIONS — SKAZKI & SOLO PIANO CYCLES / PIECES
+  # ==========================================================================
+  - work_id: MEDTNER_OP01
+    title: "Eight Mood Pictures (8 Stimmungsbilder), Op. 1"
+    opus: "1"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1895", "1902"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1903); Collected Edition Vol. 1."
+
+  - work_id: MEDTNER_OP02
+    title: "Three Fantastic Improvisations, Op. 2"
+    opus: "2"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1896", "1900"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1902); Collected Edition Vol. 1 (1. Rusalka, 2. Reminiscence of a Ball, 3. Scherzo infernale)."
+
+  - work_id: MEDTNER_OP04
+    title: "Four Pieces (4 Morceaux), Op. 4"
+    opus: "4"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1897", "1902"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1903); Collected Edition Vol. 1."
+
+  - work_id: MEDTNER_OP07
+    title: "Three Arabesques, Op. 7 (1. Idyll, 2. Tragedy-Fragment in A minor, 3. Tragedy-Fragment in G minor)"
+    opus: "7"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1901", "1904"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1904); Collected Edition Vol. 1."
+
+  - work_id: MEDTNER_OP08
+    title: "Two Tales (2 Skazki), Op. 8 (Nos. 1-2 in C minor)"
+    opus: "8"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1904", "1905"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "First published Skazki set (Jurgenson, 1905; Collected Edition Vol. 1); included in DCML Medtner Tales corpus (pending MB-030 ingestion)."
+
+  - work_id: MEDTNER_OP09
+    title: "Three Tales (3 Skazki), Op. 9 (1. F minor, 2. C major, 3. G major)"
+    opus: "9"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1904", "1905"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1906); Collected Edition Vol. 1."
+
+  - work_id: MEDTNER_OP10
+    title: "Three Dithyrambs, Op. 10 (1. D major, 2. E-flat major, 3. E major)"
+    opus: "10"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1898", "1906"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1906); Collected Edition Vol. 1."
+
+  - work_id: MEDTNER_OP14
+    title: "Two Tales (2 Skazki), Op. 14 (1. F minor 'Ophelia's Song', 2. E minor 'March of the Paladin')"
+    opus: "14"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1905", "1907"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1908); Collected Edition Vol. 2."
+
+  - work_id: MEDTNER_OP17
+    title: "Three Novellas, Op. 17 (1. G major 'Daphnis and Chloe', 2. C minor, 3. E major)"
+    opus: "17"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1908", "1909"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1909); Collected Edition Vol. 2."
+
+  - work_id: MEDTNER_OP20
+    title: "Two Tales (2 Skazki), Op. 20 (1. B-flat minor, 2. B minor 'Campanella')"
+    opus: "20"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1909"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1910); Collected Edition Vol. 2."
+
+  - work_id: MEDTNER_OP23
+    title: "Four Lyric Fragments, Op. 23"
+    opus: "23"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1896", "1911"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1911); Collected Edition Vol. 2."
+
   - work_id: MEDTNER_OP26_NO1
     title: "Four Tales (4 Skazki), Op. 26: No. 1 in E-flat major (Allegretto frescamente)"
     opus: "26/1"
     entity_type: published_original_composition
     genre: fairy_tale
     status: complete_published
-    composition_dates:
-      - "1910"
-      - "1912"
+    composition_dates: ["1910", "1912"]
     source_accessibility: available
     rights_status: public_domain_score_with_cc_by_nc_sa_corpus_encoding
-    notes: "First piece of Four Tales, Op. 26. Composed 1910-1912 (Oxford Music Online / IMSLP)."
+    notes: "First piece of Four Tales, Op. 26 (Édition Russe de Musique, 1913; Collected Edition Vol. 2). Vertical-slice benchmark score ingested in data/raw/."
+
+  - work_id: MEDTNER_OP26_NOS2_4
+    title: "Four Tales (4 Skazki), Op. 26: Nos. 2-4 (2. E-flat major, 3. F minor, 4. F-sharp minor)"
+    opus: "26/2-4"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1910", "1912"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Remaining three Tales of Op. 26 (misprinted 'op. 29' in RMA HTML table; verified Op. 26 in medtner.org.uk & Collected Edition Vol. 2)."
+
+  - work_id: MEDTNER_OP31
+    title: "Three Pieces, Op. 31 (1. Improvisation in Bb minor, 2. Funeral March in B minor, 3. Skazka in G# minor)"
+    opus: "31"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1914"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1915); Collected Edition Vol. 3."
+
+  - work_id: MEDTNER_OP34
+    title: "Four Tales (4 Skazki), Op. 34 (1. B minor 'Magic Violin', 2. E minor, 3. A minor 'Wood Goblin', 4. D minor)"
+    opus: "34"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1916", "1917"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Muzgiz (1919) & Édition Russe de Musique (1922); Collected Edition Vol. 3."
+
+  - work_id: MEDTNER_OP35
+    title: "Four Tales (4 Skazki), Op. 35 (1. C major, 2. G major, 3. A minor, 4. C-sharp minor)"
+    opus: "35"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1916", "1917"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Muzgiz & Édition Russe de Musique; Collected Edition Vol. 3."
+
+  - work_id: MEDTNER_OP38_NOS2_8
+    title: "Forgotten Melodies, Cycle I, Op. 38: Nos. 2-8 (Danzas, Canzonas, and Alla reminiscenza)"
+    opus: "38/2-8"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1919", "1922"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1922); Zen-On critical edition; cyclic framing closed by No. 8 Alla reminiscenza."
+
+  - work_id: MEDTNER_OP39_NOS1_4
+    title: "Forgotten Melodies, Cycle II, Op. 39: Nos. 1-4 (Meditazione, Romanza, Primavera, Canzona matinata)"
+    opus: "39/1-4"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1919", "1920"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1923); Flamm critical edition (Zimmermann); No. 4 leads attacca into No. 5 Sonata Tragica."
+
+  - work_id: MEDTNER_OP40
+    title: "Forgotten Melodies, Cycle III, Op. 40 (Six Danzas: col canto, sinfonica, fiorata, jubilosa, ondulata, ditirambica)"
+    opus: "40"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1919", "1920"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1922); Collected Edition Vol. 3."
+
+  - work_id: MEDTNER_OP42
+    title: "Three Tales (3 Skazki), Op. 42 (1. F minor 'Russian Tale', 2. C minor 'Phrygian Mode', 3. G-sharp minor)"
+    opus: "42"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1921", "1924"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1924); Collected Edition Vol. 3."
+
+  - work_id: MEDTNER_OP47
+    title: "Second Improvisation (in the Form of Variations), Op. 47 in F-sharp minor / C-sharp minor"
+    opus: "47"
+    entity_type: published_original_composition
+    genre: piano_variations
+    status: complete_published
+    composition_dates: ["1925", "1926"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1927); Collected Edition Vol. 3. Sixteen programmatic character variations."
+
+  - work_id: MEDTNER_OP48
+    title: "Two Tales (2 Skazki), Op. 48 (1. C major 'Dance-Tale', 2. G minor 'Elves' Tale')"
+    opus: "48"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1925"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1927); Collected Edition Vol. 3."
+
+  - work_id: MEDTNER_OP49
+    title: "Three Hymns in Praise of Toil (3 Hymnen an die Arbeit), Op. 49"
+    opus: "49"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1926", "1928"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1928); Christoph Flamm critical edition (Zimmermann)."
+
+  - work_id: MEDTNER_OP51
+    title: "Six Tales (6 Skazki), Op. 51 (dedicated to Zolushka and Ivanushka the Fool)"
+    opus: "51"
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1928"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1929); Christoph Flamm critical edition (Zimmermann); Collected Edition Vol. 3."
+
+  - work_id: MEDTNER_OP54
+    title: "Romantic Sketches for the Young (Romantische Skizzen für die Jugend), Op. 54 (8 pieces in 4 parts)"
+    opus: "54"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1931", "1932"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1933); Collected Edition Vol. 4."
+
+  - work_id: MEDTNER_OP55
+    title: "Theme with Variations (Tema con variazioni) in C-sharp minor, Op. 55"
+    opus: "55"
+    entity_type: published_original_composition
+    genre: piano_variations
+    status: complete_published
+    composition_dates: ["1932", "1933"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1933); Collected Edition Vol. 4."
+
+  - work_id: MEDTNER_OP59
+    title: "Two Elegies, Op. 59 (1. A minor, 2. E-flat minor)"
+    opus: "59"
+    entity_type: published_original_composition
+    genre: piano_cycle
+    status: complete_published
+    composition_dates: ["1938", "1944"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_late_work
+    notes: "Zimmermann; Collected Edition Vol. 4."
+
+  - work_id: MEDTNER_WOO_CADENZAS_BEETHOVEN_OP58
+    title: "Two Cadenzas to Beethoven's Piano Concerto No. 4 in G major, Op. 58"
+    opus: null
+    entity_type: published_original_composition
+    genre: piano_cadenza
+    status: complete_published
+    composition_dates: ["1910"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Published without opus number (Édition Russe de Musique, 1911; Collected Edition Vol. 4)."
+
+  - work_id: MEDTNER_WOO_ETUDE_C_MINOR_1912
+    title: "Etude in C minor ('of Medium Difficulty', WoO)"
+    opus: null
+    entity_type: published_original_composition
+    genre: piano_miniature
+    status: complete_published
+    composition_dates: ["1912"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Published without opus number (1912); Collected Edition Vol. 2."
+
+  - work_id: MEDTNER_WOO_SKAZKA_D_MINOR_1915
+    title: "Tale (Skazka) in D minor ('Ophelia', WoO)"
+    opus: null
+    entity_type: published_original_composition
+    genre: fairy_tale
+    status: complete_published
+    composition_dates: ["1915"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Published without opus number (1915); Collected Edition Vol. 3."
+
+  # ==========================================================================
+  # 3. PUBLISHED ORIGINAL COMPOSITIONS — TWO PIANOS, CHAMBER, & CONCERTOS
+  # ==========================================================================
+  - work_id: MEDTNER_OP58_NO1
+    title: "Two Pieces for Two Pianos, Op. 58: No. 1 Russian Round Dance (Russkiy khorovod)"
+    opus: "58/1"
+    entity_type: published_original_composition
+    genre: two_pianos
+    status: complete_published
+    composition_dates: ["1940"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_late_work
+    notes: "Augener (1946), dedicated to Edna Iles; Collected Edition Vol. 7."
+
+  - work_id: MEDTNER_OP58_NO2
+    title: "Two Pieces for Two Pianos, Op. 58: No. 2 Knight-Errant (Stranstvuyushchiy rytsar')"
+    opus: "58/2"
+    entity_type: published_original_composition
+    genre: two_pianos
+    status: complete_published
+    composition_dates: ["1940", "1945"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_late_work
+    notes: "Augener (1946); Collected Edition Vol. 7."
+
+  - work_id: MEDTNER_OP16
+    title: "Three Nocturnes for Violin and Piano, Op. 16 (1. D minor, 2. G minor, 3. C minor)"
+    opus: "16"
+    entity_type: published_original_composition
+    genre: violin_piano_chamber
+    status: complete_published
+    composition_dates: ["1904", "1908"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1909); Collected Edition Vol. 7."
+
+  - work_id: MEDTNER_OP21
+    title: "Sonata No. 1 in B minor for Violin and Piano, Op. 21 (Canzona, Danza, Ditirambo)"
+    opus: "21"
+    entity_type: published_original_composition
+    genre: violin_sonata
+    status: complete_published
+    composition_dates: ["1904", "1910"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1910); Collected Edition Vol. 7. Core source for violin idiom (MB-050/MB-180)."
+
+  - work_id: MEDTNER_OP43
+    title: "Two Canzonas with Dances for Violin and Piano, Op. 43 (1. C major, 2. B minor)"
+    opus: "43"
+    entity_type: published_original_composition
+    genre: violin_piano_chamber
+    status: complete_published
+    composition_dates: ["1922", "1924"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1925); Collected Edition Vol. 7."
+
+  - work_id: MEDTNER_OP44
+    title: "Sonata No. 2 in G major for Violin and Piano, Op. 44 (Introduzione-Canzona, Tema con variazioni, Finale-Rondo)"
+    opus: "44"
+    entity_type: published_original_composition
+    genre: violin_sonata
+    status: complete_published
+    composition_dates: ["1922", "1926"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1926); Collected Edition Vol. 7. Cyclic variation-and-cadenza violin sonata."
+
+  - work_id: MEDTNER_OP57
+    title: "Sonata No. 3 in E minor 'Epica' for Violin and Piano, Op. 57 (4 movements)"
+    opus: "57"
+    entity_type: published_original_composition
+    genre: violin_sonata
+    status: complete_published
+    composition_dates: ["1935", "1938"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_late_work
+    notes: "Novello (1939); Collected Edition Vol. 7. Monumental four-movement cyclic violin sonata."
+
+  - work_id: MEDTNER_OP33
+    title: "Piano Concerto No. 1 in C minor, Op. 33 (single-movement exposition-variations-recapitulation)"
+    opus: "33"
+    entity_type: published_original_composition
+    genre: piano_concerto
+    status: complete_published
+    composition_dates: ["1914", "1918"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Muzgiz (1921/22), repr. Boosey & Hawkes; Collected Edition Vol. 8."
+
+  - work_id: MEDTNER_OP50
+    title: "Piano Concerto No. 2 in C minor, Op. 50 (Toccata, Romanza, Divertimento)"
+    opus: "50"
+    entity_type: published_original_composition
+    genre: piano_concerto
+    status: complete_published
+    composition_dates: ["1920", "1927"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1928), dedicated to Rachmaninoff; Collected Edition Vol. 9."
+
+  - work_id: MEDTNER_OP60
+    title: "Piano Concerto No. 3 in E minor 'Ballade', Op. 60 (3 linked movements)"
+    opus: "60"
+    entity_type: published_original_composition
+    genre: piano_concerto
+    status: complete_published
+    composition_dates: ["1940", "1943"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_late_work
+    notes: "Zimmermann (1945/51); Collected Edition Vol. 10. Key verified as E minor (correcting RMA HTML typo 'c-Moll'). Flagship case study for MB-160/170 (Hsu 2012)."
+
+  # ==========================================================================
+  # 4. PUBLISHED ORIGINAL COMPOSITIONS — VOCAL WORKS & VOCALISES
+  # ==========================================================================
+  - work_id: MEDTNER_OP03
+    title: "Three Romances, Op. 3 (Lermontov, Pushkin, Fet after Goethe)"
+    opus: "3"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1903"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1904); Collected Edition Vol. 5."
+
+  - work_id: MEDTNER_OP06
+    title: "Nine Songs after Goethe (Goethe-Lieder), Op. 6"
+    opus: "6"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1901", "1905"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1906); Collected Edition Vol. 5."
+
+  - work_id: MEDTNER_OP12
+    title: "Three Poems after Heine, Op. 12"
+    opus: "12"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1907"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1908); Collected Edition Vol. 5."
+
+  - work_id: MEDTNER_OP13
+    title: "Two Poems (Winter Evening [Pushkin] & Epitaph [Bely]), Op. 13"
+    opus: "13"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1901", "1907"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1908); Collected Edition Vol. 5 (two songs; correcting RMA typo 'Zwölf Gedichte op. 13')."
+
+  - work_id: MEDTNER_OP15
+    title: "Twelve Songs after Goethe, Op. 15"
+    opus: "15"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1905", "1907"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1908); Collected Edition Vol. 5."
+
+  - work_id: MEDTNER_OP18
+    title: "Six Poems after Goethe, Op. 18"
+    opus: "18"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1905", "1909"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1909); Collected Edition Vol. 5."
+
+  - work_id: MEDTNER_OP19
+    title: "Three Poems after Nietzsche (Gruss, Alt Mütterlein, Heimweh), Op. 19"
+    opus: "19"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1907", "1909"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1910); OMITTED from the 1959-1963 Soviet Collected Edition for ideological reasons."
+
+  - work_id: MEDTNER_OP19A
+    title: "Two Poems after Nietzsche (Heimkehr, Verzweiflung), Op. 19a"
+    opus: "19a"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1910", "1911"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1911); OMITTED from the 1959-1963 Soviet Collected Edition."
+
+  - work_id: MEDTNER_OP24
+    title: "Eight Poems after Tyutchev and Fet, Op. 24"
+    opus: "24"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1911"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1912); Collected Edition Vol. 5."
+
+  - work_id: MEDTNER_OP28
+    title: "Seven Poems after Fet, Bryusov, and Tyutchev, Op. 28"
+    opus: "28"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1913"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1914); Collected Edition Vol. 6."
+
+  - work_id: MEDTNER_OP29
+    title: "Seven Poems after Pushkin (including No. 1 'The Muse'), Op. 29"
+    opus: "29"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1913"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1914); Collected Edition Vol. 6."
+
+  - work_id: MEDTNER_OP32
+    title: "Six Poems after Pushkin (and Delvig), Op. 32"
+    opus: "32"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1915"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Édition Russe de Musique (1916); Collected Edition Vol. 6."
+
+  - work_id: MEDTNER_OP36
+    title: "Six Poems after Pushkin, Op. 36"
+    opus: "36"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1918", "1919"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Muzgiz & Zimmermann (1923); Collected Edition Vol. 6."
+
+  - work_id: MEDTNER_OP37
+    title: "Five Poems after Tyutchev and Fet, Op. 37"
+    opus: "37"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1918", "1920"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Muzgiz & Zimmermann (1923); Collected Edition Vol. 6."
+
+  - work_id: MEDTNER_OP41_NO1
+    title: "Sonata-Vocalise (with Motto 'Geweihter Platz' after Goethe) for Voice and Piano, Op. 41 No. 1"
+    opus: "41/1"
+    entity_type: published_original_composition
+    genre: vocalise
+    status: complete_published
+    composition_dates: ["1922"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1924); Collected Edition Vol. 6. Includes Medtner's authorial foreword on comma breath marks."
+
+  - work_id: MEDTNER_OP41_NO2
+    title: "Suite-Vocalise for Voice and Piano, Op. 41 No. 2"
+    opus: "41/2"
+    entity_type: published_original_composition
+    genre: vocalise
+    status: complete_published
+    composition_dates: ["1926", "1927"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1931); Collected Edition Vol. 6."
+
+  - work_id: MEDTNER_OP45
+    title: "Four Poems after Pushkin and Tyutchev, Op. 45"
+    opus: "45"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1922", "1924"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1925); Collected Edition Vol. 6."
+
+  - work_id: MEDTNER_OP46
+    title: "Seven Poems after Goethe, Eichendorff, and Chamisso, Op. 46"
+    opus: "46"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1922", "1924"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1926); Collected Edition Vol. 6."
+
+  - work_id: MEDTNER_OP52
+    title: "Seven Songs on Poems of Pushkin, Op. 52"
+    opus: "52"
+    entity_type: published_original_composition
+    genre: art_song_cycle
+    status: complete_published
+    composition_dates: ["1928", "1929"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Zimmermann (1931); Collected Edition Vol. 6."
+
+  # ==========================================================================
+  # 5. POSTHUMOUS EDITION WORKS (`posthumous_edition_work`)
+  # ==========================================================================
+  - work_id: MEDTNER_OP_POSTH_PIANO_QUINTET
+    title: "Piano Quintet in C major, Op. posth. (3 movements)"
+    opus: "posth."
+    entity_type: posthumous_edition_work
+    genre: piano_quintet
+    status: complete_posthumously_published
+    composition_dates: ["1904", "1950"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_posthumous_edition
+    notes: "Begun 1904-08, completed 1948-50, published posthumously (Zimmermann, 1955; Collected Edition Vol. 12, 1963)."
+
+  - work_id: MEDTNER_OP61_POSTHUMOUS_SONGS
+    title: "Eight Songs on Russian and German Poems (7 hinterlassene Lieder + Midday), Op. 61"
+    opus: "61"
+    entity_type: posthumous_edition_work
+    genre: art_song_cycle
+    status: complete_posthumously_published
+    composition_dates: ["1927", "1951"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_posthumous_edition
+    notes: "Posthumously issued by Belaieff (1954) & Collected Edition Vol. 6 (combining seven posthumous songs with previously published 'Midday')."
+
+  - work_id: MEDTNER_WOO_SONATINA_G_MINOR_1898
+    title: "Sonatina in G minor for Piano (WoO, 1898; posthumously published 1981)"
+    opus: null
+    entity_type: posthumous_edition_work
+    genre: piano_sonata
+    status: complete_posthumously_published
+    composition_dates: ["1898"]
+    source_accessibility: partial
+    rights_status: verify_1981_editio_princeps_and_us_status
+    notes: "Complete youth sonatina published posthumously in Moscow (1981); analyzed in Bitzan (2019)."
+
+  # ==========================================================================
+  # 6. UNPUBLISHED COMPLETE COMPOSITIONS (`unpublished_complete_composition`)
+  # ==========================================================================
+  - work_id: MEDTNER_UNPUB_SONATA_B_MINOR_1897
+    title: "Piano Sonata in B minor (early unpublished three-movement sonata)"
+    opus: null
+    entity_type: unpublished_complete_composition
+    genre: piano_sonata
+    status: complete_unpublished_in_lifetime
+    composition_dates: ["1897"]
+    source_accessibility: restricted_archive
+    rights_status: verify_archival_and_editio_princeps_rights
+    notes: "Early complete sonata preserved in Moscow Fond 132; examined in Bitzan (2019)."
+
+  - work_id: MEDTNER_UNPUB_SIX_PRELUDES_1896_97
+    title: "Six Preludes for Piano (1896-1897)"
+    opus: null
+    entity_type: unpublished_complete_composition
+    genre: piano_cycle
+    status: complete_unpublished_in_lifetime
+    composition_dates: ["1896", "1897"]
+    source_accessibility: restricted_archive
+    rights_status: verify_archival_rights
+    notes: "Listed among recorded unpublished works on medtner.org.uk; manuscripts in RNMM Fond 132."
+
+  - work_id: MEDTNER_UNPUB_THREE_PIECES_1895_96
+    title: "Three Early Piano Pieces (Pastorale in C, Moment musical in C minor, Humoresque in F# minor)"
+    opus: null
+    entity_type: unpublished_complete_composition
+    genre: piano_cycle
+    status: complete_unpublished_in_lifetime
+    composition_dates: ["1895", "1896"]
+    source_accessibility: restricted_archive
+    rights_status: verify_archival_rights
+    notes: "Documented in Flamm (1995) & medtner.org.uk unpublished list."
+
+  - work_id: MEDTNER_UNPUB_ALBUM_LEAF_1900
+    title: "Album Leaf (Listok iz al'boma) for Piano"
+    opus: null
+    entity_type: unpublished_complete_composition
+    genre: piano_miniature
+    status: complete_unpublished_in_lifetime
+    composition_dates: ["1900"]
+    source_accessibility: restricted_archive
+    rights_status: verify_archival_rights
+    notes: "Documented in medtner.org.uk & Flamm (1995)."
+
+  - work_id: MEDTNER_UNPUB_MORAL_SONG_EIMC
+    title: "Moral Song ('About nothing') for Voice and Piano"
+    opus: null
+    entity_type: unpublished_complete_composition
+    genre: art_song
+    status: complete_unpublished
+    composition_dates: ["1930", "1950"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_uk_archive_estate
+    notes: "Pencilled manuscript preserved in British Library EIMC Box 2.4 ('Op. 0 Moral song', Karpeyev 2014 Appendix 1 p. 3)."
+
+  - work_id: MEDTNER_UNPUB_WIE_KOMMT_ES_HESSE
+    title: "Wie kommt es? (after Hermann Hesse) for Voice and Piano"
+    opus: null
+    entity_type: unpublished_complete_composition
+    genre: art_song
+    status: complete_unpublished
+    composition_dates: ["1946", "1949"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_and_poet_estate
+    notes: "Late unpublished German song setting documented in Medtner catalogues."
+
+  # ==========================================================================
+  # 7. FRAGMENTS (`fragment` — excluded from primary completed-work denominator)
+  # ==========================================================================
+  - work_id: MEDTNER_FRAG_NIXEN_LIED_1897
+    title: "Nixen-Lied in D major for Violin and Piano (29-bar fragment)"
+    opus: null
+    entity_type: fragment
+    genre: violin_piano_chamber
+    status: manuscript_fragment_29_bars
+    composition_dates: ["1896", "1897"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #9: 29 bars preserved."
+
+  - work_id: MEDTNER_FRAG_PIANO_CONCERTO_G_MAJOR_1900
+    title: "Piano Concerto in G major (1900 fragment)"
+    opus: null
+    entity_type: fragment
+    genre: piano_concerto
+    status: manuscript_fragment
+    composition_dates: ["1900"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #4: early concerto fragment predating Op. 33."
+
+  - work_id: MEDTNER_FRAG_STRING_QUARTET_OUVERTURE
+    title: "String Quartet ('Ouvertüre in Sonatinenform', 68-bar fragment)"
+    opus: null
+    entity_type: fragment
+    genre: string_quartet
+    status: manuscript_fragment_68_bars
+    composition_dates: ["1896", "1906"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #18: rare pure-string chamber writing witness (68 bars)."
+
+  - work_id: MEDTNER_FRAG_PIANO_QUARTET_D_MINOR_1902
+    title: "Piano Quartet in D minor (1902 fragment)"
+    opus: null
+    entity_type: fragment
+    genre: chamber_ensemble
+    status: manuscript_fragment
+    composition_dates: ["1902"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #20."
+
+  - work_id: MEDTNER_FRAG_VOR_GERICHT_ORCHESTRAL_1907
+    title: "Vor Gericht, Op. 15 No. 6 — Version for Voice and Orchestra (28 bars completed)"
+    opus: "15/6-orch"
+    entity_type: fragment
+    genre: orchestral_song
+    status: manuscript_fragment_28_bars
+    composition_dates: ["1907"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #6: important 28-bar witness of Medtner's orchestral vocal scoring."
+
+  # ==========================================================================
+  # 8. UNFINISHED WORKS (`unfinished_work` — excluded from primary denominator)
+  # ==========================================================================
+  - work_id: MEDTNER_UNFIN_CAESARENZUG_SYMPHONIC_PICTURE
+    title: "Cäsarenzug — Symphonic Picture for Orchestra (unfinished)"
+    opus: null
+    entity_type: unfinished_work
+    genre: orchestral_symphonic_poem
+    status: unfinished_manuscript
+    composition_dates: ["1900", "1906"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #1: Medtner's principal surviving pure-orchestral draft."
+
+  - work_id: MEDTNER_UNFIN_KONZERTSTUECK_D_MAJOR_1900
+    title: "Konzertstück in D major (or Fantasy in F minor) for Piano and Orchestra (unfinished)"
+    opus: null
+    entity_type: unfinished_work
+    genre: piano_concerto
+    status: unfinished_manuscript
+    composition_dates: ["1900"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #2-3."
+
+  - work_id: MEDTNER_UNFIN_VIOLIN_SONATA_G_MAJOR_1905
+    title: "Violin Sonata in G major (104 bars completed + exposition sketches)"
+    opus: null
+    entity_type: unfinished_work
+    genre: violin_sonata
+    status: unfinished_104_bars_plus_sketches
+    composition_dates: ["1905"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #12."
+
+  - work_id: MEDTNER_UNFIN_VIOLIN_SONATA_F_MAJOR_1906_07
+    title: "Violin Sonata in F major (unfinished sketches)"
+    opus: null
+    entity_type: unfinished_work
+    genre: violin_sonata
+    status: unfinished_sketches
+    composition_dates: ["1906", "1907"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #14."
+
+  - work_id: MEDTNER_UNFIN_PIANO_SONATA_C_MINOR_1901
+    title: "Piano Sonata in C minor (c. 200 bars unfinished)"
+    opus: null
+    entity_type: unfinished_work
+    genre: piano_sonata
+    status: unfinished_ca_200_bars
+    composition_dates: ["1901"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #32; discussed in Bitzan (2019) early sonata genesis."
+
+  # ==========================================================================
+  # 9. LOST WORKS (`lost_work`) & PROJECTED WORKS (`projected_work`)
+  # ==========================================================================
+  - work_id: MEDTNER_LOST_SYMPHONY_1907
+    title: "Symphony for Orchestra (1907 — lost / no surviving sketches)"
+    opus: null
+    entity_type: lost_work
+    genre: symphony
+    status: lost_no_surviving_sketches
+    composition_dates: ["1907"]
+    source_accessibility: lost
+    rights_status: not_applicable_lost
+    notes: "Flamm (1995) Fragmente #7 ('Sinfonie - 1907, Vorhaben, keine Skizzen erhalten'). Confirms zero surviving symphonic score by Medtner; MB-190 outputs must never claim reconstruction."
+
+  - work_id: MEDTNER_PROJ_KLAGELIED_VIOLIN_1905
+    title: "Klagelied in F-sharp minor for Violin and Piano (1905 sketchbook entry only)"
+    opus: null
+    entity_type: projected_work
+    genre: violin_piano_chamber
+    status: projected_in_sketchbook_unexecuted
+    composition_dates: ["1905"]
+    source_accessibility: lost
+    rights_status: not_applicable_unexecuted
+    notes: "Flamm (1995) Fragmente #10: title noted in 1905 sketchbook without known musical realization."
+
+  - work_id: MEDTNER_PROJ_VIOLIN_SONATA_1905_MENTION
+    title: "Projected Violin Sonata (mentioned in 1905 sketchbook)"
+    opus: null
+    entity_type: projected_work
+    genre: violin_sonata
+    status: projected_in_sketchbook_unexecuted
+    composition_dates: ["1905"]
+    source_accessibility: lost
+    rights_status: not_applicable_unexecuted
+    notes: "Flamm (1995) Fragmente #11."
+
+  # ==========================================================================
+  # 10. ARRANGEMENTS, TRANSCRIPTIONS, REVISIONS, & MANUSCRIPT WITNESSES
+  # ==========================================================================
+  - work_id: MEDTNER_ARR_OP33_TWO_PIANOS
+    title: "Piano Concerto No. 1, Op. 33 — Composer's Reduction for Two Pianos"
+    opus: "33-2pno"
+    entity_type: arrangement_by_medtner
+    genre: two_piano_concerto_reduction
+    status: complete_published
+    composition_dates: ["1918", "1921"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Flamm/RMA Transkriptionen #2; published alongside full score."
+
+  - work_id: MEDTNER_ARR_OP50_TWO_PIANOS
+    title: "Piano Concerto No. 2, Op. 50 — Composer's Reduction for Two Pianos"
+    opus: "50-2pno"
+    entity_type: arrangement_by_medtner
+    genre: two_piano_concerto_reduction
+    status: complete_published
+    composition_dates: ["1927", "1928"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Flamm/RMA Transkriptionen #3 (Zimmermann)."
+
+  - work_id: MEDTNER_ARR_OP60_TWO_PIANOS
+    title: "Piano Concerto No. 3 'Ballade', Op. 60 — Composer's Reduction for Two Pianos"
+    opus: "60-2pno"
+    entity_type: arrangement_by_medtner
+    genre: two_piano_concerto_reduction
+    status: complete_published
+    composition_dates: ["1943", "1945"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_late_work
+    notes: "Flamm/RMA Transkriptionen #4 (Zimmermann)."
+
+  - work_id: MEDTNER_TRANS_OP09_NO2_PIANO_TRIO
+    title: "Tale (Skazka), Op. 9 No. 2 — Transcription by Medtner for Piano Trio (1923)"
+    opus: "9/2-trio"
+    entity_type: transcription_by_medtner
+    genre: piano_trio
+    status: complete_unpublished_in_lifetime
+    composition_dates: ["1923"]
+    source_accessibility: restricted_archive
+    rights_status: verify_archival_rights
+    notes: "Flamm/RMA Transkriptionen #1: key witness of how Medtner redistributes solo piano voices to violin and cello."
+
+  - work_id: MEDTNER_TRANS_OP05_ORCHESTRA_SKETCHES
+    title: "Piano Sonata in F minor, Op. 5 — Composer's Orchestral Transcription Sketches"
+    opus: "5-orch"
+    entity_type: transcription_by_medtner
+    genre: orchestral_transcription_sketch
+    status: unfinished_sketches
+    composition_dates: ["1901", "1902"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #5: demonstrates Medtner hearing early sonata textures symphonically."
+
+  - work_id: MEDTNER_TRANS_OP40_SYMPHONIC_DANCES_1917
+    title: "Symphonic Dances for Orchestra after Forgotten Melodies, Op. 40 Nos. 2 & 6 (unfinished)"
+    opus: "40/2,6-orch"
+    entity_type: transcription_by_medtner
+    genre: orchestral_transcription_sketch
+    status: unfinished_manuscript
+    composition_dates: ["1917"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_archive_fond_132
+    notes: "Flamm (1995) Fragmente #8."
+
+  - work_id: MEDTNER_REV_OP01BIS_ANGEL
+    title: "The Angel (Angel, after Lermontov) for Voice and Piano, Op. 1bis (vocal reworking of Op. 1 No. 1)"
+    opus: "1bis"
+    entity_type: revision_or_alternate_version
+    genre: art_song
+    status: complete_published
+    composition_dates: ["1901", "1908"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70
+    notes: "Jurgenson (1909); Collected Edition Vol. 5. Direct cross-genre reworking of Prologue Op. 1 No. 1."
+
+  - work_id: MEDTNER_REV_MIDDAY_OP59_TO_OP61
+    title: "Midday (Polden', after Tyutchev) — 1946 Schirmer Separate Issue ('Op. 59 No. 1') vs. Op. 61 No. 6"
+    opus: "59/1->61/6"
+    entity_type: revision_or_alternate_version
+    genre: art_song
+    status: complete_published_alternate_numbering
+    composition_dates: ["1936", "1946"]
+    source_accessibility: partial
+    rights_status: public_domain_life_plus_70_verify_us_1946_schirmer
+    notes: "Initially published in a 1946 New York Schirmer song anthology as Op. 59 No. 1, later incorporated into Op. 61."
+
+  - work_id: MEDTNER_WITNESS_EIMC_OP60_AUTOGRAPH_BOX1_1
+    title: "British Library EIMC Box 1.1 Autograph Witness of Concerto No. 3, Op. 60 (Two-Piano Score in NM/AM Hand)"
+    opus: "60-ms"
+    entity_type: authoritative_manuscript_witness
+    genre: concerto_manuscript_witness
+    status: restricted_archival_witness
+    composition_dates: ["1940", "1943"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_uk_archive_ms_mus_1748
+    notes: "Lbl: MS Mus. 1748 Box 1.1 (Karpeyev 2014 Appendix 1 p. 2): NM pencil orchestral part + AM ink over pencil (1st mvt) and NM pencil (2nd-3rd mvts)."
+
+  - work_id: MEDTNER_WITNESS_EIMC_OP33_MARKED_SCORE_BOX3_1
+    title: "British Library EIMC Box 3.1 Negative Photostat of Concerto No. 1, Op. 33 Full Score with Medtner's Markings"
+    opus: "33-ms"
+    entity_type: authoritative_manuscript_witness
+    genre: concerto_manuscript_witness
+    status: restricted_archival_witness
+    composition_dates: ["1946", "1947"]
+    source_accessibility: restricted_archive
+    rights_status: restricted_uk_archive_ms_mus_1748
+    notes: "Lbl: MS Mus. 1748 Box 3.1-3.4 (Karpeyev 2014 Appendix 1 p. 4): composer-marked full score photostat with letters and correction list."

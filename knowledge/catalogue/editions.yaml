@@ -1,5 +1,9 @@
-# Canonical Musical Editions Registry (SSOT)
-# Maps specific print/autograph/digital editions and score_version_id snapshots to works and sources.
+# Canonical Musical Editions Registry (SSOT — MB-020 Reconciled Provenance)
+# Maps specific print, collected, critical, autograph, and symbolic corpus editions to works and sources.
+# Tracks publisher history (Jurgenson, Belaieff, Édition Russe de Musique, Muzgiz, Zimmermann, Novello, Augener),
+# the 1959-1963 12-volume Moscow Collected Edition (noting Vol. 1-2 errata and omission of Opp. 19 & 19a),
+# modern critical editions (Flamm/Zimmermann, Zen-On), and archival autograph witnesses.
+
 editions:
   - edition_id: ED_OP26_NO1_DCML_V2_3
     work_id: MEDTNER_OP26_NO1
@@ -11,3 +15,168 @@ editions:
     pub_year: 2023
     is_transposing_score: false
     notes: "MuseScore 3.6.2 (mscVersion 3.02) symbolic score from pinned v2.3 tag; non-commercial ShareAlike license."
+
+  - edition_id: ED_OP26_NO1_ERM_1913_FIRST
+    work_id: MEDTNER_OP26_NO1
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: first_edition
+    score_version_id: "print:erm_1913:op26_no1"
+    editor: null
+    publisher: "Édition Russe de Musique (Berlin / Moscow)"
+    pub_year: 1913
+    is_transposing_score: false
+    notes: "Original lifetime print edition; backlog collation target against DCML v2.3 and 1959 Collected Edition Vol. 2."
+
+  - edition_id: ED_OP26_NO1_COLLECTED_1959_VOL2
+    work_id: MEDTNER_OP26_NO1
+    source_id: SRC_COLLECTED_EDITION_1959_63_REGISTER
+    edition_type: collected_edition_1959_63
+    score_version_id: "print:muzgiz_1959_vol2:op26_no1"
+    editor: "Vladimir Sofronitsky & Alexander Goldenweiser"
+    publisher: "Muzgiz (Moscow State Music Publishers)"
+    pub_year: 1959
+    is_transposing_score: false
+    notes: "Collected Works Vol. 2; check published Vol. 2 errata sheet during MB-030 print-vs-symbolic collation."
+
+  - edition_id: ED_OP05_BELAIEFF_1904_FIRST
+    work_id: MEDTNER_OP05
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: first_edition
+    score_version_id: "print:belaieff_1904:op05"
+    editor: null
+    publisher: "M. P. Belaieff (Leipzig)"
+    pub_year: 1904
+    is_transposing_score: false
+    notes: "Sole early opus published by Belaieff rather than Jurgenson; represented today by Schott."
+
+  - edition_id: ED_OP05_COLLECTED_1959_VOL1
+    work_id: MEDTNER_OP05
+    source_id: SRC_COLLECTED_EDITION_1959_63_REGISTER
+    edition_type: collected_edition_1959_63
+    score_version_id: "print:muzgiz_1959_vol1:op05"
+    editor: "Vladimir Sofronitsky & Alexander Goldenweiser"
+    publisher: "Muzgiz (Moscow State Music Publishers)"
+    pub_year: 1959
+    is_transposing_score: false
+    notes: "Collected Works Vol. 1 incorporating lifetime composer markings supplied by Anna Medtner (check Vol. 1 errata)."
+
+  - edition_id: ED_OP19_ERM_1910_FIRST_ONLY
+    work_id: MEDTNER_OP19
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: first_edition
+    score_version_id: "print:erm_1910:op19"
+    editor: null
+    publisher: "Édition Russe de Musique"
+    pub_year: 1910
+    is_transposing_score: false
+    notes: "Authoritative print witness because Op. 19 (Nietzsche) was omitted from the 1959-1963 Moscow Collected Edition."
+
+  - edition_id: ED_OP19A_ERM_1911_FIRST_ONLY
+    work_id: MEDTNER_OP19A
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: first_edition
+    score_version_id: "print:erm_1911:op19a"
+    editor: null
+    publisher: "Édition Russe de Musique"
+    pub_year: 1911
+    is_transposing_score: false
+    notes: "Authoritative print witness because Op. 19a (Nietzsche) was omitted from the 1959-1963 Moscow Collected Edition."
+
+  - edition_id: ED_OP30_COLLECTED_1960_VOL3
+    work_id: MEDTNER_OP30
+    source_id: SRC_COLLECTED_EDITION_1959_63_REGISTER
+    edition_type: collected_edition_1959_63
+    score_version_id: "print:muzgiz_1960_vol3:op30"
+    editor: "Vladimir Sofronitsky & Alexander Goldenweiser"
+    publisher: "Muzgiz (Moscow State Music Publishers)"
+    pub_year: 1960
+    is_transposing_score: false
+    notes: "Preferred over Dover Sonata reprint, which uniquely reverted to earlier non-Collected-Edition plates for Op. 30 (medtner.org.uk & Bitzan 2019)."
+
+  - edition_id: ED_OP38_NO1_ZEN_ON_CRITICAL
+    work_id: MEDTNER_OP38_NO1
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: critical_or_modern_edition
+    score_version_id: "print:zen_on_critical:op38"
+    editor: "Zen-On Critical Edition Editorial Board"
+    publisher: "Zen-On Music Company (Tokyo)"
+    pub_year: 2000
+    is_transposing_score: false
+    notes: "Modern critical edition of Op. 38 documented on medtner.org.uk/editions.html."
+
+  - edition_id: ED_OP39_NO5_ZIMMERMANN_FLAMM_CRITICAL
+    work_id: MEDTNER_OP39_NO5
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: critical_or_modern_edition
+    score_version_id: "print:zimmermann_flamm_critical:op39"
+    editor: "Christoph Flamm"
+    publisher: "Musikverlag Zimmermann (Frankfurt)"
+    pub_year: 2005
+    is_transposing_score: false
+    notes: "Critical edition by Christoph Flamm collating Zimmermann first print and manuscript sources."
+
+  - edition_id: ED_OP51_ZIMMERMANN_FLAMM_CRITICAL
+    work_id: MEDTNER_OP51
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: critical_or_modern_edition
+    score_version_id: "print:zimmermann_flamm_critical:op51"
+    editor: "Christoph Flamm"
+    publisher: "Musikverlag Zimmermann (Frankfurt)"
+    pub_year: 2006
+    is_transposing_score: false
+    notes: "Critical edition of Six Tales, Op. 51 by Christoph Flamm."
+
+  - edition_id: ED_OP56_NOVELLO_1938_FIRST
+    work_id: MEDTNER_OP56
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: first_edition
+    score_version_id: "print:novello_1938:op56"
+    editor: null
+    publisher: "Novello & Co. (London)"
+    pub_year: 1938
+    is_transposing_score: false
+    notes: "English lifetime first edition overseen by Medtner in London; collated in Karpeyev (2014) Ch. 7."
+
+  - edition_id: ED_OP57_NOVELLO_1939_FIRST
+    work_id: MEDTNER_OP57
+    source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    edition_type: first_edition
+    score_version_id: "print:novello_1939:op57"
+    editor: null
+    publisher: "Novello & Co. (London)"
+    pub_year: 1939
+    is_transposing_score: false
+    notes: "English lifetime first edition of Violin Sonata No. 3 'Epica', Op. 57."
+
+  - edition_id: ED_OP60_COLLECTED_1962_VOL10
+    work_id: MEDTNER_OP60
+    source_id: SRC_COLLECTED_EDITION_1959_63_REGISTER
+    edition_type: collected_edition_1959_63
+    score_version_id: "print:muzgiz_1962_vol10:op60_full_score"
+    editor: "Vladimir Sofronitsky & Alexander Goldenweiser"
+    publisher: "Muzgiz (Moscow State Music Publishers)"
+    pub_year: 1962
+    is_transposing_score: true
+    notes: "Full orchestral score of Piano Concerto No. 3 'Ballade', Op. 60 (with transposing wind/brass parts requiring explicit TranspositionSpec in MB-030)."
+
+  - edition_id: ED_OP60_EIMC_BOX1_1_AUTOGRAPH
+    work_id: MEDTNER_WITNESS_EIMC_OP60_AUTOGRAPH_BOX1_1
+    source_id: SRC_ARCHIVE_BL_EIMC_MS_MUS_1748
+    edition_type: autograph
+    score_version_id: "ms:bl_eimc_ms_mus_1748:box1_1_op60_2pno"
+    editor: null
+    publisher: null
+    pub_year: 1943
+    is_transposing_score: false
+    notes: "Restricted British Library autograph two-piano witness (Lbl: MS Mus. 1748 Box 1.1)."
+
+  - edition_id: ED_QUINTET_COLLECTED_1963_VOL12
+    work_id: MEDTNER_OP_POSTH_PIANO_QUINTET
+    source_id: SRC_COLLECTED_EDITION_1959_63_REGISTER
+    edition_type: collected_edition_1959_63
+    score_version_id: "print:muzgiz_1963_vol12:piano_quintet"
+    editor: "Alexander Goldenweiser & Muzgiz Editorial Board"
+    publisher: "Muzgiz (Moscow State Music Publishers)"
+    pub_year: 1963
+    is_transposing_score: false
+    notes: "Concluding Vol. 12 of the 1959-1963 Collected Edition."

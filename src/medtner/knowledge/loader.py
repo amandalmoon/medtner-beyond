@@ -192,6 +192,17 @@ def build_coverage_summary(bundle: KnowledgeBundle, knowledge_tree_sha256: str) 
             }
         )
 
+    PRIMARY_CORPUS_ENTITY_TYPES = {
+        "published_original_composition",
+        "posthumous_edition_work",
+        "unpublished_complete_composition",
+    }
+    work_entity_counts: Counter[str] = Counter(w.entity_type for w in bundle.works)
+    primary_corpus_count = sum(
+        1 for w in bundle.works if w.entity_type in PRIMARY_CORPUS_ENTITY_TYPES
+    )
+    non_corpus_witness_count = len(bundle.works) - primary_corpus_count
+
     return {
         "schema_name": "medtner.technique_coverage_summary",
         "schema_version": KNOWLEDGE_LEDGER_SCHEMA_VERSION,
@@ -200,6 +211,9 @@ def build_coverage_summary(bundle: KnowledgeBundle, knowledge_tree_sha256: str) 
         "technique_ontology_closed": False,
         "totals": {
             "works_registered": len(bundle.works),
+            "completed_primary_corpus_denominator": primary_corpus_count,
+            "non_corpus_process_and_witness_entities": non_corpus_witness_count,
+            "works_by_entity_type": dict(sorted(work_entity_counts.items())),
             "sources_registered": len(bundle.sources),
             "editions_registered": len(bundle.editions),
             "claims_registered": len(bundle.claims),

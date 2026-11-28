@@ -383,3 +383,79 @@ sources:
     rights_note: >-
       State museum archival holdings in Moscow (RNMM Fund 132); reproduction and publication governed
       by museum permissions and Russian archival/estate law.
+
+  - source_id: SRC_CATALOGUE_MEDTNER_ORG_UK
+    title: "Nicolas Medtner: Catalogue of Works, Editions, and Copyright Notes (medtner.org.uk)"
+    authors:
+      - "Johnstone / medtner.org.uk editorial maintainer"
+    year: 2022
+    source_type: catalogue_or_archive_register
+    source_reliability: high
+    reliability_rationale: >-
+      Comprehensive specialist online catalogue (workslist.html, editions.html, copyright.html)
+      reconciling original publishers (Jurgenson, Belaieff, Édition Russe de Musique, Muzgiz,
+      Zimmermann, Novello, Augener, Schirmer), the 1959-1963 12-volume Moscow Collected Edition
+      (noting omission of Opp. 19 & 19a and Vols. 1-2 errata), modern critical editions (Flamm,
+      Zen-On), unpublished recorded pieces, and jurisdiction-specific copyright notes.
+    url_or_archive: "https://www.medtner.org.uk/works.html"
+    copyright_jurisdiction: "UK"
+    license: "Online-Reference-Catalogue-No-Bulk-Redistribution"
+    redistribution_allowed: false
+    retrieved_at: "2026-11-28T04:15:30Z"
+    material_form: archive_register
+    access_status: fulltext_accessed_not_archived
+    rights_note: >-
+      Bibliographic facts are non-copyrightable; HTML prose on medtner.org.uk © site author, accessed
+      for scholarly reconciliation without redistributing site HTML.
+
+  - source_id: SRC_CATALOGUE_FLAMM_RMA_WERKVERZEICHNIS
+    title: "Werkverzeichnis Nikolai Medtner (Russisches Musikarchiv, after Christoph Flamm, Der russische Komponist Nikolaj Metner, Berlin: Ernst Kuhn, 1995)"
+    authors:
+      - "Christoph Flamm (primary Werkverzeichnis scholarship, 1995)"
+      - "Russisches Musikarchiv (online Werkverzeichnis compilation)"
+    year: 1995
+    source_type: catalogue_or_archive_register
+    source_reliability: high
+    reliability_rationale: >-
+      Authoritative German Werkverzeichnis enumerating published works, transcriptions, and 51
+      unpublished sketches, fragments, unfinished works, projected works, and the lost 1907 Symphony.
+      Cross-collation against medtner.org.uk and Bitzan (2019) corrects three HTML transcription typos
+      in the online table ('op. 60 c-Moll' -> E minor; 'Vier Märchen op. 29' -> Op. 26; 'Zwölf Gedichte
+      op. 13' -> Two Poems Op. 13).
+    url_or_archive: "http://www.russisches-musikarchiv.de/werkverzeichnisse/medtner-werkverzeichnis.htm"
+    copyright_jurisdiction: "DE/EU"
+    license: "Online-Reference-Catalogue-No-Bulk-Redistribution"
+    redistribution_allowed: false
+    retrieved_at: "2026-11-28T04:16:58Z"
+    material_form: archive_register
+    access_status: fulltext_accessed_not_archived
+    rights_note: >-
+      Underlying scholarly catalogue by Christoph Flamm (1995) and online summary at Russisches
+      Musikarchiv; factual work metadata reconciled for research without copying proprietary HTML.
+
+  - source_id: SRC_COLLECTED_EDITION_1959_63_REGISTER
+    title: "Н. К. Метнер: Собрание сочинений в двенадцати томах [N. K. Medtner: Collected Works in 12 Volumes, Moscow: Muzgiz, 1959-1963]"
+    authors:
+      - "Nikolai Karlovich Medtner"
+      - "Vladimir Sofronitsky (editor)"
+      - "Alexander Goldenweiser (editor)"
+      - "Anna Mikhailovna Medtner (manuscript witness contributor)"
+    year: 1963
+    source_type: catalogue_or_archive_register
+    source_reliability: high
+    reliability_rationale: >-
+      Standard 12-volume critical/complete edition (Moscow: Gosudarstvennoe muzykal'noe izdatel'stvo,
+      1959-1963) incorporating composer lifetime revisions and manuscript corrections supplied by Anna
+      Medtner; omits only the Nietzsche song sets Op. 19 and Op. 19a, and requires checking published
+      errata (especially Vols. 1-2) against first editions during MB-030 score ingestion.
+    url_or_archive: "Moscow: Muzgiz, 1959-1963 (12 vols.; documented in medtner.org.uk/editions.html & Bitzan 2019)"
+    copyright_jurisdiction: "RU/International"
+    license: "Medtner-Music-PublicDomain-LifePlus70-SovietEditorial-VerifyPerJurisdiction"
+    redistribution_allowed: false
+    material_form: original_print
+    access_status: metadata_only
+    rights_note: >-
+      Medtner's musical text (d. 1951) is public domain in life+70 jurisdictions; 1959-1963 editorial
+      apparatus by Sofronitsky/Goldenweiser/Muzgiz and US GATT status on late works (Opp. 57-61, Piano
+      Quintet) are verified per volume before any score ingestion in MB-030.
+
