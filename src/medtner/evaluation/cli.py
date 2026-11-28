@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from medtner.config import ProjectPaths
@@ -62,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
         expected_commit_sha=args.expected_commit,
         output_report_path=args.output,
     )
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report["gate_passed"] else 2
 
