@@ -11,6 +11,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from medtner.exceptions import RawCorpusCollisionError, RawCorpusTamperError
@@ -158,10 +159,37 @@ def ingest_raw_file(
     return new_entry
 
 
-def verify_raw_corpus_integrity(raw_dir: Path) -> list[str]:
+def _load_non_redistributable_relpaths(raw_dir: Path) -> set[str]:
+    """Resolve registered local_relpaths marked non-redistributable in canonical sources.yaml."""
+    sources_yaml = raw_dir.resolve().parent.parent / "knowledge/catalogue/sources.yaml"
+    if not sources_yaml.is_file():
+        return set()
+    payload = yaml.safe_load(sources_yaml.read_text(encoding="utf-8")) or {}
+    allowed_missing: set[str] = set()
+    for src in payload.get("sources") or []:
+        rel = src.get("local_relpath")
+        if rel and src.get("redistribution_allowed") is not True:
+            allowed_missing.add(Path(str(rel)).as_posix().lstrip("/"))
+    return allowed_missing
+
+
+def verify_raw_corpus_integrity(
+    raw_dir: Path,
+    *,
+    allow_missing_non_redistributable: bool | None = None,
+) -> list[str]:
     """Return a list of integrity violations (empty if all raw files and hashes match)."""
     if not raw_dir.exists():
         return []
+
+    allow_public_omission = (
+        allow_missing_non_redistributable
+        if allow_missing_non_redistributable is not None
+        else (os.environ.get("MEDTNER_PUBLIC_CHECKOUT") == "1")
+    )
+    allowed_missing = (
+        _load_non_redistributable_relpaths(raw_dir) if allow_public_omission else set()
+    )
 
     manifest = load_raw_manifest(raw_dir)
     violations: list[str] = []
@@ -170,6 +198,8 @@ def verify_raw_corpus_integrity(raw_dir: Path) -> list[str]:
     for relpath, entry in manifest_by_rel.items():
         file_path = raw_dir / relpath
         if not file_path.is_file():
+            if relpath in allowed_missing:
+                continue
             violations.append(
                 f"MISSING_RAW_FILE: {relpath} (expected sha256={entry.sha256})"
             )
@@ -200,9 +230,16 @@ def verify_raw_corpus_integrity(raw_dir: Path) -> list[str]:
     return violations
 
 
-def assert_raw_corpus_intact(raw_dir: Path) -> RawCorpusManifest:
+def assert_raw_corpus_intact(
+    raw_dir: Path,
+    *,
+    allow_missing_non_redistributable: bool | None = None,
+) -> RawCorpusManifest:
     """Fail-closed check raising RawCorpusTamperError immediately upon any violation."""
-    violations = verify_raw_corpus_integrity(raw_dir)
+    violations = verify_raw_corpus_integrity(
+        raw_dir,
+        allow_missing_non_redistributable=allow_missing_non_redistributable,
+    )
     if violations:
         joined = "; ".join(violations)
         raise RawCorpusTamperError(

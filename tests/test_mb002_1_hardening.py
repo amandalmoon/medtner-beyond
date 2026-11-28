@@ -22,8 +22,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from medtner.config import ProjectPaths
+from medtner.config import ProjectPaths, find_musescore_bin
 from medtner.corpus.pipeline import load_canonical_score, run_vertical_slice_pipeline
+from medtner.exceptions import ToolNotFoundError
 from medtner.rendering.musescore import render_score
 from medtner.score.diagnostics import FUNCTIONAL_ELEMENT_CLASSIFICATION
 from medtner.score.inventory import (
@@ -67,19 +68,30 @@ from medtner.score.roundtrip import compare_canonical_scores
 SYNTH_HASH = "c" * 64
 
 
-def _get_or_build_op26n01_artifacts(paths: ProjectPaths, fallback_dir: Path) -> tuple[Path, Path, Path, Path]:
+def _musescore_available() -> bool:
+    try:
+        find_musescore_bin()
+        return True
+    except ToolNotFoundError:
+        return False
+
+
+def _get_or_build_op26n01_artifacts(
+    paths: ProjectPaths, fallback_dir: Path, *, require_midi: bool = False
+) -> tuple[Path, Path, Path | None, Path]:
     """Return existing Op. 26 No. 1 derived artifacts or materialize into fallback_dir on clean checkout."""
     can_path = paths.canonical_scores_dir / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.canonical.json"
     xml_path = paths.artifacts_dir / "musicxml/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.musicxml"
     mid_path = paths.artifacts_dir / "midi/MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3.mid"
     rt_path = paths.reports_dir / "MEDTNER_OP26_NO1_roundtrip_report.json"
-    if can_path.is_file() and xml_path.is_file() and mid_path.is_file() and rt_path.is_file():
-        return can_path, xml_path, mid_path, rt_path
+    if can_path.is_file() and xml_path.is_file() and rt_path.is_file() and (not require_midi or mid_path.is_file()):
+        return can_path, xml_path, (mid_path if mid_path.is_file() else None), rt_path
 
+    has_ms = _musescore_available()
     raw_mscx = paths.raw_dir / "dcml_medtner_tales_v2_3/op26n01.mscx"
     t_can = fallback_dir / "op26n01.canonical.json"
     t_xml = fallback_dir / "op26n01.musicxml"
-    t_mid = fallback_dir / "op26n01.mid"
+    t_mid: Path | None = (fallback_dir / "op26n01.mid") if (require_midi and has_ms) else None
     t_rt = fallback_dir / "op26n01_roundtrip.json"
     run_vertical_slice_pipeline(
         input_score_path=raw_mscx,
@@ -371,7 +383,9 @@ def test_op26n01_ottava_four_way_collation_and_feature_inventory_and_ms3_oracle(
     """Cross-verify Op. 26 No. 1 across raw MSCX, CanonicalScore, MusicXML 4.0 XSD, ms3 oracle, and MuseScore MIDI."""
     paths = ProjectPaths.from_root()
     raw_mscx = paths.raw_dir / "dcml_medtner_tales_v2_3/op26n01.mscx"
-    can_path, xml_path, mid_path, _ = _get_or_build_op26n01_artifacts(paths, tmp_path)
+    can_path, xml_path, mid_path, _ = _get_or_build_op26n01_artifacts(
+        paths, tmp_path, require_midi=True
+    )
 
     canonical = load_canonical_score(can_path)
     xsd_res = validate_musicxml_4_0_xsd(xml_path)
@@ -397,6 +411,9 @@ def test_op26n01_ottava_four_way_collation_and_feature_inventory_and_ms3_oracle(
     assert oracle["noteheads_verified"] == 1052
     assert oracle["rests_verified"] == 52
     assert oracle["ottava_shifted_noteheads_corrected_over_ms3"] == 26
+
+    if not _musescore_available() or mid_path is None:
+        pytest.skip("MuseScore CLI not installed in current runner environment for MIDI collation")
 
     raw_mid = tmp_path / "op26n01_raw_direct.mid"
     render_score(input_path=raw_mscx, output_path=raw_mid)

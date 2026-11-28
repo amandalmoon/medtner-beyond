@@ -27,13 +27,14 @@ import pytest
 from pydantic import ValidationError
 
 from medtner import CANONICAL_SCORE_SCHEMA_VERSION, MOTIF_LINEAGE_SCHEMA_VERSION
-from medtner.config import ProjectPaths
+from medtner.config import ProjectPaths, find_musescore_bin
 from medtner.corpus.pipeline import (
     load_canonical_score,
     normalize_score_file,
     run_vertical_slice_pipeline,
     save_canonical_score,
 )
+from medtner.exceptions import ToolNotFoundError
 from medtner.motif.lineage import detect_motif_lineage
 from medtner.motif.models import (
     IndependentReviewRecord,
@@ -147,6 +148,11 @@ def _loc(part_id: str, staff: int, voice: str, mc: int, onset: str) -> list[Edit
 
 def test_exhaustively_verifies_all_26_ottava_noteheads_pitch_and_time_coordinates(tmp_path: Path) -> None:
     """Item 2a: Verify every single one of the 26 Ottava-covered noteheads in Op. 26 No. 1."""
+    try:
+        find_musescore_bin()
+    except ToolNotFoundError:
+        pytest.skip("MuseScore CLI not installed in current runner environment")
+
     paths = ProjectPaths.from_root()
     raw_mscx = paths.raw_dir / "dcml_medtner_tales_v2_3/op26n01.mscx"
     can_path, xml_path, mid_path, _ = _get_or_build_op26n01_artifacts(paths, tmp_path)

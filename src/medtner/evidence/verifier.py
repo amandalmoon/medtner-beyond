@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from collections import Counter
 from pathlib import Path
@@ -160,16 +161,24 @@ def _verify_posthumous_and_unacquired_mediation(
 def verify_knowledge_evidence_integrity(
     bundle: KnowledgeBundle,
     raw_dir: Path,
+    *,
+    allow_missing_non_redistributable: bool | None = None,
 ) -> dict[str, Any]:
     """Verify source SHA-256, verbatim quotes, scan/Russian collation, mediation, and rights."""
     bundle.validate_referential_and_epistemic_integrity()
     sources_by_id: dict[str, SourceRecord] = {s.source_id: s for s in bundle.sources}
+    allow_public_omission = (
+        allow_missing_non_redistributable
+        if allow_missing_non_redistributable is not None
+        else (os.environ.get("MEDTNER_PUBLIC_CHECKOUT") == "1")
+    )
 
     med_stats = _verify_posthumous_and_unacquired_mediation(bundle, sources_by_id)
 
     raw_text_cache: dict[str, list[str]] = {}
     raw_fulltext_cache: dict[str, str] = {}
     local_sources_verified: list[str] = []
+    omitted_in_public_checkout_sources: list[str] = []
     non_redistributable_local_sources: list[dict[str, Any]] = []
     archival_and_backlog_sources: list[dict[str, Any]] = []
 
@@ -185,6 +194,19 @@ def verify_knowledge_evidence_integrity(
         if src.local_relpath is not None:
             raw_path = raw_dir / src.local_relpath
             if not raw_path.is_file():
+                if allow_public_omission and src.redistribution_allowed is not True:
+                    omitted_in_public_checkout_sources.append(src.source_id)
+                    non_redistributable_local_sources.append(
+                        {
+                            "source_id": src.source_id,
+                            "local_relpath": src.local_relpath,
+                            "material_form": src.material_form,
+                            "license": src.license,
+                            "redistribution_allowed": src.redistribution_allowed,
+                            "present_in_checkout": False,
+                        }
+                    )
+                    continue
                 raise RawCorpusTamperError(
                     f"Registered source {src.source_id!r} missing raw file at {raw_path}."
                 )
@@ -204,6 +226,7 @@ def verify_knowledge_evidence_integrity(
                         "license": src.license,
                         "redistribution_allowed": src.redistribution_allowed,
                         "size_bytes": size_bytes,
+                        "present_in_checkout": True,
                     }
                 )
             if raw_path.suffix.lower() in TEXT_SOURCE_SUFFIXES:
@@ -375,6 +398,7 @@ def verify_knowledge_evidence_integrity(
         "passed": True,
         "sources_registered": len(bundle.sources),
         "local_sources_sha256_verified": local_sources_verified,
+        "omitted_in_public_checkout_sources": omitted_in_public_checkout_sources,
         "posthumous_mediated_sources_count": med_stats["posthumous_mediated_sources_count"],
         "unacquired_or_metadata_sources_count": med_stats["unacquired_or_metadata_sources_count"],
         "non_redistributable_local_sources": non_redistributable_local_sources,

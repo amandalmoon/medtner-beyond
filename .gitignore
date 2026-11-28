@@ -19,8 +19,9 @@ data/registry/*.db
 data/canonical/*
 !data/canonical/.gitkeep
 
-# Raw corpus temporary atomic staging directory
+# Raw corpus temporary atomic staging directory & non-redistributable local research texts
 data/raw/.staging/
+data/raw/literature/
 
 # Generated & synthetic output files (preserve directory structure via .gitkeep)
 artifacts/musicxml/*

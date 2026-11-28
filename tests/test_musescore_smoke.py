@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
-from medtner.config import ProjectPaths
+import pytest
+
+from medtner.config import ProjectPaths, find_musescore_bin
+from medtner.exceptions import ToolNotFoundError
 from medtner.rendering.musescore import render_score
 
 
 def test_musescore_cli_exports_isolated_synthetic_pdf_and_midi() -> None:
+    try:
+        find_musescore_bin()
+    except ToolNotFoundError:
+        pytest.skip("MuseScore CLI not installed in current runner environment")
+
     paths = ProjectPaths.from_root()
     fixture = paths.root / "tests/fixtures/synthetic/smoke_2bars.musicxml"
     assert fixture.is_file()

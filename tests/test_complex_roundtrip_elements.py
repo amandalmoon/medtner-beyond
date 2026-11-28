@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from medtner.config import ProjectPaths
-from medtner.exceptions import MusicologicalLossError, RoundTripMismatchError
+from medtner.config import ProjectPaths, find_musescore_bin
+from medtner.exceptions import MusicologicalLossError, RoundTripMismatchError, ToolNotFoundError
 from medtner.rendering.musescore import render_score
 from medtner.score.models import (
     CanonicalScore,
@@ -830,7 +830,11 @@ def test_all_11_complex_musical_elements_semantic_roundtrip_and_cli_render() -> 
     assert report.summary_counts["dynamic_pedal_mismatches"] == 0
     assert report.summary_counts["missing_source_locators"] == 0
 
-    # Also verify MuseScore 4.6.5 renders this complex orchestral/polyrhythmic MusicXML without error
+    # Also verify MuseScore 4.6.5 renders this complex orchestral/polyrhythmic MusicXML without error when installed
+    try:
+        find_musescore_bin()
+    except ToolNotFoundError:
+        return
     pdf_res = render_score(
         input_path=xml_out,
         output_path=paths.synthetic_smoke_dir / "complex_11_elements.pdf",

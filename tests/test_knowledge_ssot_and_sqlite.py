@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 from pathlib import Path
 
@@ -148,13 +149,17 @@ def test_repository_canonical_knowledge_has_zero_synthetic_records() -> None:
     paths = ProjectPaths.from_root()
     bundle = load_knowledge_bundle(paths.knowledge_dir)
 
+    public_checkout = os.environ.get("MEDTNER_PUBLIC_CHECKOUT") == "1"
     for w in bundle.works:
         assert "SYNTH" not in w.work_id.upper() and "DUMMY" not in w.work_id.upper()
     for s in bundle.sources:
         assert "SYNTH" not in s.source_id.upper() and "DUMMY" not in s.source_id.upper()
         if s.local_relpath is not None:
             raw_file = paths.raw_dir / s.local_relpath
-            assert raw_file.is_file(), f"Missing registered local raw file {raw_file}"
+            if public_checkout and s.redistribution_allowed is not True and not raw_file.is_file():
+                assert s.sha256 is not None and len(s.sha256) == 64
+            else:
+                assert raw_file.is_file(), f"Missing registered local raw file {raw_file}"
 
     claims_by_id = {c.claim_id: c for c in bundle.claims}
     unbacked_literature_slots = {

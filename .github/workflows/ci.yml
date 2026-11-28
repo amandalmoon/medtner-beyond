@@ -5,6 +5,9 @@ on:
     branches: ["main", "master"]
   pull_request:
 
+env:
+  MEDTNER_PUBLIC_CHECKOUT: "1"
+
 jobs:
   verify-mb001:
     runs-on: ${{ matrix.os }}
