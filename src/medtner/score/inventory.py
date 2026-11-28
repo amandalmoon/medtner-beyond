@@ -259,11 +259,11 @@ def extract_mscx_feature_inventory(mscx_path: Path) -> dict[str, Any]:
 
 
 def extract_canonical_feature_inventory(score: CanonicalScore) -> dict[str, Any]:
-    """Count all corresponding musical features inside a normalized CanonicalScore."""
-    mov = score.movements[0]
+    """Count all corresponding musical features across ALL movements of a CanonicalScore."""
     staves_count = sum(p.staves_count for p in score.parts)
-    used_sv: set[tuple[str, int, str]] = set()
+    used_sv: set[tuple[str, str, int, str]] = set()
 
+    measures_total = 0
     regular_pitched_events = 0
     grace_events = 0
     regular_noteheads = 0
@@ -273,7 +273,8 @@ def extract_canonical_feature_inventory(score: CanonicalScore) -> dict[str, Any]
     tie_stops = 0
     slur_starts = 0
     slur_stops = 0
-    tuplet_ids: set[str] = set()
+    slur_spans_paired = 0
+    tuplet_ids: set[tuple[str, str]] = set()
     beam_begins = 0
     beamed_events = 0
     explicit_accidentals = 0
@@ -282,8 +283,11 @@ def extract_canonical_feature_inventory(score: CanonicalScore) -> dict[str, Any]
     dynamics = 0
     hairpin_starts = 0
     hairpin_stops = 0
+    hairpin_spans_paired = 0
     pedal_starts = 0
     pedal_stops = 0
+    pedal_spans_paired = 0
+    ottava_spans_total = 0
     tempos = 0
     staff_texts = 0
     system_texts = 0
@@ -291,84 +295,94 @@ def extract_canonical_feature_inventory(score: CanonicalScore) -> dict[str, Any]
     fermatas = 0
     arpeggios = 0
     ext_harmonies = 0
+    proj_harmonies = 0
 
-    for m in mov.measures:
-        if m.tempo_bpm_qn is not None or m.tempo_text is not None:
-            tempos += 1
-        system_texts += len(m.system_texts)
-        for pm in m.part_measures:
-            for st in pm.staves:
-                for ta in st.timed_annotations:
-                    if ta.kind == "dynamic":
-                        dynamics += 1
-                    elif ta.kind == "external_harmony":
-                        ext_harmonies += 1
-                    elif ta.kind == "staff_text":
-                        staff_texts += 1
-                for vc in st.voices:
-                    if vc.events:
-                        used_sv.add((pm.part_id, st.staff_number, vc.voice_id))
-                    for ev in vc.events:
-                        if ev.dynamic_context is not None:
+    for mov in score.movements:
+        measures_total += len(mov.measures)
+        slur_spans_paired += len(mov.slur_spans)
+        hairpin_spans_paired += len(mov.hairpin_spans)
+        pedal_spans_paired += len(mov.pedal_spans)
+        ottava_spans_total += len(mov.ottava_spans)
+
+        for m in mov.measures:
+            if m.tempo_bpm_qn is not None or m.tempo_text is not None:
+                tempos += 1
+            system_texts += len(m.system_texts)
+            for pm in m.part_measures:
+                for st in pm.staves:
+                    for ta in st.timed_annotations:
+                        if ta.kind == "dynamic":
                             dynamics += 1
-                        for hp in ev.hairpins:
-                            if hp.kind in ("crescendo", "diminuendo"):
-                                hairpin_starts += 1
-                            elif hp.kind == "stop":
-                                hairpin_stops += 1
-                        for pd_m in ev.pedal_markers:
-                            if pd_m.kind in ("start", "change"):
-                                pedal_starts += 1
-                            if pd_m.kind in ("stop", "change"):
-                                pedal_stops += 1
-                        staff_texts += len(ev.staff_text)
-                        ext_harmonies += len(ev.external_harmony_labels)
-                        if ev.fermata != "none":
-                            fermatas += 1
-                        if ev.arpeggiated:
-                            arpeggios += 1
-                        artics_and_orns += len(ev.articulations) + len(ev.ornaments)
+                        elif ta.kind == "external_harmony":
+                            ext_harmonies += 1
+                        elif ta.kind == "staff_text":
+                            staff_texts += 1
+                    for vc in st.voices:
+                        if vc.events:
+                            used_sv.add((mov.movement_id, pm.part_id, st.staff_number, vc.voice_id))
+                        for ev in vc.events:
+                            if ev.dynamic_context is not None:
+                                dynamics += 1
+                            for hp in ev.hairpins:
+                                if hp.kind in ("crescendo", "diminuendo"):
+                                    hairpin_starts += 1
+                                elif hp.kind == "stop":
+                                    hairpin_stops += 1
+                            for pd_m in ev.pedal_markers:
+                                if pd_m.kind in ("start", "change"):
+                                    pedal_starts += 1
+                                if pd_m.kind in ("stop", "change"):
+                                    pedal_stops += 1
+                            staff_texts += len(ev.staff_text)
+                            ext_harmonies += len(ev.external_harmony_labels)
+                            proj_harmonies += len(ev.project_functional_harmonies)
+                            if ev.fermata != "none":
+                                fermatas += 1
+                            if ev.arpeggiated:
+                                arpeggios += 1
+                            artics_and_orns += len(ev.articulations) + len(ev.ornaments)
 
-                        for tr in ev.tuplet_stack:
-                            if tr.tuplet_id:
-                                tuplet_ids.add(tr.tuplet_id)
+                            for tr in ev.tuplet_stack:
+                                if tr.tuplet_id:
+                                    tuplet_ids.add((mov.movement_id, tr.tuplet_id))
 
-                        if ev.kind == "rest":
-                            rest_events += 1
-                            continue
+                            if ev.kind == "rest":
+                                rest_events += 1
+                                continue
 
-                        if ev.kind == "grace":
-                            grace_events += 1
-                            grace_noteheads += len(ev.notes)
-                        else:
-                            regular_pitched_events += 1
-                            regular_noteheads += len(ev.notes)
+                            if ev.kind == "grace":
+                                grace_events += 1
+                                grace_noteheads += len(ev.notes)
+                            else:
+                                regular_pitched_events += 1
+                                regular_noteheads += len(ev.notes)
 
-                        if ev.beam_state == "begin":
-                            beam_begins += 1
-                        if ev.beam_state in ("begin", "continue", "end"):
-                            beamed_events += 1
-                        if ev.stem_direction in ("up", "down"):
-                            stem_directions_assigned += 1
-                        if ev.cross_staff_offset != 0:
-                            cross_staff_moves += 1
+                            if ev.beam_state == "begin":
+                                beam_begins += 1
+                            if ev.beam_state in ("begin", "continue", "end"):
+                                beamed_events += 1
+                            if ev.stem_direction in ("up", "down"):
+                                stem_directions_assigned += 1
+                            if ev.cross_staff_offset != 0:
+                                cross_staff_moves += 1
 
-                        for sl in ev.slurs:
-                            if sl.boundary == "start":
-                                slur_starts += 1
-                            elif sl.boundary == "stop":
-                                slur_stops += 1
+                            for sl in ev.slurs:
+                                if sl.boundary == "start":
+                                    slur_starts += 1
+                                elif sl.boundary == "stop":
+                                    slur_stops += 1
 
-                        for n in ev.notes:
-                            if n.accidental_display is not None:
-                                explicit_accidentals += 1
-                            if n.tie in ("start", "continue"):
-                                tie_starts += 1
-                            if n.tie in ("stop", "continue"):
-                                tie_stops += 1
+                            for n in ev.notes:
+                                if n.accidental_display is not None:
+                                    explicit_accidentals += 1
+                                if n.tie in ("start", "continue"):
+                                    tie_starts += 1
+                                if n.tie in ("stop", "continue"):
+                                    tie_stops += 1
 
     return {
-        "measures": len(mov.measures),
+        "movements": len(score.movements),
+        "measures": measures_total,
         "staves": staves_count,
         "active_staff_voice_streams": len(used_sv),
         "regular_pitched_events": regular_pitched_events,
@@ -382,7 +396,7 @@ def extract_canonical_feature_inventory(score: CanonicalScore) -> dict[str, Any]
         "tie_stops": tie_stops,
         "slur_starts": slur_starts,
         "slur_stops": slur_stops,
-        "slur_spans_paired": len(mov.slur_spans),
+        "slur_spans_paired": slur_spans_paired,
         "tuplet_openings": len(tuplet_ids),
         "beam_groups": beam_begins,
         "beamed_events_total": beamed_events,
@@ -392,11 +406,11 @@ def extract_canonical_feature_inventory(score: CanonicalScore) -> dict[str, Any]
         "dynamics": dynamics,
         "hairpin_starts": hairpin_starts,
         "hairpin_stops": hairpin_stops,
-        "hairpin_spans_paired": len(mov.hairpin_spans),
+        "hairpin_spans_paired": hairpin_spans_paired,
         "pedal_starts": pedal_starts,
         "pedal_stops": pedal_stops,
-        "pedal_spans_paired": len(mov.pedal_spans),
-        "ottava_spans": len(mov.ottava_spans),
+        "pedal_spans_paired": pedal_spans_paired,
+        "ottava_spans": ottava_spans_total,
         "tempos": tempos,
         "staff_texts": staff_texts,
         "system_texts": system_texts,
@@ -404,14 +418,7 @@ def extract_canonical_feature_inventory(score: CanonicalScore) -> dict[str, Any]
         "fermatas": fermatas,
         "arpeggios": arpeggios,
         "external_dcml_harmonies": ext_harmonies,
-        "project_functional_harmonies": sum(
-            len(ev.project_functional_harmonies)
-            for m in mov.measures
-            for pm in m.part_measures
-            for st in pm.staves
-            for vc in st.voices
-            for ev in vc.events
-        ),
+        "project_functional_harmonies": proj_harmonies,
         "active_repeats": 0,
         "active_voltas": 0,
         "active_jumps_or_markers": 0,

@@ -145,6 +145,7 @@ class MotifSeedSpec(MotifStrictModel):
     seed_id: str = Field(pattern=ID_PATTERN)
     motif_family_id: str = Field(pattern=ID_PATTERN)
     family_name: str = Field(min_length=1)
+    movement_id: str | None = Field(default=None, pattern=ID_PATTERN)
     part_id: str = Field(pattern=ID_PATTERN)
     staff_number: int = Field(ge=1)
     voice_id: str = Field(min_length=1)
@@ -157,6 +158,7 @@ class MotifSeedSpec(MotifStrictModel):
 class MotifContext(MotifStrictModel):
     """Comprehensive pitch, interval, rhythm, meter, voice, staff, harmony, slur, beam, and register context."""
 
+    movement_id: str = Field(default="mov_1", pattern=ID_PATTERN)
     written_pitches: list[str] = Field(min_length=1)
     sounding_pitches: list[str] = Field(min_length=1)
     staff_notated_pitches: list[str] = Field(min_length=1)

@@ -6,12 +6,12 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from medtner.motif.models import MotifContext, MotifStructuralExpressiveLinks
-from medtner.score.models import CanonicalScore, NoteAtom, RationalTime, ScoreEvent
+from medtner.score.models import CanonicalScore, Movement, NoteAtom, RationalTime, ScoreEvent
 
 
 @dataclass(frozen=True)
 class StreamNoteToken:
-    """Single pitched note token extracted from a polyphonic (part, staff, voice) stream."""
+    """Single pitched note token extracted from a polyphonic (movement, part, staff, voice) stream."""
 
     part_id: str
     staff_number: int
@@ -40,6 +40,9 @@ class StreamNoteToken:
     hairpin_kinds: tuple[str, ...] = ()
     staff_texts: tuple[str, ...] = ()
     fermata: str = "none"
+    movement_id: str = "mov_1"
+    movement_number: int = 1
+    global_onset_qn: Fraction = Fraction(0, 1)
 
 
 def _select_melodic_note_atom(ev: ScoreEvent, preferred_note_id: str | None = None) -> NoteAtom:
@@ -51,11 +54,10 @@ def _select_melodic_note_atom(ev: ScoreEvent, preferred_note_id: str | None = No
     return max(ev.notes, key=lambda n: (n.sounding_pitch.midi_number, n.sounding_pitch.diatonic_number))
 
 
-def _build_external_harmony_timeline(
-    score: CanonicalScore,
+def _build_movement_external_harmony_timeline(
+    mov: Movement,
 ) -> list[tuple[Fraction, str]]:
     """Build monotonic movement-time lookup of verbatim external corpus harmony annotations."""
-    mov = score.movements[0]
     entries: list[tuple[Fraction, str]] = []
     cum_qn = Fraction(0, 1)
     for m in mov.measures:
@@ -75,11 +77,10 @@ def _build_external_harmony_timeline(
     return entries
 
 
-def _build_slur_movement_intervals(
-    score: CanonicalScore,
+def _build_movement_slur_intervals(
+    mov: Movement,
 ) -> list[tuple[str, int, str, Fraction, Fraction, str]]:
     """Index paired SlurSpans by movement onset intervals [start_mov_qn, end_mov_qn]."""
-    mov = score.movements[0]
     mc_start_qn: dict[int, Fraction] = {}
     cum = Fraction(0, 1)
     for m in mov.measures:
@@ -118,92 +119,116 @@ def _harmonies_covering_interval(
     return tuple(collected)
 
 
+def extract_movement_voice_note_streams(
+    score: CanonicalScore,
+    *,
+    preferred_note_ids_by_event: dict[str, str] | None = None,
+) -> dict[tuple[str, str, int, str], list[StreamNoteToken]]:
+    """Extract ordered pitched note streams across ALL movements keyed by (movement_id, part_id, staff, voice)."""
+    preferred_map = preferred_note_ids_by_event or {}
+    streams: dict[tuple[str, str, int, str], list[StreamNoteToken]] = {}
+    global_mov_base_qn = Fraction(0, 1)
+
+    for mov in score.movements:
+        harm_timeline = _build_movement_external_harmony_timeline(mov)
+        slur_intervals = _build_movement_slur_intervals(mov)
+        last_sounding_end_by_sv: dict[tuple[str, str, int, str], Fraction] = {}
+        mov_total_qn = Fraction(0, 1)
+
+        for m in mov.measures:
+            ts_str = f"{m.time_signature.beats}/{m.time_signature.beat_type}"
+            mov_total_qn += m.actual_duration_qn.as_fraction()
+            for pm in m.part_measures:
+                for st in pm.staves:
+                    for vc in st.voices:
+                        sv_key = (mov.movement_id, pm.part_id, st.staff_number, vc.voice_id)
+                        bucket = streams.setdefault(sv_key, [])
+                        for ev in vc.events:
+                            if ev.kind in ("rest", "grace"):
+                                continue
+                            ev_on_m = ev.onset_in_measure_qn.as_fraction()
+                            ev_on_mov = ev.onset_in_movement_qn.as_fraction()
+                            ev_dur = ev.duration_qn.as_fraction()
+                            prev_end = last_sounding_end_by_sv.get(sv_key, ev_on_mov)
+                            gap_qn = max(Fraction(0, 1), ev_on_mov - prev_end)
+                            last_sounding_end_by_sv[sv_key] = ev_on_mov + ev_dur
+
+                            atom = _select_melodic_note_atom(ev, preferred_map.get(ev.event_id))
+                            snp = atom.staff_notated_pitch or atom.written_pitch
+                            note_id = atom.note_id or f"nt.{ev.event_id}.i0"
+
+                            active_slurs = tuple(
+                                sorted(
+                                    {
+                                        sid
+                                        for (p_s, st_s, v_s, s0, s1, sid) in slur_intervals
+                                        if p_s == pm.part_id
+                                        and st_s == st.staff_number
+                                        and v_s == vc.voice_id
+                                        and s0 <= ev_on_mov <= s1
+                                    }
+                                )
+                            )
+                            harms = _harmonies_covering_interval(
+                                harm_timeline, ev_on_mov, ev_on_mov + ev_dur
+                            )
+
+                            bucket.append(
+                                StreamNoteToken(
+                                    part_id=pm.part_id,
+                                    staff_number=st.staff_number,
+                                    voice_id=vc.voice_id,
+                                    measure_mc=m.measure_mc,
+                                    measure_printed=m.measure_printed,
+                                    time_signature_str=ts_str,
+                                    event_id=ev.event_id,
+                                    note_id=note_id,
+                                    onset_in_measure_qn=ev_on_m,
+                                    onset_in_movement_qn=ev_on_mov,
+                                    duration_qn=ev_dur,
+                                    preceding_rest_gap_qn=gap_qn,
+                                    written_pitch_str=atom.written_pitch.scientific_pitch,
+                                    sounding_pitch_str=atom.sounding_pitch.scientific_pitch,
+                                    staff_notated_pitch_str=snp.scientific_pitch,
+                                    sounding_midi=atom.sounding_pitch.midi_number,
+                                    sounding_diatonic=atom.sounding_pitch.diatonic_number,
+                                    ottava_shift=atom.ottava_shift_octaves,
+                                    beam_state=ev.beam_state,
+                                    stem_direction=ev.stem_direction,
+                                    articulations=tuple(ev.articulations),
+                                    active_slur_ids=active_slurs,
+                                    external_dcml_harmonies=harms,
+                                    local_dynamic=ev.dynamic_context,
+                                    hairpin_kinds=tuple(
+                                        hp.kind for hp in ev.hairpins if hp.kind != "stop"
+                                    ),
+                                    staff_texts=tuple(ev.staff_text),
+                                    fermata=ev.fermata,
+                                    movement_id=mov.movement_id,
+                                    movement_number=mov.movement_number,
+                                    global_onset_qn=global_mov_base_qn + ev_on_mov,
+                                )
+                            )
+        global_mov_base_qn += mov_total_qn
+
+    return {k: v for k, v in streams.items() if v}
+
+
 def extract_voice_note_streams(
     score: CanonicalScore,
     *,
     preferred_note_ids_by_event: dict[str, str] | None = None,
 ) -> dict[tuple[str, int, str], list[StreamNoteToken]]:
-    """Extract ordered pitched note streams per (part_id, staff_number, voice_id)."""
-    mov = score.movements[0]
-    harm_timeline = _build_external_harmony_timeline(score)
-    slur_intervals = _build_slur_movement_intervals(score)
-    preferred_map = preferred_note_ids_by_event or {}
-
-    streams: dict[tuple[str, int, str], list[StreamNoteToken]] = {}
-    last_sounding_end_by_sv: dict[tuple[str, int, str], Fraction] = {}
-
-    for m in mov.measures:
-        ts_str = f"{m.time_signature.beats}/{m.time_signature.beat_type}"
-        for pm in m.part_measures:
-            for st in pm.staves:
-                for vc in st.voices:
-                    sv_key = (pm.part_id, st.staff_number, vc.voice_id)
-                    bucket = streams.setdefault(sv_key, [])
-                    for ev in vc.events:
-                        if ev.kind in ("rest", "grace"):
-                            continue
-                        ev_on_m = ev.onset_in_measure_qn.as_fraction()
-                        ev_on_mov = ev.onset_in_movement_qn.as_fraction()
-                        ev_dur = ev.duration_qn.as_fraction()
-                        prev_end = last_sounding_end_by_sv.get(sv_key, ev_on_mov)
-                        gap_qn = max(Fraction(0, 1), ev_on_mov - prev_end)
-                        last_sounding_end_by_sv[sv_key] = ev_on_mov + ev_dur
-
-                        atom = _select_melodic_note_atom(ev, preferred_map.get(ev.event_id))
-                        snp = atom.staff_notated_pitch or atom.written_pitch
-                        note_id = atom.note_id or f"nt.{ev.event_id}.i0"
-
-                        active_slurs = tuple(
-                            sorted(
-                                {
-                                    sid
-                                    for (p_s, st_s, v_s, s0, s1, sid) in slur_intervals
-                                    if p_s == pm.part_id
-                                    and st_s == st.staff_number
-                                    and v_s == vc.voice_id
-                                    and s0 <= ev_on_mov <= s1
-                                }
-                            )
-                        )
-                        harms = _harmonies_covering_interval(
-                            harm_timeline, ev_on_mov, ev_on_mov + ev_dur
-                        )
-
-                        bucket.append(
-                            StreamNoteToken(
-                                part_id=pm.part_id,
-                                staff_number=st.staff_number,
-                                voice_id=vc.voice_id,
-                                measure_mc=m.measure_mc,
-                                measure_printed=m.measure_printed,
-                                time_signature_str=ts_str,
-                                event_id=ev.event_id,
-                                note_id=note_id,
-                                onset_in_measure_qn=ev_on_m,
-                                onset_in_movement_qn=ev_on_mov,
-                                duration_qn=ev_dur,
-                                preceding_rest_gap_qn=gap_qn,
-                                written_pitch_str=atom.written_pitch.scientific_pitch,
-                                sounding_pitch_str=atom.sounding_pitch.scientific_pitch,
-                                staff_notated_pitch_str=snp.scientific_pitch,
-                                sounding_midi=atom.sounding_pitch.midi_number,
-                                sounding_diatonic=atom.sounding_pitch.diatonic_number,
-                                ottava_shift=atom.ottava_shift_octaves,
-                                beam_state=ev.beam_state,
-                                stem_direction=ev.stem_direction,
-                                articulations=tuple(ev.articulations),
-                                active_slur_ids=active_slurs,
-                                external_dcml_harmonies=harms,
-                                local_dynamic=ev.dynamic_context,
-                                hairpin_kinds=tuple(
-                                    hp.kind for hp in ev.hairpins if hp.kind != "stop"
-                                ),
-                                staff_texts=tuple(ev.staff_text),
-                                fermata=ev.fermata,
-                            )
-                        )
-
-    return {k: v for k, v in streams.items() if v}
+    """Single-movement convenience wrapper; refuses silent movement[0] truncation on multi-movement scores."""
+    if len(score.movements) > 1:
+        raise ValueError(
+            f"CanonicalScore {score.work_id!r} has {len(score.movements)} movements; "
+            "use extract_movement_voice_note_streams to avoid collapsing movements."
+        )
+    mov_streams = extract_movement_voice_note_streams(
+        score, preferred_note_ids_by_event=preferred_note_ids_by_event
+    )
+    return {(pid, s_num, vid): toks for (_, pid, s_num, vid), toks in mov_streams.items()}
 
 
 def compute_motif_context(tokens: list[StreamNoteToken]) -> MotifContext:
@@ -252,6 +277,7 @@ def compute_motif_context(tokens: list[StreamNoteToken]) -> MotifContext:
     max_m = max(midis)
 
     return MotifContext(
+        movement_id=first.movement_id,
         written_pitches=[t.written_pitch_str for t in tokens],
         sounding_pitches=[t.sounding_pitch_str for t in tokens],
         staff_notated_pitches=[t.staff_notated_pitch_str for t in tokens],

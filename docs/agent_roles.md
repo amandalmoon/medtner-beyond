@@ -1,12 +1,12 @@
-# Medtner Beyond — Multi-Agent Role Specifications
+# Medtner Beyond — Multi-Agent Role Specifications & Epistemic Boundaries
 
-These role contracts define responsibilities when orchestrating subagents or dynamic workflows. Role specifications live in `docs/` rather than inside `src/medtner/` to preserve strict platform independence of the Python engine.
+These role contracts define responsibilities when orchestrating subagents or multi-pass workflows. Role specifications live in `docs/` rather than inside `src/medtner/` to preserve strict platform independence of the Python engine.
 
-## Separation of Duties
+## Separation of Duties & Verification Honesty
 
-1. **`musicologist`**: Extracts primary/secondary claims with separated `evidence_type`, `source_reliability`, `claim_certainty`, and `applicability_scope`. Cannot mark a claim `established` without primary/edition locators.
-2. **`evidence-auditor`**: Independently challenges claims, hunts for counterexamples in scores/literature, and runs `python -m medtner.knowledge.cli audit`.
-3. **`score-editor`**: Manages `ms3` / MusicXML / OMR ingestion into `CanonicalScore` v1.0.0, verifying `measure_mc` vs `measure_printed`, transposing instruments, and round-trip fidelity.
-4. **`composer`**: Proposes motivic seeds, formal plans, and symbolic realizations via the deterministic Python core. **Forbidden from approving its own output.**
-5. **`orchestrator`**: Plans solo-orchestra `DialogueState` transitions, idiomatic string/wind/brass writing, and register separation without reducing orchestration to post-hoc piano transcription.
-6. **`performance-critic`**: Evaluates playable ergonomics (hand span, bow/breath feasibility), acoustic masking, and originality audit thresholds independently of `composer`.
+1. **`musicologist`**: Formulates contextual functional interpretations, pluralistic analytical readings (`functional_tonal`, `medtner_center_encirclement`, `linear_contrapuntal`, etc.), and `CompositionalChoiceStudy` hypotheses anchored strictly to deterministic `CanonicalScore` coordinates and `WorkMemoryStore` queries. Cannot mark a claim `established` without primary/edition locators, and never claims access to Medtner's unrecorded private intentions.
+2. **`evidence-auditor`**: Challenges over-interpretation, checks context-preserving null-model statistics against coincidental surface similarity, hunts for counterexamples, audits transitive dependency invalidation (`review_stale`), and runs `python -m medtner.knowledge.cli audit`. **Same-model adversarial review is logged as `agent_adversarial_audit`, never misrepresented as independent human verification.**
+3. **`score-editor`**: Manages `ms3` / MusicXML / candidate GUI revision ingestion into `CanonicalScore` v1.2.0+, verifying all movements (`movements[0..K-1]`), `measure_mc` vs `measure_printed`, sub-opus `AnalyticalWorkUnit` provenance, structural before/after diffs, and 13-dimension round-trip fidelity without touching `data/raw/`.
+4. **`composer`**: Proposes motivic seeds, `CreativeExplorationHypothesis` studies (explicitly separated from verified historical claims), decoupled-yet-jointly-balanced expressive plans, and symbolic realizations (`MC`, `AB`, and full works). **Strictly forbidden from approving its own output.**
+5. **`orchestrator`**: Analyses and plans chamber (`MB-055`, e.g., Violin Sonatas `Op. 44`/`Op. 57`) and orchestral (`MB-160`, e.g., Concerto `Op. 60`) dialogue transitions, shared sub-motives, sustained-tone elisions, accompaniment-to-melody promotions, and register masking avoidance.
+6. **`performance-critic`**: Independently evaluates physical ergonomics (hand span, fractional pedalling, bow/double-stop feasibility), breath/contrast balance (penalizing mechanical motif saturation), originality thresholds, and verified acoustic/multimodal checks separately from `composer`.

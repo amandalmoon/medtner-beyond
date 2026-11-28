@@ -87,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
                 sqlite_path=paths.sqlite_index_path,
                 annotations_dir=paths.annotations_dir,
                 experiments_dir=paths.experiments_dir,
+                analyses_dir=paths.analyses_dir,
             )
             cov_path = write_coverage_summary_to_disk(paths)
             print(
@@ -152,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
                     sqlite_path=paths.sqlite_index_path,
                     annotations_dir=paths.annotations_dir,
                     experiments_dir=paths.experiments_dir,
+                    analyses_dir=paths.analyses_dir,
                 )
 
             reader = KnowledgeIndexReader(

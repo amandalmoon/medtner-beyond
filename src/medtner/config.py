@@ -69,6 +69,10 @@ class ProjectPaths:
         return self.data_dir / "annotations"
 
     @property
+    def analyses_dir(self) -> Path:
+        return self.data_dir / "analyses"
+
+    @property
     def audio_data_dir(self) -> Path:
         return self.data_dir / "audio"
 

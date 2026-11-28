@@ -272,6 +272,12 @@
           "title": "Midi Pitches",
           "type": "array"
         },
+        "movement_id": {
+          "default": "mov_1",
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Movement Id",
+          "type": "string"
+        },
         "normalized_duration_ratios": {
           "items": {
             "type": "string"

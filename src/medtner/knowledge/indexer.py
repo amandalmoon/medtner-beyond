@@ -232,6 +232,7 @@ def rebuild_sqlite_index(
     sqlite_path: Path,
     annotations_dir: Path | None = None,
     experiments_dir: Path | None = None,
+    analyses_dir: Path | None = None,
 ) -> tuple[KnowledgeBundle, str]:
     """Deterministically rebuild the derived SQLite index from canonical YAML SSOT."""
     bundle = load_knowledge_bundle(knowledge_dir)
@@ -516,6 +517,29 @@ def rebuild_sqlite_index(
                             ann.get("created_at") or "2026-11-28T00:00:00Z",
                         ),
                     )
+
+                if analyses_dir is not None and analyses_dir.is_dir():
+                    for bpath in sorted(analyses_dir.rglob("work_analysis_bundle.json")):
+                        b_raw = json.loads(bpath.read_text(encoding="utf-8"))
+                        wu = b_raw.get("work_unit") or {}
+                        conn.execute(
+                            """
+                            INSERT INTO annotations (
+                                annotation_id, work_id, edition_id, score_version_id,
+                                layer, payload_json, schema_version, created_at
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+                            """,
+                            (
+                                b_raw["bundle_id"],
+                                wu["parent_work_id"],
+                                wu["primary_edition_id"],
+                                b_raw.get("gate_level") or "MB-035B",
+                                "work_analysis_bundle",
+                                _json_str(b_raw.get("audit_summary", {})),
+                                b_raw.get("schema_version") or "1.0.0",
+                                "2026-11-28T00:00:00Z",
+                            ),
+                        )
 
                 for exp in _load_optional_json_records(experiments_dir):
                     conn.execute(

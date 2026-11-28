@@ -15,6 +15,7 @@ from medtner.motif.fingerprints import (
     StreamNoteToken,
     compute_motif_context,
     compute_structural_expressive_links,
+    extract_movement_voice_note_streams,
     extract_voice_note_streams,
 )
 from medtner.motif.models import (
@@ -285,11 +286,16 @@ def _classify_transformations(
         "parent_staff_voice": f"S{p_ctx.staff_number}V{p_ctx.voice_id}",
         "child_staff_voice": f"S{c_ctx.staff_number}V{c_ctx.voice_id}",
     }
+    if p_ctx.movement_id != c_ctx.movement_id:
+        params["parent_movement_id"] = p_ctx.movement_id
+        params["child_movement_id"] = c_ctx.movement_id
+        params["cross_movement_transfer"] = True
+
     evidence = (
-        f"Candidate at mc={child.measure_mc_start}..{child.measure_mc_end} "
+        f"Candidate at {c_ctx.movement_id}:mc={child.measure_mc_start}..{child.measure_mc_end} "
         f"(mn={child.measure_printed_start}..{child.measure_printed_end}, "
         f"S{c_ctx.staff_number}V{c_ctx.voice_id}) derives from {parent.occurrence_id} "
-        f"(mc={parent.measure_mc_start}..{parent.measure_mc_end}) via {dedup_types} "
+        f"({p_ctx.movement_id}:mc={parent.measure_mc_start}..{parent.measure_mc_end}) via {dedup_types} "
         f"(composite={sim_scores['composite_score']:.3f})."
     )
     return dedup_types, params, evidence
@@ -300,7 +306,7 @@ def _scan_subcell_false_positives(
     seed_spec: MotifSeedSpec,
     seed_occ: MotifOccurrence,
     seed_tokens: list[StreamNoteToken],
-    streams: dict[tuple[str, int, str], list[StreamNoteToken]],
+    streams: dict[tuple[str, str, int, str], list[StreamNoteToken]],
     accepted_event_sets: list[set[str]],
     max_records_per_seed: int = 4,
 ) -> list[MotifFalsePositiveRecord]:
@@ -319,7 +325,7 @@ def _scan_subcell_false_positives(
     ]
     sub_durs = [t.duration_qn for t in sub_seed]
 
-    for (pid, s_num, vid), stream in sorted(streams.items()):
+    for (_mov_id, pid, s_num, vid), stream in sorted(streams.items()):
         if len(records) >= max_records_per_seed:
             break
         for i in range(len(stream) - 2):
@@ -396,6 +402,7 @@ def build_networkx_lineage_graph(
     for occ in sorted(
         [*seeds, *candidates],
         key=lambda o: (
+            o.context.movement_id,
             o.onset_start_in_movement_qn.as_fraction(),
             o.context.staff_number,
             o.context.voice_id,
@@ -405,6 +412,7 @@ def build_networkx_lineage_graph(
         graph.add_node(
             occ.occurrence_id,
             motif_family_id=occ.motif_family_id,
+            movement_id=occ.context.movement_id,
             review_status=occ.review_status,
             measure_mc_start=occ.measure_mc_start,
             measure_mc_end=occ.measure_mc_end,
@@ -523,9 +531,14 @@ def evaluate_against_benchmark(
             f"labeled_false_positive_trap_count={len(trap_cases)} (curated negative probe windows verifying 0 candidate leakage)"
         ),
     }
+    matched_fp_ids = {
+        fid for fids in trap_to_fp_records.values() for fid in fids
+    }
     cx_vs_trap = {
         "detector_logged_false_positive_records_total": len(false_positives),
         "benchmark_trap_probe_cases_total": len(trap_cases),
+        "logged_fp_records_matching_trap_probes_count": len(matched_fp_ids),
+        "additional_unprobed_logged_fp_records_count": len(false_positives) - len(matched_fp_ids),
         "explanation": (
             "false_positives_and_counterexamples records ALL surface-similar accompaniment/scale windows "
             "and sub-cells caught and rejected across the entire score during scanning (e.g. 11 instances across "
@@ -567,13 +580,19 @@ def verify_motif_four_way_sample_collation(
     rendered_pdf_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Spot-check sampled motif occurrences across Raw MSCX, CanonicalScore, MotifGraph, and Rendered MIDI/PDF."""
-    event_map: dict[str, tuple[int, str, Any]] = {}
-    for m in canonical_score.movements[0].measures:
-        for pm in m.part_measures:
-            for st in pm.staves:
-                for vc in st.voices:
-                    for ev in vc.events:
-                        event_map[ev.event_id] = (m.measure_mc, m.measure_printed, ev)
+    event_map: dict[str, tuple[str, int, str, Any]] = {}
+    for mov in canonical_score.movements:
+        for m in mov.measures:
+            for pm in m.part_measures:
+                for st in pm.staves:
+                    for vc in st.voices:
+                        for ev in vc.events:
+                            event_map[ev.event_id] = (
+                                mov.movement_id,
+                                m.measure_mc,
+                                m.measure_printed,
+                                ev,
+                            )
 
     midi_note_set: set[int] = set()
     if rendered_midi_path is not None and rendered_midi_path.is_file():
@@ -604,7 +623,7 @@ def verify_motif_four_way_sample_collation(
         can_midis: list[int] = []
         for eid, nid in zip(occ.event_ids, occ.note_ids):
             assert eid in event_map, f"Missing event_id {eid!r} in CanonicalScore"
-            _, _, ev = event_map[eid]
+            _, _, _, ev = event_map[eid]
             na = next((n for n in ev.notes if n.note_id == nid), ev.notes[0])
             can_pitches.append(na.sounding_pitch.scientific_pitch)
             can_midis.append(na.sounding_pitch.midi_number)
@@ -672,7 +691,22 @@ def detect_motif_lineage(
             for eid, nid in zip(sd.event_ids, sd.note_ids):
                 preferred_notes[eid] = nid
 
-    streams = extract_voice_note_streams(score, preferred_note_ids_by_event=preferred_notes)
+    streams = extract_movement_voice_note_streams(
+        score, preferred_note_ids_by_event=preferred_notes
+    )
+    mov_order_map: dict[str, int] = {
+        mov.movement_id: idx for idx, mov in enumerate(score.movements)
+    }
+    mov_base_qn: dict[str, Fraction] = {}
+    running_mov_qn = Fraction(0, 1)
+    for mov in score.movements:
+        mov_base_qn[mov.movement_id] = running_mov_qn
+        for m in mov.measures:
+            running_mov_qn += m.actual_duration_qn.as_fraction()
+
+    def _global_occ_onset(occ: MotifOccurrence) -> Fraction:
+        base = mov_base_qn.get(occ.context.movement_id, Fraction(0, 1))
+        return base + occ.onset_start_in_movement_qn.as_fraction()
 
     seed_occurrences: list[MotifOccurrence] = []
     candidate_occurrences: list[MotifOccurrence] = []
@@ -680,7 +714,17 @@ def detect_motif_lineage(
     edges: list[TransformationEdge] = []
 
     for sd in seeds:
-        sv_key = (sd.part_id, sd.staff_number, sd.voice_id)
+        resolved_mov_id = sd.movement_id
+        if resolved_mov_id is None:
+            matching_movs = [
+                m_id
+                for (m_id, pid, s_n, v_i), st_toks in streams.items()
+                if (pid, s_n, v_i) == (sd.part_id, sd.staff_number, sd.voice_id)
+                and any(t.event_id == sd.event_ids[0] for t in st_toks)
+            ]
+            resolved_mov_id = matching_movs[0] if matching_movs else score.movements[0].movement_id
+
+        sv_key = (resolved_mov_id, sd.part_id, sd.staff_number, sd.voice_id)
         stream = streams.get(sv_key)
         if not stream:
             raise ValueError(f"Seed {sd.seed_id!r} stream {sv_key} not found in CanonicalScore.")
@@ -707,7 +751,10 @@ def detect_motif_lineage(
         raw_hits: list[tuple[float, dict[str, float], list[StreamNoteToken]]] = []
         family_fp_counter = 0
 
-        for (pid, s_num, vid), target_stream in sorted(streams.items()):
+        for (_m_id, pid, s_num, vid), target_stream in sorted(
+            streams.items(),
+            key=lambda kv: (mov_order_map.get(kv[0][0], 0), kv[0][1], kv[0][2], kv[0][3]),
+        ):
             if len(target_stream) < win_len:
                 continue
             for start_i in range(len(target_stream) - win_len + 1):
@@ -760,19 +807,24 @@ def detect_motif_lineage(
 
                 raw_hits.append((comp, scores, win_tokens))
 
-        # Non-maximum suppression per stream so sliding 1 note doesn't emit overlapping duplicate windows
+        # Non-maximum suppression per movement-stream so sliding 1 note doesn't emit overlapping duplicate windows
         raw_hits.sort(
             key=lambda h: (
                 -h[0],
-                h[2][0].onset_in_movement_qn,
+                h[2][0].global_onset_qn,
                 h[2][0].staff_number,
                 h[2][0].voice_id,
             )
         )
         selected_hits: list[tuple[dict[str, float], list[StreamNoteToken]]] = []
-        used_eids_by_sv: dict[tuple[str, int, str], set[str]] = {}
+        used_eids_by_sv: dict[tuple[str, str, int, str], set[str]] = {}
         for _, sc_dict, w_toks in raw_hits:
-            sv = (w_toks[0].part_id, w_toks[0].staff_number, w_toks[0].voice_id)
+            sv = (
+                w_toks[0].movement_id,
+                w_toks[0].part_id,
+                w_toks[0].staff_number,
+                w_toks[0].voice_id,
+            )
             used = used_eids_by_sv.setdefault(sv, set())
             # Allow boundary elision of 1 shared pivot note, but forbid >=2 overlapping notes
             overlap_cnt = sum(1 for t in w_toks if t.event_id in used)
@@ -783,7 +835,7 @@ def detect_motif_lineage(
 
         selected_hits.sort(
             key=lambda h: (
-                h[1][0].onset_in_movement_qn,
+                h[1][0].global_onset_qn,
                 h[1][0].staff_number,
                 h[1][0].voice_id,
             )
@@ -808,28 +860,31 @@ def detect_motif_lineage(
             candidate_occurrences.append(cand_occ)
             family_accepted_sets.append({t.event_id for t in w_toks})
 
-            # Choose chronological parent in family_nodes (strictly earlier movement onset to preserve DAG)
-            cand_on = cand_occ.onset_start_in_movement_qn.as_fraction()
+            # Choose chronological parent across movements (strictly earlier global_onset_qn to preserve DAG)
+            cand_on = _global_occ_onset(cand_occ)
             earlier_nodes = [
-                n
-                for n in family_nodes
-                if n.onset_start_in_movement_qn.as_fraction() < cand_on
+                n for n in family_nodes if _global_occ_onset(n) < cand_on
             ]
             parent_node = seed_occ
             best_parent_scores = sc_dict
             if earlier_nodes:
-                # Prefer seed unless an earlier intermediate variant has strictly higher similarity
                 best_anc = seed_occ if seed_occ in earlier_nodes else earlier_nodes[0]
                 best_sim = -1.0
                 for anc in earlier_nodes:
                     anc_stream = streams[
-                        (anc.context.part_id, anc.context.staff_number, anc.context.voice_id)
+                        (
+                            anc.context.movement_id,
+                            anc.context.part_id,
+                            anc.context.staff_number,
+                            anc.context.voice_id,
+                        )
                     ]
                     anc_map = {t.event_id: t for t in anc_stream}
                     anc_toks = [anc_map[eid] for eid in anc.event_ids]
                     s_pair = _score_window_against_seed(anc_toks, w_toks)
-                    # Slight tie-break preference for seed_occ to avoid arbitrary chaining on identical copies
-                    adj = s_pair["composite_score"] + (0.01 if anc.occurrence_id == seed_occ.occurrence_id else 0.0)
+                    adj = s_pair["composite_score"] + (
+                        0.01 if anc.occurrence_id == seed_occ.occurrence_id else 0.0
+                    )
                     if adj > best_sim:
                         best_sim = adj
                         best_anc = anc
@@ -865,11 +920,12 @@ def detect_motif_lineage(
         )
         false_positive_records.extend(sub_fps)
 
-    # Sort deterministically
+    # Sort deterministically across movements
     seed_occurrences.sort(key=lambda o: o.occurrence_id)
     candidate_occurrences.sort(
         key=lambda o: (
             o.motif_family_id,
+            mov_order_map.get(o.context.movement_id, 0),
             o.onset_start_in_movement_qn.as_fraction(),
             o.context.staff_number,
             o.context.voice_id,

@@ -1,0 +1,1997 @@
+{
+  "$defs": {
+    "AnalyticalNode": {
+      "additionalProperties": false,
+      "description": "Expressive multi-layer graph node supporting multi-parent, overlapping, discontiguous, multi-movement, and multi-work spans.",
+      "properties": {
+        "analysis_status": {
+          "enum": [
+            "analyzed",
+            "structural_support_non_thematic",
+            "connective_or_ornamental",
+            "breath_or_silence",
+            "not_applicable",
+            "interpretation_deferred",
+            "insufficient_sources",
+            "unsupported_engine"
+          ],
+          "title": "Analysis Status",
+          "type": "string"
+        },
+        "capability_basis": {
+          "default": "implemented_deterministic",
+          "enum": [
+            "implemented_deterministic",
+            "observable_proxy_only",
+            "unimplemented_deferred",
+            "not_applicable_for_work"
+          ],
+          "title": "Capability Basis",
+          "type": "string"
+        },
+        "content_digest_sha256": {
+          "default": "",
+          "pattern": "^([a-f0-9]{64})?$",
+          "title": "Content Digest Sha256",
+          "type": "string"
+        },
+        "coordinate_spans": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "minItems": 1,
+          "title": "Coordinate Spans",
+          "type": "array"
+        },
+        "depends_on_edge_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On Edge Ids",
+          "type": "array"
+        },
+        "depends_on_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On Node Ids",
+          "type": "array"
+        },
+        "domain": {
+          "minLength": 1,
+          "title": "Domain",
+          "type": "string"
+        },
+        "interpretive_readings": {
+          "items": {
+            "$ref": "#/$defs/InterpretiveReading"
+          },
+          "title": "Interpretive Readings",
+          "type": "array"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "title": "Layer",
+          "type": "integer"
+        },
+        "node_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "observed_facts": {
+          "additionalProperties": true,
+          "title": "Observed Facts",
+          "type": "object"
+        },
+        "parameter_state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IntegratedParameterState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "parent_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Parent Node Ids",
+          "type": "array"
+        },
+        "retrospective_revisions": {
+          "items": {
+            "$ref": "#/$defs/RetrospectiveRevisionEntry"
+          },
+          "title": "Retrospective Revisions",
+          "type": "array"
+        },
+        "review_stale": {
+          "default": false,
+          "title": "Review Stale",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "node_id",
+        "layer",
+        "domain",
+        "label",
+        "analysis_status",
+        "coordinate_spans"
+      ],
+      "title": "AnalyticalNode",
+      "type": "object"
+    },
+    "AnalyticalWorkUnit": {
+      "additionalProperties": false,
+      "description": "Granular sub-opus analysis unit separating opus collections from individual pieces, songs, movements, and witnesses.",
+      "properties": {
+        "compared_edition_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Compared Edition Ids",
+          "type": "array"
+        },
+        "movement_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Movement Ids",
+          "type": "array"
+        },
+        "parent_work_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Parent Work Id",
+          "type": "string"
+        },
+        "primary_edition_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Primary Edition Id",
+          "type": "string"
+        },
+        "sample_research_role": {
+          "default": "",
+          "title": "Sample Research Role",
+          "type": "string"
+        },
+        "source_accessibility": {
+          "enum": [
+            "available",
+            "partial",
+            "restricted_archive",
+            "lost",
+            "unknown"
+          ],
+          "title": "Source Accessibility",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "unit_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Unit Id",
+          "type": "string"
+        },
+        "unit_kind": {
+          "enum": [
+            "standalone_single_movement_work",
+            "cycle_member_piece",
+            "multi_movement_member",
+            "art_song_or_vocalise",
+            "concerto_or_orchestral_sample_slice",
+            "edition_or_arrangement_witness"
+          ],
+          "title": "Unit Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit_id",
+        "parent_work_id",
+        "unit_kind",
+        "title",
+        "movement_ids",
+        "primary_edition_id",
+        "source_accessibility"
+      ],
+      "title": "AnalyticalWorkUnit",
+      "type": "object"
+    },
+    "CompetingInterpretationSet": {
+      "additionalProperties": false,
+      "description": "Preserves two or more valid competing musicological readings without forced unification.",
+      "properties": {
+        "conflict_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Conflict Id",
+          "type": "string"
+        },
+        "coordinate_spans": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "minItems": 1,
+          "title": "Coordinate Spans",
+          "type": "array"
+        },
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "readings": {
+          "items": {
+            "$ref": "#/$defs/InterpretiveReading"
+          },
+          "minItems": 2,
+          "title": "Readings",
+          "type": "array"
+        },
+        "resolution_policy": {
+          "default": "preserve_plural_readings_until_further_edition_or_engine_evidence",
+          "title": "Resolution Policy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "conflict_id",
+        "coordinate_spans",
+        "question",
+        "readings"
+      ],
+      "title": "CompetingInterpretationSet",
+      "type": "object"
+    },
+    "CompositionalChoiceStudy": {
+      "additionalProperties": false,
+      "description": "Reverse-analysis of a specific compositional choice via observable effects and counterfactual alternatives.",
+      "properties": {
+        "actual_score_choice_fact": {
+          "minLength": 1,
+          "title": "Actual Score Choice Fact",
+          "type": "string"
+        },
+        "claims_private_composer_intent": {
+          "const": false,
+          "default": false,
+          "title": "Claims Private Composer Intent",
+          "type": "boolean"
+        },
+        "contextual_musical_problem": {
+          "minLength": 1,
+          "title": "Contextual Musical Problem",
+          "type": "string"
+        },
+        "coordinate_spans": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "minItems": 1,
+          "title": "Coordinate Spans",
+          "type": "array"
+        },
+        "counterfactual_alternatives": {
+          "items": {
+            "$ref": "#/$defs/CounterfactualAlternative"
+          },
+          "minItems": 1,
+          "title": "Counterfactual Alternatives",
+          "type": "array"
+        },
+        "depends_on_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On Node Ids",
+          "type": "array"
+        },
+        "pluralistic_perspectives": {
+          "items": {
+            "$ref": "#/$defs/InterpretiveReading"
+          },
+          "minItems": 1,
+          "title": "Pluralistic Perspectives",
+          "type": "array"
+        },
+        "review_stale": {
+          "default": false,
+          "title": "Review Stale",
+          "type": "boolean"
+        },
+        "study_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Study Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "study_id",
+        "coordinate_spans",
+        "contextual_musical_problem",
+        "actual_score_choice_fact",
+        "pluralistic_perspectives",
+        "counterfactual_alternatives"
+      ],
+      "title": "CompositionalChoiceStudy",
+      "type": "object"
+    },
+    "CounterfactualAlternative": {
+      "additionalProperties": false,
+      "description": "Generated or analytical alternative choice for reverse-engineering observable musical effects (§4).",
+      "properties": {
+        "alternative_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Alternative Id",
+          "type": "string"
+        },
+        "description_of_alternative": {
+          "minLength": 1,
+          "title": "Description Of Alternative",
+          "type": "string"
+        },
+        "manipulated_dimension": {
+          "enum": [
+            "harmony",
+            "melody_or_motif_mutation",
+            "rhythm_or_meter",
+            "register_or_dynamic_coupling",
+            "voice_or_hand_allocation",
+            "phrase_breath_or_overlap"
+          ],
+          "title": "Manipulated Dimension",
+          "type": "string"
+        },
+        "predicted_observable_musical_effect": {
+          "minLength": 1,
+          "title": "Predicted Observable Musical Effect",
+          "type": "string"
+        },
+        "why_actual_score_choice_differs": {
+          "minLength": 1,
+          "title": "Why Actual Score Choice Differs",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alternative_id",
+        "manipulated_dimension",
+        "description_of_alternative",
+        "predicted_observable_musical_effect",
+        "why_actual_score_choice_differs"
+      ],
+      "title": "CounterfactualAlternative",
+      "type": "object"
+    },
+    "CreativeExplorationHypothesis": {
+      "additionalProperties": false,
+      "description": "Experimental compositional hypothesis strictly isolated from historical Medtner claim promotion (§5).",
+      "properties": {
+        "avoid_hazards": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Avoid Hazards",
+          "type": "array"
+        },
+        "controllable_parameters": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Controllable Parameters",
+          "type": "array"
+        },
+        "exploration_mode": {
+          "enum": [
+            "historical_principle_transfer",
+            "creative_extrapolation_low_historical_precedent",
+            "experimental_multi_variable_combination"
+          ],
+          "title": "Exploration Mode",
+          "type": "string"
+        },
+        "historical_claim_promotion_permitted": {
+          "const": false,
+          "default": false,
+          "title": "Historical Claim Promotion Permitted",
+          "type": "boolean"
+        },
+        "hypothesis_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "inspired_by_work_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Inspired By Work Ids",
+          "type": "array"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "target_creative_context": {
+          "minLength": 1,
+          "title": "Target Creative Context",
+          "type": "string"
+        },
+        "target_experiment_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Target Experiment Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "exploration_mode",
+        "statement",
+        "target_creative_context"
+      ],
+      "title": "CreativeExplorationHypothesis",
+      "type": "object"
+    },
+    "DependencyInvalidationRecord": {
+      "additionalProperties": false,
+      "description": "Audit record emitted when mutating an upstream node/edge marks downstream dependent analyses stale.",
+      "properties": {
+        "changed_entity_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Changed Entity Ids",
+          "type": "array"
+        },
+        "impacted_choice_study_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Impacted Choice Study Ids",
+          "type": "array"
+        },
+        "impacted_deep_event_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Impacted Deep Event Ids",
+          "type": "array"
+        },
+        "impacted_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Impacted Node Ids",
+          "type": "array"
+        },
+        "invalidation_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Invalidation Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "invalidation_id",
+        "changed_entity_ids",
+        "reason"
+      ],
+      "title": "DependencyInvalidationRecord",
+      "type": "object"
+    },
+    "DiscoveredMotifSummary": {
+      "additionalProperties": false,
+      "description": "Three-part motif discovery, transformation/subcell search, and context-preserving null-model evaluation (§3).",
+      "properties": {
+        "anchor_spans": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "minItems": 1,
+          "title": "Anchor Spans",
+          "type": "array"
+        },
+        "chromatic_intervals": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Chromatic Intervals",
+          "type": "array"
+        },
+        "compositional_importance": {
+          "enum": [
+            "primary_thematic_nucleus",
+            "contrasting_episode_nucleus",
+            "developmental_bridge_subcell",
+            "structural_accompaniment_motor",
+            "hand_or_role_inverted_counterpart",
+            "cadential_or_harmonic_pillar",
+            "connective_or_ornamental",
+            "minor_or_none"
+          ],
+          "title": "Compositional Importance",
+          "type": "string"
+        },
+        "context_adaptive_mutation_count": {
+          "minimum": 0,
+          "title": "Context Adaptive Mutation Count",
+          "type": "integer"
+        },
+        "context_preserving_markov_null_expected": {
+          "minimum": 0.0,
+          "title": "Context Preserving Markov Null Expected",
+          "type": "number"
+        },
+        "context_preserving_null_p_value": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Context Preserving Null P Value",
+          "type": "number"
+        },
+        "derivation_status": {
+          "enum": [
+            "verified_derivation",
+            "plausible_derivation_hypothesis",
+            "shared_accompaniment_or_genre_idiom",
+            "coincidental_surface_match",
+            "unassessed"
+          ],
+          "title": "Derivation Status",
+          "type": "string"
+        },
+        "diatonic_intervals": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Diatonic Intervals",
+          "type": "array"
+        },
+        "discovery_mode": {
+          "enum": [
+            "seedless_discovered",
+            "curated_benchmark_verified",
+            "seedless_and_benchmark_converged"
+          ],
+          "title": "Discovery Mode",
+          "type": "string"
+        },
+        "durations_qn": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Durations Qn",
+          "type": "array"
+        },
+        "exact_transposition_count": {
+          "minimum": 0,
+          "title": "Exact Transposition Count",
+          "type": "integer"
+        },
+        "family_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Family Id",
+          "type": "string"
+        },
+        "functional_summary": {
+          "minLength": 1,
+          "title": "Functional Summary",
+          "type": "string"
+        },
+        "iid_permutation_null_expected": {
+          "minimum": 0.0,
+          "title": "Iid Permutation Null Expected",
+          "type": "number"
+        },
+        "inner_voice_or_hand_transfer_count": {
+          "minimum": 0,
+          "title": "Inner Voice Or Hand Transfer Count",
+          "type": "integer"
+        },
+        "occurrence_count": {
+          "minimum": 1,
+          "title": "Occurrence Count",
+          "type": "integer"
+        },
+        "pattern_class": {
+          "enum": [
+            "thematic_melodic_kernel",
+            "structural_accompaniment_motor",
+            "detachable_bridge_subcell",
+            "introductory_bell_gesture"
+          ],
+          "title": "Pattern Class",
+          "type": "string"
+        },
+        "representative_pitches": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Representative Pitches",
+          "type": "array"
+        },
+        "statistical_distinctiveness_score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Statistical Distinctiveness Score",
+          "type": "number"
+        },
+        "subcell_split_or_combination_count": {
+          "minimum": 0,
+          "title": "Subcell Split Or Combination Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "family_id",
+        "discovery_mode",
+        "pattern_class",
+        "representative_pitches",
+        "durations_qn",
+        "occurrence_count",
+        "exact_transposition_count",
+        "context_adaptive_mutation_count",
+        "subcell_split_or_combination_count",
+        "inner_voice_or_hand_transfer_count",
+        "iid_permutation_null_expected",
+        "context_preserving_markov_null_expected",
+        "context_preserving_null_p_value",
+        "statistical_distinctiveness_score",
+        "derivation_status",
+        "compositional_importance",
+        "functional_summary",
+        "anchor_spans"
+      ],
+      "title": "DiscoveredMotifSummary",
+      "type": "object"
+    },
+    "DomainCapabilityRecord": {
+      "additionalProperties": false,
+      "description": "Honest disclosure of what is genuinely implemented vs observable-proxy vs deferred per analytical domain.",
+      "properties": {
+        "domain": {
+          "minLength": 1,
+          "title": "Domain",
+          "type": "string"
+        },
+        "implemented_features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Implemented Features",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "implemented_deterministic",
+            "observable_proxy_only",
+            "unimplemented_deferred",
+            "not_applicable_for_work"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "target_ticket": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Ticket"
+        },
+        "unsupported_or_deferred_features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unsupported Or Deferred Features",
+          "type": "array"
+        }
+      },
+      "required": [
+        "domain",
+        "status"
+      ],
+      "title": "DomainCapabilityRecord",
+      "type": "object"
+    },
+    "EditionCorrespondenceEdge": {
+      "additionalProperties": false,
+      "description": "Cross-edition or two-piano-vs-orchestral correspondence relation (supporting early Op. 60 & critical-edition collation).",
+      "properties": {
+        "correspondence_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Correspondence Id",
+          "type": "string"
+        },
+        "correspondence_kind": {
+          "enum": [
+            "exact_editorial_alignment",
+            "editorial_variant_or_errata",
+            "two_piano_to_orchestral_score_mapping",
+            "authorial_revision_or_transcription",
+            "pending_physical_score_collation"
+          ],
+          "title": "Correspondence Kind",
+          "type": "string"
+        },
+        "notes": {
+          "minLength": 1,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_span": {
+          "$ref": "#/$defs/ScoreCoordinateSpan"
+        },
+        "target_span": {
+          "$ref": "#/$defs/ScoreCoordinateSpan"
+        },
+        "verification_status": {
+          "enum": [
+            "verified_symbolic",
+            "registered_pending_collation"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "correspondence_id",
+        "source_span",
+        "target_span",
+        "correspondence_kind",
+        "verification_status",
+        "notes"
+      ],
+      "title": "EditionCorrespondenceEdge",
+      "type": "object"
+    },
+    "EventDeepAnalysisRecord": {
+      "additionalProperties": false,
+      "description": "10-question deep musical event analysis strictly separating fact, interpretation, intent hypothesis, and principle.",
+      "properties": {
+        "composer_intent_certainty": {
+          "default": "unasserted",
+          "enum": [
+            "unasserted",
+            "speculative",
+            "corroborated_by_eimc_note"
+          ],
+          "title": "Composer Intent Certainty",
+          "type": "string"
+        },
+        "composer_intent_hypothesis": {
+          "default": "not_asserted_no_direct_author_statement_for_measure",
+          "title": "Composer Intent Hypothesis",
+          "type": "string"
+        },
+        "coordinate_spans": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "minItems": 1,
+          "title": "Coordinate Spans",
+          "type": "array"
+        },
+        "depends_on_node_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On Node Ids",
+          "type": "array"
+        },
+        "q10_transferable_principle_candidate": {
+          "minLength": 1,
+          "title": "Q10 Transferable Principle Candidate",
+          "type": "string"
+        },
+        "q1_what_happens_in_score_fact": {
+          "minLength": 1,
+          "title": "Q1 What Happens In Score Fact",
+          "type": "string"
+        },
+        "q2_antecedent_material_links_fact": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Q2 Antecedent Material Links Fact",
+          "type": "array"
+        },
+        "q3_preserved_elements_fact": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Q3 Preserved Elements Fact",
+          "type": "array"
+        },
+        "q3_transformed_elements_fact": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Q3 Transformed Elements Fact",
+          "type": "array"
+        },
+        "q4_musical_function_interpretation": {
+          "minLength": 1,
+          "title": "Q4 Musical Function Interpretation",
+          "type": "string"
+        },
+        "q5_why_effective_at_position_interpretation": {
+          "minLength": 1,
+          "title": "Q5 Why Effective At Position Interpretation",
+          "type": "string"
+        },
+        "q6_cross_domain_interaction_interpretation": {
+          "minLength": 1,
+          "title": "Q6 Cross Domain Interaction Interpretation",
+          "type": "string"
+        },
+        "q7_neighboring_phrase_impact_interpretation": {
+          "minLength": 1,
+          "title": "Q7 Neighboring Phrase Impact Interpretation",
+          "type": "string"
+        },
+        "q8_whole_work_arc_connection_interpretation": {
+          "minLength": 1,
+          "title": "Q8 Whole Work Arc Connection Interpretation",
+          "type": "string"
+        },
+        "q9_alternative_readings_or_choices": {
+          "items": {
+            "$ref": "#/$defs/InterpretiveReading"
+          },
+          "title": "Q9 Alternative Readings Or Choices",
+          "type": "array"
+        },
+        "record_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "review_stale": {
+          "default": false,
+          "title": "Review Stale",
+          "type": "boolean"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "unimplemented_domains_disclosed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unimplemented Domains Disclosed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "record_id",
+        "title",
+        "coordinate_spans",
+        "q1_what_happens_in_score_fact",
+        "q4_musical_function_interpretation",
+        "q5_why_effective_at_position_interpretation",
+        "q6_cross_domain_interaction_interpretation",
+        "q7_neighboring_phrase_impact_interpretation",
+        "q8_whole_work_arc_connection_interpretation",
+        "q10_transferable_principle_candidate"
+      ],
+      "title": "EventDeepAnalysisRecord",
+      "type": "object"
+    },
+    "IntegratedParameterState": {
+      "additionalProperties": false,
+      "description": "Decoupled musical variable state paired with holistic multi-variable interaction assessment.",
+      "properties": {
+        "active_voice_count": {
+          "default": 1,
+          "minimum": 0,
+          "title": "Active Voice Count",
+          "type": "integer"
+        },
+        "character_indication": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Character Indication"
+        },
+        "dynamic_marking": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dynamic Marking"
+        },
+        "external_harmonic_tension_proxy": {
+          "default": "uncomputed_pending_mb040",
+          "title": "External Harmonic Tension Proxy",
+          "type": "string"
+        },
+        "hairpin_direction": {
+          "default": "none",
+          "enum": [
+            "none",
+            "crescendo",
+            "diminuendo",
+            "mixed"
+          ],
+          "title": "Hairpin Direction",
+          "type": "string"
+        },
+        "interaction_mode": {
+          "default": "neutral_equilibrium",
+          "enum": [
+            "neutral_equilibrium",
+            "reinforcing_outward_intensification",
+            "counter_coupled_inward_poetic_apex",
+            "preparatory_withholding_or_attenuation",
+            "role_inverted_dialogue",
+            "potential_monotony_or_saturation_risk"
+          ],
+          "title": "Interaction Mode",
+          "type": "string"
+        },
+        "interaction_rationale": {
+          "default": "",
+          "title": "Interaction Rationale",
+          "type": "string"
+        },
+        "register_band": {
+          "enum": [
+            "low",
+            "middle",
+            "high",
+            "extreme_8va",
+            "wide_multi_register"
+          ],
+          "title": "Register Band",
+          "type": "string"
+        },
+        "register_max_midi": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Register Max Midi"
+        },
+        "register_min_midi": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Register Min Midi"
+        },
+        "rhythmic_surface_density_events_per_qn": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Rhythmic Surface Density Events Per Qn",
+          "type": "number"
+        }
+      },
+      "required": [
+        "register_band"
+      ],
+      "title": "IntegratedParameterState",
+      "type": "object"
+    },
+    "InterpretiveReading": {
+      "additionalProperties": false,
+      "description": "Single analytical reading carrying explicit epistemic tier and pluralistic theoretical framework.",
+      "properties": {
+        "analytical_framework": {
+          "enum": [
+            "observable_symbolic_inventory",
+            "medtner_center_encirclement",
+            "functional_tonal",
+            "linear_contrapuntal",
+            "motivic_developing_variation",
+            "textural_and_registral_agency",
+            "sonata_or_ternary_teleological",
+            "chromatic_transformational",
+            "performance_breath_proxy"
+          ],
+          "title": "Analytical Framework",
+          "type": "string"
+        },
+        "certainty": {
+          "enum": [
+            "established",
+            "probable",
+            "plausible",
+            "speculative"
+          ],
+          "title": "Certainty",
+          "type": "string"
+        },
+        "claims_private_composer_intent": {
+          "const": false,
+          "default": false,
+          "title": "Claims Private Composer Intent",
+          "type": "boolean"
+        },
+        "epistemic_tier": {
+          "enum": [
+            "observed_fact",
+            "musicological_interpretation",
+            "composer_intent_hypothesis",
+            "engineering_principle"
+          ],
+          "title": "Epistemic Tier",
+          "type": "string"
+        },
+        "reading_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Reading Id",
+          "type": "string"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "supporting_evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reading_id",
+        "epistemic_tier",
+        "analytical_framework",
+        "certainty",
+        "summary"
+      ],
+      "title": "InterpretiveReading",
+      "type": "object"
+    },
+    "LayerRelationEdge": {
+      "additionalProperties": false,
+      "description": "Directed edge in MultiLayerAnalysisGraph separating statistical similarity, derivation, and compositional importance.",
+      "properties": {
+        "compositional_importance": {
+          "default": "minor_or_none",
+          "enum": [
+            "primary_thematic_nucleus",
+            "contrasting_episode_nucleus",
+            "developmental_bridge_subcell",
+            "structural_accompaniment_motor",
+            "hand_or_role_inverted_counterpart",
+            "cadential_or_harmonic_pillar",
+            "connective_or_ornamental",
+            "minor_or_none"
+          ],
+          "title": "Compositional Importance",
+          "type": "string"
+        },
+        "context_null_p_value": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Context Null P Value"
+        },
+        "coordinate_evidence": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "title": "Coordinate Evidence",
+          "type": "array"
+        },
+        "derivation_status": {
+          "default": "unassessed",
+          "enum": [
+            "verified_derivation",
+            "plausible_derivation_hypothesis",
+            "shared_accompaniment_or_genre_idiom",
+            "coincidental_surface_match",
+            "unassessed"
+          ],
+          "title": "Derivation Status",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "bottom_up_aggregation",
+            "top_down_reinterpretation",
+            "long_range_horizontal",
+            "overlapping_phrase_elision",
+            "simultaneous_vertical_combination",
+            "cross_movement",
+            "cross_work"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "edge_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Edge Id",
+          "type": "string"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "relation_type": {
+          "minLength": 1,
+          "title": "Relation Type",
+          "type": "string"
+        },
+        "source_node_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Source Node Id",
+          "type": "string"
+        },
+        "statistical_similarity": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Statistical Similarity"
+        },
+        "target_node_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Target Node Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "edge_id",
+        "source_node_id",
+        "target_node_id",
+        "direction",
+        "relation_type",
+        "rationale"
+      ],
+      "title": "LayerRelationEdge",
+      "type": "object"
+    },
+    "MeasureVoiceSurveyRecord": {
+      "additionalProperties": false,
+      "description": "Exhaustive Pass 2 per-measure, per-voice survey entry accounting for 100% of score events.",
+      "properties": {
+        "actual_duration_qn": {
+          "minLength": 1,
+          "title": "Actual Duration Qn",
+          "type": "string"
+        },
+        "dynamic_and_text_markings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dynamic And Text Markings",
+          "type": "array"
+        },
+        "event_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Event Ids",
+          "type": "array"
+        },
+        "external_dcml_harmony_labels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "External Dcml Harmony Labels",
+          "type": "array"
+        },
+        "forced_motivic_label_applied": {
+          "const": false,
+          "default": false,
+          "title": "Forced Motivic Label Applied",
+          "type": "boolean"
+        },
+        "grace_event_count": {
+          "minimum": 0,
+          "title": "Grace Event Count",
+          "type": "integer"
+        },
+        "measure_mc": {
+          "minimum": 1,
+          "title": "Measure Mc",
+          "type": "integer"
+        },
+        "measure_printed": {
+          "minLength": 1,
+          "title": "Measure Printed",
+          "type": "string"
+        },
+        "movement_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Movement Id",
+          "type": "string"
+        },
+        "notehead_count": {
+          "minimum": 0,
+          "title": "Notehead Count",
+          "type": "integer"
+        },
+        "observable_role": {
+          "enum": [
+            "primary_thematic_melody",
+            "episode_thematic_melody",
+            "inner_voice_thematic_transfer",
+            "retransitional_subcell_bridge",
+            "hand_inverted_melody_in_lh",
+            "hand_inverted_accompaniment_in_rh",
+            "rolling_triplet_accompaniment_motor",
+            "syncopated_bell_accompaniment",
+            "inner_voice_polyphonic_or_harmonic_support",
+            "cadential_or_pedal_bass_pillar",
+            "scale_or_arpeggio_dissolution",
+            "anacrusis_or_breath_silence"
+          ],
+          "title": "Observable Role",
+          "type": "string"
+        },
+        "part_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Part Id",
+          "type": "string"
+        },
+        "pitched_event_count": {
+          "minimum": 0,
+          "title": "Pitched Event Count",
+          "type": "integer"
+        },
+        "register_max_midi": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Register Max Midi"
+        },
+        "register_min_midi": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Register Min Midi"
+        },
+        "rest_event_count": {
+          "minimum": 0,
+          "title": "Rest Event Count",
+          "type": "integer"
+        },
+        "staff_number": {
+          "minimum": 1,
+          "title": "Staff Number",
+          "type": "integer"
+        },
+        "time_signature": {
+          "minLength": 1,
+          "title": "Time Signature",
+          "type": "string"
+        },
+        "voice_id": {
+          "minLength": 1,
+          "title": "Voice Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "movement_id",
+        "measure_mc",
+        "measure_printed",
+        "time_signature",
+        "actual_duration_qn",
+        "part_id",
+        "staff_number",
+        "voice_id",
+        "pitched_event_count",
+        "grace_event_count",
+        "rest_event_count",
+        "notehead_count",
+        "observable_role"
+      ],
+      "title": "MeasureVoiceSurveyRecord",
+      "type": "object"
+    },
+    "MultiLayerAnalysisGraph": {
+      "additionalProperties": false,
+      "description": "General directed relational multigraph across Layers 1..10 (not restricted to a tree).",
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/LayerRelationEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "edition_correspondences": {
+          "items": {
+            "$ref": "#/$defs/EditionCorrespondenceEdge"
+          },
+          "title": "Edition Correspondences",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/AnalyticalNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "title": "MultiLayerAnalysisGraph",
+      "type": "object"
+    },
+    "OpenQuestionRecord": {
+      "additionalProperties": false,
+      "description": "Explicit unresolved analytical or editorial question retained in WorkMemoryStore.",
+      "properties": {
+        "blocking_reason": {
+          "enum": [
+            "awaiting_mb040_harmony_engine",
+            "awaiting_mb050_counterpoint_idiom_engine",
+            "awaiting_mb070_form_engine",
+            "awaiting_mb080_expression_engine",
+            "awaiting_mb090_recording_alignment",
+            "awaiting_print_edition_collation",
+            "genuine_analytical_ambiguity"
+          ],
+          "title": "Blocking Reason",
+          "type": "string"
+        },
+        "coordinate_spans": {
+          "items": {
+            "$ref": "#/$defs/ScoreCoordinateSpan"
+          },
+          "title": "Coordinate Spans",
+          "type": "array"
+        },
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "question_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Question Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "question",
+        "blocking_reason"
+      ],
+      "title": "OpenQuestionRecord",
+      "type": "object"
+    },
+    "PassExecutionRecord": {
+      "additionalProperties": false,
+      "description": "Execution ledger entry for Passes 1..8 preventing unimplemented passes from being marked completed_full.",
+      "properties": {
+        "deferred_scope_summary": {
+          "default": "",
+          "title": "Deferred Scope Summary",
+          "type": "string"
+        },
+        "implemented_scope_summary": {
+          "minLength": 1,
+          "title": "Implemented Scope Summary",
+          "type": "string"
+        },
+        "pass_name": {
+          "minLength": 1,
+          "title": "Pass Name",
+          "type": "string"
+        },
+        "pass_number": {
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Pass Number",
+          "type": "integer"
+        },
+        "produced_edge_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Produced Edge Count",
+          "type": "integer"
+        },
+        "produced_node_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Produced Node Count",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "not_run",
+            "completed_bounded",
+            "completed_full",
+            "deferred_unimplemented_engine",
+            "stale_needs_rerun"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pass_number",
+        "pass_name",
+        "status",
+        "implemented_scope_summary"
+      ],
+      "title": "PassExecutionRecord",
+      "type": "object"
+    },
+    "RationalTime": {
+      "additionalProperties": false,
+      "description": "Exact rational quarter-note duration or offset (never floating point).",
+      "properties": {
+        "den": {
+          "exclusiveMinimum": 0,
+          "title": "Den",
+          "type": "integer"
+        },
+        "num": {
+          "title": "Num",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "title": "RationalTime",
+      "type": "object"
+    },
+    "RetrospectiveRevisionEntry": {
+      "additionalProperties": false,
+      "description": "Pass 6 append-only record showing how a later passage/movement revised an earlier node's interpretation.",
+      "properties": {
+        "pass_number": {
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Pass Number",
+          "type": "integer"
+        },
+        "previous_role_summary": {
+          "minLength": 1,
+          "title": "Previous Role Summary",
+          "type": "string"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "revised_role_summary": {
+          "minLength": 1,
+          "title": "Revised Role Summary",
+          "type": "string"
+        },
+        "revision_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "triggered_by_node_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Triggered By Node Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision_id",
+        "triggered_by_node_id",
+        "pass_number",
+        "previous_role_summary",
+        "revised_role_summary",
+        "rationale"
+      ],
+      "title": "RetrospectiveRevisionEntry",
+      "type": "object"
+    },
+    "ScoreCoordinateSpan": {
+      "additionalProperties": false,
+      "description": "Source-traceable coordinate span supporting non-contiguous events, multi-movement, and cross-work nodes.",
+      "properties": {
+        "edition_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Edition Id",
+          "type": "string"
+        },
+        "end_in_movement_qn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RationalTime"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "event_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Event Ids",
+          "type": "array"
+        },
+        "is_discontiguous_event_set": {
+          "default": false,
+          "title": "Is Discontiguous Event Set",
+          "type": "boolean"
+        },
+        "measure_mc_end": {
+          "minimum": 1,
+          "title": "Measure Mc End",
+          "type": "integer"
+        },
+        "measure_mc_start": {
+          "minimum": 1,
+          "title": "Measure Mc Start",
+          "type": "integer"
+        },
+        "measure_printed_end": {
+          "minLength": 1,
+          "title": "Measure Printed End",
+          "type": "string"
+        },
+        "measure_printed_start": {
+          "minLength": 1,
+          "title": "Measure Printed Start",
+          "type": "string"
+        },
+        "movement_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Movement Id",
+          "type": "string"
+        },
+        "note_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Note Ids",
+          "type": "array"
+        },
+        "onset_start_in_movement_qn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RationalTime"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "part_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part Id"
+        },
+        "score_version_id": {
+          "minLength": 1,
+          "title": "Score Version Id",
+          "type": "string"
+        },
+        "source_file_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source File Sha256"
+        },
+        "staff_number": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Staff Number"
+        },
+        "voice_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice Id"
+        },
+        "work_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Work Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_id",
+        "edition_id",
+        "score_version_id",
+        "movement_id",
+        "measure_mc_start",
+        "measure_mc_end",
+        "measure_printed_start",
+        "measure_printed_end"
+      ],
+      "title": "ScoreCoordinateSpan",
+      "type": "object"
+    },
+    "WorkCompletionMatrix": {
+      "additionalProperties": false,
+      "description": "Eight orthogonal work-completion axes separated from raw measure coverage or test counts (§12).",
+      "properties": {
+        "composition_engine_implementation": {
+          "default": "not_implemented",
+          "enum": [
+            "not_implemented",
+            "prototype_sandbox",
+            "decoupled_and_joint_engine_tested"
+          ],
+          "title": "Composition Engine Implementation",
+          "type": "string"
+        },
+        "creative_transfer_validation": {
+          "default": "untested",
+          "enum": [
+            "untested",
+            "controlled_ab_tested",
+            "new_work_blind_listening_verified"
+          ],
+          "title": "Creative Transfer Validation",
+          "type": "string"
+        },
+        "detector_calibration_split": {
+          "default": "in_sample_calibrated",
+          "enum": [
+            "not_applicable",
+            "in_sample_calibrated",
+            "held_out_independent"
+          ],
+          "title": "Detector Calibration Split",
+          "type": "string"
+        },
+        "event_inventory_survey": {
+          "default": "not_started",
+          "enum": [
+            "not_started",
+            "partial",
+            "all_measures_voices_events_surveyed"
+          ],
+          "title": "Event Inventory Survey",
+          "type": "string"
+        },
+        "independent_interpretive_audit": {
+          "default": "not_audited",
+          "enum": [
+            "not_audited",
+            "deterministic_null_and_completeness_audit_only",
+            "agent_adversarial_audited_not_human_verified",
+            "independent_human_expert_verified"
+          ],
+          "title": "Independent Interpretive Audit",
+          "type": "string"
+        },
+        "local_musicological_analysis": {
+          "default": "not_started",
+          "enum": [
+            "not_started",
+            "bounded_symbolic_and_external_proxy_only",
+            "full_multi_domain_analyzed"
+          ],
+          "title": "Local Musicological Analysis",
+          "type": "string"
+        },
+        "long_range_relational_analysis": {
+          "default": "not_started",
+          "enum": [
+            "not_started",
+            "motif_and_textural_arcs_mapped_bounded",
+            "full_multi_domain_cyclic_verified"
+          ],
+          "title": "Long Range Relational Analysis",
+          "type": "string"
+        },
+        "multimodal_score_and_audio_comprehension_status": {
+          "default": "not_verified",
+          "enum": [
+            "not_verified",
+            "symbolic_and_renderer_drift_logged_only",
+            "dsp_features_computed_llm_audio_unverified",
+            "verified_on_controlled_multimodal_probes"
+          ],
+          "title": "Multimodal Score And Audio Comprehension Status",
+          "type": "string"
+        },
+        "principle_extraction_and_validation": {
+          "default": "none",
+          "enum": [
+            "none",
+            "bounded_choice_and_hypothesis_candidates_only",
+            "cross_work_and_counterexample_verified"
+          ],
+          "title": "Principle Extraction And Validation",
+          "type": "string"
+        },
+        "score_acquisition_and_normalization": {
+          "default": "not_acquired",
+          "enum": [
+            "not_acquired",
+            "restricted_or_lost",
+            "normalized_single_edition_verified",
+            "multi_edition_and_dual_timeline_verified"
+          ],
+          "title": "Score Acquisition And Normalization",
+          "type": "string"
+        }
+      },
+      "title": "WorkCompletionMatrix",
+      "type": "object"
+    }
+  },
+  "$id": "https://medtner-beyond.local/schemas/work_analysis_bundle/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Top-level canonical analysis artifact for one work/unit under MB-035A/B/C.",
+  "properties": {
+    "audit_summary": {
+      "additionalProperties": true,
+      "title": "Audit Summary",
+      "type": "object"
+    },
+    "bundle_id": {
+      "pattern": "^[A-Za-z0-9_.:-]+$",
+      "title": "Bundle Id",
+      "type": "string"
+    },
+    "canonical_score_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Canonical Score Sha256"
+    },
+    "capability_manifest": {
+      "items": {
+        "$ref": "#/$defs/DomainCapabilityRecord"
+      },
+      "minItems": 1,
+      "title": "Capability Manifest",
+      "type": "array"
+    },
+    "competing_interpretations": {
+      "items": {
+        "$ref": "#/$defs/CompetingInterpretationSet"
+      },
+      "title": "Competing Interpretations",
+      "type": "array"
+    },
+    "completion_matrix": {
+      "$ref": "#/$defs/WorkCompletionMatrix"
+    },
+    "compositional_choice_studies": {
+      "items": {
+        "$ref": "#/$defs/CompositionalChoiceStudy"
+      },
+      "title": "Compositional Choice Studies",
+      "type": "array"
+    },
+    "creative_hypotheses": {
+      "items": {
+        "$ref": "#/$defs/CreativeExplorationHypothesis"
+      },
+      "title": "Creative Hypotheses",
+      "type": "array"
+    },
+    "deep_event_analyses": {
+      "items": {
+        "$ref": "#/$defs/EventDeepAnalysisRecord"
+      },
+      "title": "Deep Event Analyses",
+      "type": "array"
+    },
+    "discovered_motifs": {
+      "items": {
+        "$ref": "#/$defs/DiscoveredMotifSummary"
+      },
+      "title": "Discovered Motifs",
+      "type": "array"
+    },
+    "gate_level": {
+      "enum": [
+        "MB-035A_schema_and_memory_only",
+        "MB-035B_bounded_real_slice",
+        "MB-035C_full_integrated"
+      ],
+      "title": "Gate Level",
+      "type": "string"
+    },
+    "generalization_to_medtner_corpus_permitted": {
+      "const": false,
+      "default": false,
+      "title": "Generalization To Medtner Corpus Permitted",
+      "type": "boolean"
+    },
+    "graph": {
+      "$ref": "#/$defs/MultiLayerAnalysisGraph"
+    },
+    "invalidation_history": {
+      "items": {
+        "$ref": "#/$defs/DependencyInvalidationRecord"
+      },
+      "title": "Invalidation History",
+      "type": "array"
+    },
+    "measure_voice_survey": {
+      "items": {
+        "$ref": "#/$defs/MeasureVoiceSurveyRecord"
+      },
+      "title": "Measure Voice Survey",
+      "type": "array"
+    },
+    "open_questions": {
+      "items": {
+        "$ref": "#/$defs/OpenQuestionRecord"
+      },
+      "title": "Open Questions",
+      "type": "array"
+    },
+    "pass_ledger": {
+      "items": {
+        "$ref": "#/$defs/PassExecutionRecord"
+      },
+      "minItems": 1,
+      "title": "Pass Ledger",
+      "type": "array"
+    },
+    "schema_name": {
+      "const": "medtner.work_analysis_bundle",
+      "default": "medtner.work_analysis_bundle",
+      "title": "Schema Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_file_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source File Sha256"
+    },
+    "work_unit": {
+      "$ref": "#/$defs/AnalyticalWorkUnit"
+    }
+  },
+  "required": [
+    "bundle_id",
+    "gate_level",
+    "work_unit",
+    "capability_manifest",
+    "pass_ledger",
+    "completion_matrix"
+  ],
+  "title": "WorkAnalysisBundle",
+  "type": "object"
+}

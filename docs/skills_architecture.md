@@ -1,8 +1,8 @@
 # Medtner Beyond — Agent Skills Architecture & Promotion Roadmap
 
-Per Architectural Invariant #4, **only Skills backed by implemented and tested Python CLI modules are placed in `.agents/skills/`**. Unimplemented Skills remain documented here until their target ticket passes its acceptance gate.
+Per Architectural Invariant #5, **only Skills backed by implemented and tested Python CLI modules are placed in `.agents/skills/`**. Unimplemented Skills remain documented here until their target ticket passes its acceptance gate.
 
-## Active Skills (`MB-001`, `MB-002.1`, & `MB-003` — Implemented & Tested)
+## Active Skills (`MB-001`, `MB-002.1`, `MB-003`, & `MB-035B` — Implemented & Tested)
 
 | Skill Name | Ticket | Location | Python CLI Module | Primary Test Suite |
 | :--- | :---: | :--- | :--- | :--- |
@@ -12,14 +12,16 @@ Per Architectural Invariant #4, **only Skills backed by implemented and tested P
 | `regression-evaluation` | `MB-001` | `.agents/skills/regression-evaluation/SKILL.md` | `medtner.evaluation.cli` | `tests/test_skills_and_platform_independence.py` |
 | `score-normalization` | `MB-002.1` | `.agents/skills/score-normalization/SKILL.md` | `medtner.corpus.cli` | `tests/test_complex_roundtrip_elements.py`, `tests/test_mb002_1_hardening.py` |
 | `motif-lineage-analysis` | `MB-003` | `.agents/skills/motif-lineage-analysis/SKILL.md` | `medtner.motif.cli`, `medtner.motif.lineage` | `tests/test_motif_lineage_mb003.py` |
+| `holistic-work-analysis` | `MB-035B` | `.agents/skills/holistic-work-analysis/SKILL.md` | `medtner.analysis.cli` | `tests/test_mb035_holistic_analysis.py` |
 
 ## Planned Skills (Deferred — Activate Only When Engine & Tests Land)
 
 | Planned Skill Name | Target Ticket | Planned Python Module | Prerequisite Gate & Promotion Criteria |
 | :--- | :--- | :--- | :--- |
-| `harmony-counterpoint-validation` | `MB-040` / `MB-050` | `medtner.harmony.cli` / `medtner.counterpoint.cli` | Requires deterministic tonal/Roman-numeral timeline and hard/soft voice-leading & range validators. |
-| `form-planning` | `MB-070` | `medtner.form.cli` | Requires `FormGraph` with `why_exists` and counterfactual `removal_cost` checks. |
-| `expressive-phrasing` | `MB-080` | `medtner.expression.cli` | Requires measurable phrase-breath, harmonic-arrival-delay, and agogic proxy analyzers. |
-| `audio-critique` | `MB-090` | `medtner.evaluation.audio_critic` | Requires reproducible reference audio renderer + spectral/dynamic/masking feature extractor. |
-| `originality-audit` | `MB-110` | `medtner.evaluation.originality` | Requires exact note n-gram, interval-contour, rhythmic-fingerprint, and phrase-alignment similarity checks against corpus. |
-| `orchestration-dialogue` | `MB-160` | `medtner.orchestration.cli` | Requires solo-orchestra `DialogueState` state machine, transposing score checks, and register-masking analyzer. |
+| `harmony-counterpoint-validation` | `MB-040` / `MB-050` | `medtner.harmony.cli` / `medtner.counterpoint.cli` | Requires deterministic prototype-vs-accidental harmony timeline, pluralistic framework tags, and voice-leading/idiom validators. |
+| `chamber-orchestral-dialogue` | `MB-055` / `MB-160` | `medtner.dialogue.cli` / `medtner.orchestration.cli` | Requires accompaniment-to-theme promotion detector, violin-piano & solo-orchestra `DialogueState` analyzer, and masking checks. |
+| `form-planning` | `MB-070` | `medtner.form.cli` | Requires `FormGraph` with `why_exists`, counterfactual `removal_cost`, and `CompositionalChoiceStudy` comparator. |
+| `expressive-phrasing` | `MB-080` | `medtner.expression.cli` | Requires measurable phrase-breath, decoupled/joint parameter interaction model, and renderer-drift compensation. |
+| `audio-critique` | `MB-090` | `medtner.evaluation.audio_critic` | Requires recording alignment, acoustic feature extractor, and verified multimodal score-image/audio comprehension benchmarks. |
+| `controlled-composition-ab` | `MB-100` | `medtner.composition.ab_cli` | Requires single-factor (`AB-01`–`06`) & multi-factor (`MF-AB`) counterfactual generator with deadpan-vs-expressive separation. |
+| `originality-audit` | `MB-110` | `medtner.evaluation.originality` | Requires exact note n-gram, interval-contour, rhythmic-fingerprint, and phrase-alignment corpus checks + 6-tier evaluation harness. |

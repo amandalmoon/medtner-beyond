@@ -196,9 +196,24 @@ def export_canonical_to_musicxml(
     score: CanonicalScore,
     *,
     voice_encoding: VoiceEncodingMode = "standard_string",
+    movement_index: int | None = None,
 ) -> str:
-    """Export CanonicalScore v1.1.0 to W3C-valid MusicXML 4.0."""
-    mov = score.movements[0]
+    """Export a CanonicalScore movement to W3C-valid MusicXML 4.0 (failing closed on multi-movement truncation)."""
+    if movement_index is None:
+        if len(score.movements) > 1:
+            raise ValueError(
+                f"CanonicalScore {score.work_id!r} contains {len(score.movements)} movements; "
+                "pass explicit movement_index or call export_canonical_movements_to_musicxml to "
+                "prevent silent movement[0] truncation."
+            )
+        mov = score.movements[0]
+    else:
+        if movement_index < 0 or movement_index >= len(score.movements):
+            raise IndexError(
+                f"movement_index={movement_index} out of range for {len(score.movements)} movement(s)."
+            )
+        mov = score.movements[movement_index]
+
     root = ET.Element("score-partwise", {"version": "4.0"})
 
     work_el = ET.SubElement(root, "work")
@@ -215,6 +230,10 @@ def export_canonical_to_musicxml(
         "medtner:movement_id": mov.movement_id,
         "medtner:is_synthetic_fixture": str(score.is_synthetic_fixture).lower(),
     }
+    if len(score.movements) > 1 or mov.movement_number != 1:
+        meta_fields["medtner:movement_number"] = str(mov.movement_number)
+    if mov.attacca_next:
+        meta_fields["medtner:attacca_next"] = "true"
     if score.source_file_sha256:
         meta_fields["medtner:source_file_sha256"] = score.source_file_sha256
     if score.source_relpath:
@@ -1076,6 +1095,8 @@ def parse_musicxml_to_canonical(
         score_version_id or misc_meta.get("medtner:score_version_id") or "musicxml@1.1.0"
     )
     resolved_mov_id = misc_meta.get("medtner:movement_id") or "mov_1"
+    resolved_mov_number = int(misc_meta.get("medtner:movement_number") or "1")
+    resolved_attacca_next = misc_meta.get("medtner:attacca_next") == "true"
     resolved_source_sha = misc_meta.get("medtner:source_file_sha256") or source_sha256
     resolved_synthetic = (
         is_synthetic_fixture
@@ -2107,8 +2128,9 @@ def parse_musicxml_to_canonical(
         movements=[
             Movement(
                 movement_id=resolved_mov_id,
-                movement_number=1,
+                movement_number=resolved_mov_number,
                 title=mov_title,
+                attacca_next=resolved_attacca_next,
                 measures=measures_out,
                 ottava_spans=ottava_spans_out,
                 slur_spans=slur_spans_out,
@@ -2118,6 +2140,44 @@ def parse_musicxml_to_canonical(
         ],
         diagnostics=diagnostics,
     )
+
+
+def export_canonical_movements_to_musicxml(
+    score: CanonicalScore,
+    *,
+    voice_encoding: VoiceEncodingMode = "standard_string",
+) -> list[tuple[str, str]]:
+    """Export all movements of a CanonicalScore as ordered (movement_id, musicxml_str) pairs."""
+    return [
+        (
+            mov.movement_id,
+            export_canonical_to_musicxml(
+                score, voice_encoding=voice_encoding, movement_index=idx
+            ),
+        )
+        for idx, mov in enumerate(score.movements)
+    ]
+
+
+def parse_musicxml_movements_to_canonical(
+    musicxml_texts: list[str],
+    *,
+    strict: bool = True,
+) -> CanonicalScore:
+    """Parse an ordered list of per-movement MusicXML 4.0 documents into one multi-movement CanonicalScore."""
+    if not musicxml_texts:
+        raise ValueError("musicxml_texts must contain at least one movement document.")
+    parsed_scores = [
+        parse_musicxml_to_canonical(musicxml_text=txt, strict=strict) for txt in musicxml_texts
+    ]
+    head = parsed_scores[0]
+    combined_movements: list[Movement] = []
+    for idx, ps in enumerate(parsed_scores, start=1):
+        mov = ps.movements[0]
+        if mov.movement_number != idx:
+            mov = mov.model_copy(update={"movement_number": idx})
+        combined_movements.append(mov)
+    return head.model_copy(update={"movements": combined_movements})
 
 
 def _active_ottava_shift(

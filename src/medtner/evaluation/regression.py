@@ -17,6 +17,7 @@ from medtner import (
     KNOWLEDGE_LEDGER_SCHEMA_VERSION,
     MOTIF_LINEAGE_SCHEMA_VERSION,
     SQLITE_INDEX_SCHEMA_VERSION,
+    WORK_ANALYSIS_BUNDLE_SCHEMA_VERSION,
     __version__,
 )
 from medtner.config import ProjectPaths, find_default_soundfont, find_musescore_bin
@@ -145,6 +146,20 @@ def _collect_artifact_hashes(paths: ProjectPaths, report_path: Path | None) -> l
                     "sha256": sha256,
                     "size_bytes": size_bytes,
                     "data_classification": "research_annotation",
+                }
+            )
+
+    # Track research work-analysis bundles in data/analyses/
+    if paths.analyses_dir.is_dir():
+        for wpath in sorted(paths.analyses_dir.rglob("*.json")):
+            rel = wpath.relative_to(paths.root).as_posix()
+            sha256, size_bytes = compute_file_sha256(wpath)
+            items.append(
+                {
+                    "relpath": rel,
+                    "sha256": sha256,
+                    "size_bytes": size_bytes,
+                    "data_classification": "research_work_analysis",
                 }
             )
 
@@ -468,6 +483,7 @@ def run_regression_gate(
                 sqlite_path=paths.sqlite_index_path,
                 annotations_dir=paths.annotations_dir,
                 experiments_dir=paths.experiments_dir,
+                analyses_dir=paths.analyses_dir,
             )
         reader = KnowledgeIndexReader(
             sqlite_path=paths.sqlite_index_path,
@@ -559,6 +575,29 @@ def run_regression_gate(
             ),
         }
 
+    holistic_analysis_evidence: dict[str, Any] = {"available": False}
+    op26_bundle_path = (
+        paths.analyses_dir
+        / "MEDTNER_OP26_NO1__ED_OP26_NO1_DCML_V2_3/work_analysis_bundle.json"
+    )
+    if op26_bundle_path.is_file():
+        b_data = json.loads(op26_bundle_path.read_text(encoding="utf-8"))
+        holistic_analysis_evidence = {
+            "available": True,
+            "bundle_id": b_data.get("bundle_id"),
+            "gate_level": b_data.get("gate_level"),
+            "generalization_to_medtner_corpus_permitted": b_data.get(
+                "generalization_to_medtner_corpus_permitted"
+            ),
+            "discovered_motifs_count": len(b_data.get("discovered_motifs", [])),
+            "deep_event_analyses_count": len(b_data.get("deep_event_analyses", [])),
+            "compositional_choice_studies_count": len(
+                b_data.get("compositional_choice_studies", [])
+            ),
+            "completion_matrix": b_data.get("completion_matrix"),
+            "audit_summary": b_data.get("audit_summary"),
+        }
+
     report: dict[str, Any] = {
         "schema_name": "medtner.regression_gate_report",
         "schema_version": "1.2.0",
@@ -577,6 +616,7 @@ def run_regression_gate(
             "knowledge_ledger": KNOWLEDGE_LEDGER_SCHEMA_VERSION,
             "motif_lineage": MOTIF_LINEAGE_SCHEMA_VERSION,
             "sqlite_index": SQLITE_INDEX_SCHEMA_VERSION,
+            "work_analysis_bundle": WORK_ANALYSIS_BUNDLE_SCHEMA_VERSION,
         },
         "ssot_hashes": {
             "knowledge_tree_sha256": knowledge_tree_sha,
@@ -592,6 +632,7 @@ def run_regression_gate(
         "migration_verification": migration_summary,
         "score_verification_evidence": roundtrip_and_oracle,
         "motif_lineage_evidence": motif_evidence,
+        "holistic_work_analysis_evidence": holistic_analysis_evidence,
         "checks": checks,
         "pytest_summary": pytest_summary,
         "artifact_hashes": artifact_hashes,
