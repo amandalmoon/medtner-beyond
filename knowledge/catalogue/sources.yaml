@@ -1,5 +1,10 @@
 # Canonical Source Registry (SSOT)
-# Every local score, edition, recording, or musicological publication must record jurisdiction, license, and SHA-256.
+# Every source explicitly separates:
+#   1. material_form (original_print, print_scan, digital_transcription, text_extraction_derivative, ocr_text_derivative, metadata_record, archive_register, secondary_study)
+#   2. access_status (acquired_local, fulltext_accessed_not_archived, metadata_only, restricted_archive, not_acquired)
+#   3. four-layer rights_note (original authorial work | translation/editorial mediation | digital scan/edition | local research derivative)
+#   4. redistribution_allowed (never redistribute unclear-rights full texts to external public repositories)
+
 sources:
   - source_id: SRC_DCML_TALES_V2_3_OP26N01
     title: "Nikolai Medtner - Tales (A corpus of annotated scores), v2.3: MS3/op26n01.mscx"
@@ -25,68 +30,293 @@ sources:
     sha256: "5c1514755ae4f5be1d0babc1dd8c0abd04ccae8571f067c25fcf03fbc74306f3"
     local_relpath: "dcml_medtner_tales_v2_3/op26n01.mscx"
     retrieved_at: "2026-11-27T10:18:41Z"
+    material_form: digital_transcription
+    access_status: acquired_local
+    rights_note: >-
+      Original score: Nikolai Medtner (d. 1951, public domain in life+70 jurisdictions). Digital
+      MuseScore 3 encoding & DCML annotations: © 2023 EPFL DCMLab under CC-BY-NC-SA-4.0
+      (non-commercial share-alike attribution required).
 
-  - source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    title: "The Muse and the Fashion: Being a Defence of the Foundations of the Art of Music (Muza i moda, 1935; trans. Alfred J. Swan with authorial revisions and annotations, 1951)"
+  - source_id: SRC_MUSE_1951_PRINT_SCAN_MEDTNER_ORG_UK
+    title: "The Muse and the Fashion: Being a Defence of the Foundations of the Art of Music — Photographic Scan of 1951 Haverford College Bookstore Print Edition (78 two-page spreads)"
     authors:
       - "Nicolas Medtner"
-      - "Alfred J. Swan (translator)"
+      - "Alfred J. Swan (translator & annotator)"
     year: 1951
     source_type: author_published_writing
     source_reliability: high
     reliability_rationale: >-
-      Medtner's sole full-length lifetime-sanctioned treatise on musical aesthetics and craft
-      (originally published in Russian by TAIR, Paris, 1935); the 1951 Haverford College Press
-      English edition was submitted to Medtner himself, who supplied corrections and annotations
-      prior to publication (see Translator's Preface, lines L177-L180). Footnotes signed [A.J.S.]
-      are kept distinct from Medtner's own text.
-    url_or_archive: "https://archive.org/details/nicolas-medtner-the-muse-and-the-fashion"
+      Photographic image scan (78 two-page spreads covering title/contents pp. i-iv and body pp. 1-146)
+      of the physical 1951 Haverford College Bookstore printed book (stamped 'Sole Agents: C. F. Peters
+      Corporation, New York'), hosted on medtner.org.uk. Used directly to verify exact printed page
+      numbers, typography, and separation of Alfred J. Swan's [A.J.S.] footnotes from Medtner's text.
+    url_or_archive: "https://www.medtner.org.uk/The%20Muse%20and%20the%20Fashion.pdf"
     copyright_jurisdiction: "US/UK"
-    license: "All-Rights-Reserved-Publicly-Hosted-Reference-Only"
+    license: "Copyright-Unclear-US-1951-Translation-Local-Research-Only"
+    redistribution_allowed: false
+    sha256: "cba28be20e8101769d20eb84d52b089876e51a2a88c2bad75bb89e773e1ea5fe"
+    local_relpath: "literature/muse_1951_print_scan_medtner_org_uk.pdf"
+    retrieved_at: "2026-11-27T16:45:26Z"
+    material_form: print_scan
+    access_status: acquired_local
+    rights_note: >-
+      Original Russian work (1935): Nikolai Medtner (d. 1951). English translation & [A.J.S.] notes
+      (1951): Alfred J. Swan (d. 1970) / Haverford College Bookstore (US renewal status unverified;
+      UK/EU translation copyright in term until 2041). Digital scan: hosted publicly on medtner.org.uk
+      without redistribution license; restricted strictly to local research — never redistribute externally.
+
+  - source_id: SRC_MUSE_1951_PRINT_SCAN_OCR_PAGES
+    title: "Page-Indexed OCR Text Layer Extracted from 1951 Haverford Print Scan (SCANLEAF 1-78)"
+    authors:
+      - "Nicolas Medtner"
+      - "Alfred J. Swan (translator & annotator)"
+    year: 1951
+    source_type: author_published_writing
+    source_reliability: medium
+    reliability_rationale: >-
+      Local leaf-by-leaf OCR layer extracted from SRC_MUSE_1951_PRINT_SCAN_MEDTNER_ORG_UK (Adobe Paper
+      Capture plug-in layer) for automated leaf/page corroboration; contains minor OCR character noise,
+      so exact wording is verified against the print-scan images and manual ASCII transcription.
+    url_or_archive: "local-derivative://SRC_MUSE_1951_PRINT_SCAN_MEDTNER_ORG_UK"
+    copyright_jurisdiction: "US/UK"
+    license: "Research-Derivative-No-External-Redistribution"
+    redistribution_allowed: false
+    sha256: "2d71349c1bfad79d0b2dd52de720ee511db7034850a27de66578959f2f2bad92"
+    local_relpath: "literature/muse_1951_print_scan_ocr_pages.txt"
+    retrieved_at: "2026-11-27T16:45:27Z"
+    material_form: ocr_text_derivative
+    derived_from_source_id: SRC_MUSE_1951_PRINT_SCAN_MEDTNER_ORG_UK
+    original_artifact_sha256: "cba28be20e8101769d20eb84d52b089876e51a2a88c2bad75bb89e773e1ea5fe"
+    access_status: acquired_local
+    rights_note: >-
+      Local page-indexed OCR research derivative of SRC_MUSE_1951_PRINT_SCAN_MEDTNER_ORG_UK; inherits
+      Alfred J. Swan 1951 English translation rights restrictions — local verification only, no external push.
+
+  - source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
+    title: "The Muse and the Fashion (1951 Haverford Swan Edition) — Manual ASCII Full-Text Transcription (medtner.org.uk)"
+    authors:
+      - "Nicolas Medtner"
+      - "Alfred J. Swan (translator & annotator)"
+    year: 1951
+    source_type: author_published_writing
+    source_reliability: high
+    reliability_rationale: >-
+      Verified byte-for-byte identical (SHA-256 bfd73adcf...) to https://www.medtner.org.uk/nicolas-medtner-the-muse-and-the-fashion.txt,
+      a manual ASCII transcription of the 1951 Haverford College Bookstore edition (submitted by Swan
+      to Medtner himself for corrections and annotations prior to print, L177-L180; distinct from the
+      later archive.org re-typeset PDF/DjVu OCR 47414fdf...). Collated against print-scan pages of
+      SRC_MUSE_1951_PRINT_SCAN_MEDTNER_ORG_UK; signed [A.J.S.] translator footnotes are programmatically
+      separated from Medtner's authorial prose and unsigned authorial footnotes (e.g. *7 on p. 23).
+    url_or_archive: "https://www.medtner.org.uk/nicolas-medtner-the-muse-and-the-fashion.txt"
+    copyright_jurisdiction: "US/UK"
+    license: "Copyright-Unclear-US-1951-Translation-Local-Research-Only"
     redistribution_allowed: false
     sha256: "bfd73adcf2035cfa4bb72b431a3b0a617291cd07af9070d4c909cf9e4cbd235e"
     local_relpath: "literature/medtner_muse_and_fashion_1951_swan.txt"
     retrieved_at: "2026-11-27T16:02:19Z"
+    material_form: digital_transcription
+    derived_from_source_id: SRC_MUSE_1951_PRINT_SCAN_MEDTNER_ORG_UK
+    original_artifact_sha256: "cba28be20e8101769d20eb84d52b089876e51a2a88c2bad75bb89e773e1ea5fe"
+    access_status: acquired_local
+    rights_note: >-
+      Original Russian text (1935): Nikolai Medtner (d. 1951). English translation & [A.J.S.] notes
+      (1951): Alfred J. Swan (d. 1970). Digital ASCII transcription: hosted on medtner.org.uk without
+      open redistribution license; strictly non-redistributable outside local research environment.
+
+  - source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+    title: "Муза и мода (Защита основ музыкального искусства) [Muza i moda: Defence of the Foundations of the Art of Music, Paris: TAIR 1935 / YMCA-Press 1978 Russian Text]"
+    authors:
+      - "Nikolai Karlovich Medtner"
+    year: 1935
+    source_type: author_published_writing
+    source_reliability: high
+    reliability_rationale: >-
+      Russian-language original text of Medtner's 1935 Paris (TAIR) treatise via the 1978 Paris
+      YMCA-Press reprint digitized by C. Crocker on medtner.org.uk (Muza i moda.pdf, 88 pages,
+      SHA-256 c7448438...). Used to verify Medtner's exact Russian musicological terminology behind
+      Swan's English renderings and to confirm which footnotes belong to the 1935 Russian original.
+    url_or_archive: "https://www.medtner.org.uk/Muza%20i%20moda.pdf"
+    copyright_jurisdiction: "FR/UK/RU"
+    license: "Author-LifePlus70-Expired-Digital-Typeset-Unclear-Local-Only"
+    redistribution_allowed: false
+    sha256: "240ec28783d6fd0b328805204fb8eaab783ddf961504265f4e661e69d9394ed1"
+    local_relpath: "literature/muza_i_moda_ru_text.txt"
+    retrieved_at: "2026-11-27T16:45:28Z"
+    material_form: text_extraction_derivative
+    original_artifact_sha256: "c7448438611bfa5cad58c304de514f97c962735eb9efa142e08daaacc214bc46"
+    access_status: acquired_local
+    rights_note: >-
+      Original 1935 Russian work by Nikolai Medtner (d. 1951; authorial copyright expired in life+70
+      jurisdictions as of 2022). 1978 YMCA-Press reprint & 2008 C. Crocker Word/PrimoPDF digital
+      typesetting carry unverified typographical/digital rights — local research derivative only,
+      external redistribution prohibited.
 
   - source_id: SRC_KARPEYEV_2014_EIMC_THESIS
-    title: "New light on Nikolay Medtner as pianist and teacher (DMA Dissertation introducing British Library Edna Iles Medtner Collection, Lbl: MS Mus. 1748)"
+    title: "City University London Institutional Repository Dublin Core Metadata Record for EPrint 13011 (Karpeyev 2014)"
+    authors:
+      - "Alexander Karpeyev"
+    year: 2014
+    source_type: catalogue_or_archive_register
+    source_reliability: high
+    reliability_rationale: >-
+      Official 28-line Dublin Core repository metadata record from City University London OpenAccess
+      (EPrint 13011). Retained strictly for repository provenance; substantive musicological and
+      pedagogical claims are anchored exclusively to the full dissertation text
+      (SRC_KARPEYEV_2014_THESIS_TEXT) and Appendix 2 transcription (SRC_KARPEYEV_2014_APPENDIX2_ILES_NOTES_TEXT).
+    url_or_archive: "https://openaccess.city.ac.uk/id/eprint/13011/"
+    copyright_jurisdiction: "UK"
+    license: "Repository-Bibliographic-Metadata-Record"
+    redistribution_allowed: false
+    sha256: "c5583284bd72c0359688d12cfaa9779e3e4acf8bf9f50076e5a2c737a7c2fe28"
+    local_relpath: "literature/karpeyev_2014_eimc_dc_record.txt"
+    retrieved_at: "2026-11-27T16:02:43Z"
+    material_form: metadata_record
+    access_status: acquired_local
+    rights_note: >-
+      Bibliographic metadata & abstract record from City University London Institutional Repository;
+      kept locally for URL/identifier provenance.
+
+  - source_id: SRC_KARPEYEV_2014_THESIS_TEXT
+    title: "New light on Nikolay Medtner as pianist and teacher — Full Doctoral Dissertation Text (pp. i-xiv, 1-186)"
     authors:
       - "Alexander Karpeyev"
     year: 2014
     source_type: scholarly_publication_or_thesis
     source_reliability: high
     reliability_rationale: >-
-      Doctoral dissertation (City University London, Institutional Open Access EPrint 13011)
-      providing the first systematic scholarly catalogue, transcription, and critical collation
-      of Edna Iles's 1930-1950 lesson notebooks in the British Library Edna Iles Medtner Collection
-      (Lbl: MS Mus. 1748, Box 6) alongside Medtner's annotated scores and recordings.
-    url_or_archive: "https://openaccess.city.ac.uk/id/eprint/13011/"
+      Complete page-indexed text extracted from the official City University London DMA dissertation
+      PDF (https://openaccess.city.ac.uk/id/eprint/13011/1/Karpeyev%2C%20Alexander.pdf, 201 PDF pages,
+      32,933,906 bytes, SHA-256 226054c95dc969b0bea27f24294fb64c022eced16824c0479c6f0c225199112b).
+      Provides systematic primary analysis of Edna Iles's British Library lesson notebooks (Lbl: MS
+      Mus. 1748), critical comparison with The Daily Work (1963), and composer recording collation.
+    url_or_archive: "https://openaccess.city.ac.uk/id/eprint/13011/1/Karpeyev%2C%20Alexander.pdf"
     copyright_jurisdiction: "UK"
-    license: "Institutional-Open-Access-NonCommercial-Research-Only"
+    license: "Institutional-Open-Access-Copyright-Author-NonCommercial-Research-Only"
     redistribution_allowed: false
-    sha256: "c5583284bd72c0359688d12cfaa9779e3e4acf8bf9f50076e5a2c737a7c2fe28"
-    local_relpath: "literature/karpeyev_2014_eimc_dc_record.txt"
-    retrieved_at: "2026-11-27T16:02:43Z"
+    sha256: "2cacc28aaf54ffa31337248f7b5a75fd57cc2687bfcbfad23015851e94c1f86f"
+    local_relpath: "literature/karpeyev_2014_thesis_text.txt"
+    retrieved_at: "2026-11-27T16:45:27Z"
+    material_form: text_extraction_derivative
+    original_artifact_sha256: "226054c95dc969b0bea27f24294fb64c022eced16824c0479c6f0c225199112b"
+    access_status: acquired_local
+    rights_note: >-
+      Dissertation text: © 2014 Alexander Karpeyev (deposited in City University London OpenAccess
+      with standard UK thesis declaration permitting non-commercial scholarly copying/quoting, not
+      bulk redistribution; embedded British Library images © British Library Board). Full 32.9 MB PDF
+      is not redistributed; local text derivative is restricted strictly to local verification.
+
+  - source_id: SRC_KARPEYEV_2014_APPENDIX2_ILES_NOTES_TEXT
+    title: "Karpeyev (2014) Appendix Two: Transcript of Edna Iles's 'Notes on the Interpretation of Medtner's Works' (EIMC, Lbl: MS Mus. 1748, Box 6, 179 pp.)"
+    authors:
+      - "Edna Iles (lesson note author, 1930-1950)"
+      - "Alexander Karpeyev (transcriber & editor, 2014)"
+    year: 2014
+    source_type: scholarly_publication_or_thesis
+    source_reliability: high
+    reliability_rationale: >-
+      Complete page-indexed text extracted from City University London EPrint 13011 Appendix 2 PDF
+      (https://openaccess.city.ac.uk/id/eprint/13011/12/13%20APPENDIX%202.pdf, 179 PDF pages,
+      1,282,426 bytes, SHA-256 d53407cbb6458e4172302698383c9a32e9b72574aa7fc170e95b54e7a27bd7fb),
+      transcribing Edna Iles's systematic written records taken during and immediately after lessons
+      with Medtner. Treated as direct pupil-witness lesson transcription (distinct from Medtner's own
+      published prose and from posthumously reorganized Soviet compilations).
+    url_or_archive: "https://openaccess.city.ac.uk/id/eprint/13011/12/13%20APPENDIX%202.pdf"
+    copyright_jurisdiction: "UK"
+    license: "Institutional-Open-Access-Archival-Transcript-Local-Research-Only"
+    redistribution_allowed: false
+    sha256: "a30fa49316bbb378e1532a2a7541f5486367c1bf33fe034c79949da6ea2c6cef"
+    local_relpath: "literature/karpeyev_2014_appendix2_iles_notes_text.txt"
+    retrieved_at: "2026-11-27T16:45:28Z"
+    material_form: text_extraction_derivative
+    original_artifact_sha256: "d53407cbb6458e4172302698383c9a32e9b72574aa7fc170e95b54e7a27bd7fb"
+    access_status: acquired_local
+    rights_note: >-
+      Underlying manuscript notebooks: Edna Iles (1905-2003) estate / British Library EIMC deposit
+      (Lbl: MS Mus. 1748). Scholarly diplomatic transcription: © 2014 Alexander Karpeyev (City
+      University London OpenAccess). Restricted strictly to local research — never redistribute externally.
 
   - source_id: SRC_MEDTNER_DAILY_WORK_1963
-    title: "Povsednevnaya rabota pianista i kompozitora: Stranitsy iz zapisnykh knizhek [The Daily Work of the Pianist and Composer: Pages from the Notebooks]"
+    title: "Повседневная работа пианиста и композитора: Страницы из записных книжек [The Daily Work of the Pianist and Composer: Pages from the Notebooks]"
     authors:
-      - "Nikolai Medtner"
-      - "Maria Gurvich (compiler/editor)"
-      - "Leopold Lukomskiy (compiler/editor)"
+      - "Nikolai Karlovich Medtner (notebook fragments)"
+      - "Maria Gurvich (posthumous compiler/editor)"
+      - "Leopold Lukomskiy (posthumous compiler/editor)"
+      - "P. I. Vasiliev (introductory essay)"
     year: 1963
     source_type: posthumous_memoir_or_notes
     source_reliability: medium
     reliability_rationale: >-
-      Posthumous editorial compilation published in Moscow (Muzgiz, 1963; 2nd ed. 1979; 2011)
-      assembled into four thematic categories by former pupils Maria Gurvich and Leopold Lukomskiy
-      from Medtner's working notebooks and student lesson records. Medtner never sanctioned its
-      publication or four-part organization (see Karpeyev 2014, p. 3); claims mediated through this
-      compilation must never be conflated with Medtner's lifetime-sanctioned treatise.
-    url_or_archive: "Moscow: Gosudarstvennoe muzykal'noe izdatel'stvo (Muzgiz), 1963 / Glinka Museum Fond 132"
+      Checked directly at the Russian State Library (RSL record 01006341629: Moscow, Muzgiz, 1963,
+      92 pp., 4 plates, introd. P. I. Vasiliev), which exposes bibliographic catalog metadata only
+      without open digital full text. While derived from Medtner's personal notebooks and student
+      lesson slips preserved in Glinka Museum Fond 132, the 1963 book was posthumously selected and
+      reorganized into four thematic categories by pupils M. Gurvich and L. Lukomskiy without Medtner's
+      publication sanction (Karpeyev 2014, p. 3). Original notebook layer and posthumous editorial
+      arrangement must be kept strictly separate; unacquired full text is never marked verified.
+    url_or_archive: "https://search.rsl.ru/ru/record/01006341629"
     copyright_jurisdiction: "RU/International"
-    license: "All-Rights-Reserved"
+    license: "All-Rights-Reserved-1963-Posthumous-Editorial-Compilation"
     redistribution_allowed: false
+    material_form: original_print
+    access_status: metadata_only
+    rights_note: >-
+      Original notebook entries: Nikolai Medtner (d. 1951). 1963 posthumous editorial selection,
+      arrangement, and introductory essay: M. Gurvich, L. Lukomskiy, P. I. Vasiliev / Muzgiz (Russian
+      editorial/compilation rights active). RSL catalog record accessed online; full book text not
+      acquired locally.
+
+  - source_id: SRC_BITZAN_2019_SONATA_DISSERTATION
+    title: "The Sonata as an Ageless Principle — Nikolai Medtner's Early Piano Sonatas: Analytic Studies on their Genesis, Style, and Compositional Technique (2nd rev. ed.)"
+    authors:
+      - "Wendelin Bitzan"
+    year: 2019
+    source_type: scholarly_publication_or_thesis
+    source_reliability: high
+    reliability_rationale: >-
+      Peer-examined doctoral dissertation (Universität für Musik und darstellende Kunst Wien / SLUB
+      Dresden musiconn.publish, 2nd revised edition October 2019, 304 pp., DOI 10.25366/2019.15,
+      URN urn:nbn:de:bsz:14-qucosa2-360434) systematically analyzing Medtner's harmonic/tonal language
+      (Ch. 2.1), melody/motif (Ch. 2.2), counterpoint (Ch. 2.3), rhythm/meter (Ch. 2.4), genre crossover
+      (Ch. 2.5), and eight early piano sonatas (Part 3). Priority analytical reference linked directly
+      to tickets MB-030, MB-040, MB-050, MB-060, MB-070, MB-140, and MB-150.
+    url_or_archive: "https://doi.org/10.25366/2019.15"
+    copyright_jurisdiction: "DE/AT/EU"
+    license: "Qucosa-Open-Access-German-Urheberrecht-No-Redistribution"
+    redistribution_allowed: false
+    original_artifact_sha256: "a9821277ee486c0f39b624b9cd4b1a5b5e49c29e0de71537337694edff01335d"
+    retrieved_at: "2026-11-27T16:39:45Z"
+    material_form: secondary_study
+    access_status: fulltext_accessed_not_archived
+    rights_note: >-
+      Scholarly monograph/dissertation: © 2019 Wendelin Bitzan, hosted open-access on SLUB Dresden
+      Qucosa under German Urheberrecht without a blanket CC redistribution license on the book text.
+      Full PDF (8,872,983 bytes, SHA-256 a9821277...) inspected for scoping and deliberately NOT
+      committed to repository storage to respect copyright boundaries.
+
+  - source_id: SRC_HSU_2012_CONCERTO3_THESIS
+    title: "Nicolai Medtner's Piano Concerto No. 3, Op. 60: Musical Style and Performance Strategies"
+    authors:
+      - "Shu-Hao Hsu"
+    year: 2012
+    source_type: scholarly_publication_or_thesis
+    source_reliability: high
+    reliability_rationale: >-
+      Doctor of Musical Arts dissertation (University of Iowa, December 2012, advisor Alan Huckleberry,
+      DOI 10.17077/etd.zk59it5x) examining Medtner's Piano Concerto No. 3 in E minor, Op. 60 ('Ballade')
+      across stylistic context (Ch. I), genesis (Ch. II), thematic/structural mapping (Ch. III), and
+      solo-orchestra performance strategies (Ch. IV). Registered as priority research literature for
+      tickets MB-030, MB-070, MB-160, and MB-170; full PDF sits behind Iowa Research Online Esploro
+      client gate, so zero Concerto No. 3 claims are marked verified prior to full-text and score collation.
+    url_or_archive: "https://doi.org/10.17077/etd.zk59it5x"
+    copyright_jurisdiction: "US"
+    license: "In-Copyright-RightsStatements-InC-1.0"
+    redistribution_allowed: false
+    retrieved_at: "2026-11-27T16:35:35Z"
+    material_form: secondary_study
+    access_status: metadata_only
+    rights_note: >-
+      DMA thesis: © 2012 Shu-Hao Hsu (Crossref license http://rightsstatements.org/vocab/InC/1.0/).
+      Metadata and chapter abstract verified; full text not archived locally and never redistributed.
 
   - source_id: SRC_ARCHIVE_BL_EIMC_MS_MUS_1748
     title: "British Library Edna Iles Medtner Collection (Lbl: MS Mus. 1748, 6 boxes)"
@@ -99,12 +329,17 @@ sources:
     reliability_rationale: >-
       Primary archival deposit at the British Library (donated by Edna Iles in 1997) containing
       Medtner manuscripts, correspondence, annotated scores, and five notebooks of lesson notes on
-      interpretation (Box 6, 1930-1950); physical reading-room consultation restricted, currently
-      accessed via Karpeyev (2014) scholarly inventory and transcriptions.
+      interpretation (Box 6, 1930-1950); physical reading-room consultation restricted, accessed
+      exclusively where transcribed in Karpeyev (2014) Appendices 1-2.
     url_or_archive: "British Library Music Collections, London, shelfmark Lbl: MS Mus. 1748"
     copyright_jurisdiction: "UK"
     license: "Restricted-Archive-Physical-Consultation-Only"
     redistribution_allowed: false
+    material_form: archive_register
+    access_status: restricted_archive
+    rights_note: >-
+      Physical archival manuscripts, letters, and annotated scores held at the British Library;
+      unpublished materials subject to UK archival/estate permissions.
 
   - source_id: SRC_ARCHIVE_LOC_MEDTNER_PAPERS
     title: "Nikolay Karlovich Medtner Papers (Library of Congress Music Division)"
@@ -117,12 +352,16 @@ sources:
     reliability_rationale: >-
       Primary archival collection at the Library of Congress Music Division containing autograph
       manuscripts (including Concerto No. 3 Op. 60 materials), correspondence, photographs, and
-      printed scores with composer markings; tracked in acquisition backlog for future score and
-      correspondence collation.
+      printed scores with composer markings; tracked in research backlog for future collation.
     url_or_archive: "https://lccn.loc.gov/2011570510"
     copyright_jurisdiction: "US"
     license: "Restricted-Archive-Reading-Room-Only"
     redistribution_allowed: false
+    material_form: archive_register
+    access_status: restricted_archive
+    rights_note: >-
+      Physical archival holdings in Library of Congress Music Division; reading-room access and
+      donor/copyright restrictions apply.
 
   - source_id: SRC_ARCHIVE_GLINKA_FOND_METNERA
     title: "Russian National Museum of Music (formerly Glinka Museum) — Fond N. K. Metnera (Fund 132)"
@@ -132,10 +371,15 @@ sources:
     source_type: catalogue_or_archive_register
     source_reliability: high
     reliability_rationale: >-
-      Principal Moscow archival repository holding autograph manuscripts, compositional sketches,
-      silent-exercise notebooks, and correspondence donated by Anna Medtner after returning to
-      Moscow in 1958; physical archival access restricted.
+      Principal Moscow archival repository holding nearly 300 autograph manuscripts, compositional
+      sketches, the original diaries/notebooks behind The Daily Work, and 3,356 letters donated by
+      Anna Medtner in 1958; physical archival access unavailable remotely and tracked as backlog.
     url_or_archive: "Russian National Museum of Music (RNMM / Glinka Museum), Moscow, Fond 132"
     copyright_jurisdiction: "RU"
     license: "Restricted-Archive-Reading-Room-Only"
     redistribution_allowed: false
+    material_form: archive_register
+    access_status: restricted_archive
+    rights_note: >-
+      State museum archival holdings in Moscow (RNMM Fund 132); reproduction and publication governed
+      by museum permissions and Russian archival/estate law.

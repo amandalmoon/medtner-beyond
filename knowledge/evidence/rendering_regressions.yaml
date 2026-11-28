@@ -1,0 +1,28 @@
+# Canonical Rendering & Audio Timing Regressions (SSOT)
+# Separates symbolic score accuracy (CanonicalScore & MusicXML 4.0) from external acoustic/MIDI renderer timing quirks.
+rendering_regressions:
+  - regression_id: REG_AUDIO_TIMING_MS4_GRACE_BEFORE_TUPLET_OP26N01_MC37
+    work_id: MEDTNER_OP26_NO1
+    edition_id: ED_OP26_NO1_DCML_V2_3
+    score_location_id: LOC_OP26_NO1_MC37_GRACE_BEFORE_TUPLET
+    symbolic_accuracy_status: verified_exact
+    acoustic_render_timing_status: renderer_onset_drift_logged
+    renderer_tool: "MuseScore4 4.6.5"
+    observed_onset_drift_qn: "1/4"
+    target_evaluation_tickets:
+      - MB-080
+      - MB-090
+    summary: >-
+      At Op. 26 No. 1 mc=37 (printed m. 36) beat offset 2/1 (movement qn 285/2 = 142.50) under 8va
+      span otv.mov_1.piano.s1.1, two unslashed 16th appoggiaturas (Bb6 MIDI 94, Cb7 MIDI 95)
+      immediately precede a tuplet-opening dotted-eighth principal note (Bb6 MIDI 94). Symbolic
+      coordinates in CanonicalScore v1.2.0 and exported MusicXML 4.0 are 100% exact, whereas
+      MuseScore 4.6.5's MusicXML->MIDI/WAV engine (verified identically on MuseScore's own native
+      MusicXML export) delays the principal Bb6 attack by +1/4 qn to 142.75 qn and omits MIDI
+      note_on events for the two preceding unslashed grace notes.
+    mitigation_policy: >-
+      Never alter symbolic CanonicalScore or MusicXML 4.0 time coordinates to compensate for
+      external renderer quirks. Maintain strict separation between symbolic score verification
+      (exact rational coordinates required) and acoustic rendering timing evaluation; enforce
+      onset-alignment compensation and grace-realization checks in MB-080 (expression/agogic engine)
+      and MB-090 (audio-score performance alignment).

@@ -43,6 +43,109 @@
       "title": "ApplicabilityScope",
       "type": "object"
     },
+    "ClaimReview": {
+      "additionalProperties": false,
+      "description": "Separate record of quote fidelity versus interpretive validity for one claim.",
+      "properties": {
+        "counter_or_qualifying_considerations": {
+          "minLength": 1,
+          "title": "Counter Or Qualifying Considerations",
+          "type": "string"
+        },
+        "interpretation_validity": {
+          "enum": [
+            "supported",
+            "partially_supported",
+            "weak",
+            "unsupported"
+          ],
+          "title": "Interpretation Validity",
+          "type": "string"
+        },
+        "interpretive_uncertainty": {
+          "minLength": 1,
+          "title": "Interpretive Uncertainty",
+          "type": "string"
+        },
+        "original_context": {
+          "minLength": 1,
+          "title": "Original Context",
+          "type": "string"
+        },
+        "print_scan_pages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Print Scan Pages",
+          "type": "array"
+        },
+        "quote_check": {
+          "enum": [
+            "exact_match_in_registered_text",
+            "print_scan_ocr_layer_corroborated",
+            "print_scan_image_checked"
+          ],
+          "title": "Quote Check",
+          "type": "string"
+        },
+        "quote_to_claim_link": {
+          "minLength": 1,
+          "title": "Quote To Claim Link",
+          "type": "string"
+        },
+        "reviewer": {
+          "default": "agent_assisted_not_independently_human_reviewed",
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "russian_original_status": {
+          "default": "not_checked",
+          "enum": [
+            "terms_checked_in_ru_text",
+            "not_checked",
+            "original_unavailable"
+          ],
+          "title": "Russian Original Status",
+          "type": "string"
+        },
+        "russian_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Russian Source Id"
+        },
+        "russian_terms": {
+          "items": {
+            "$ref": "#/$defs/RussianTermCheck"
+          },
+          "title": "Russian Terms",
+          "type": "array"
+        },
+        "scope_limits": {
+          "minLength": 1,
+          "title": "Scope Limits",
+          "type": "string"
+        }
+      },
+      "required": [
+        "quote_check",
+        "interpretation_validity",
+        "original_context",
+        "quote_to_claim_link",
+        "scope_limits",
+        "counter_or_qualifying_considerations",
+        "interpretive_uncertainty"
+      ],
+      "title": "ClaimReview",
+      "type": "object"
+    },
     "CounterexampleRecord": {
       "additionalProperties": false,
       "description": "Documented score or textual counterexample qualifying a technique or rule.",
@@ -207,6 +310,19 @@
         "applicability_scope": {
           "$ref": "#/$defs/ApplicabilityScope"
         },
+        "cited_via_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cited Via Source Id"
+        },
         "claim_certainty": {
           "enum": [
             "established",
@@ -239,6 +355,17 @@
           "default": "",
           "title": "Notes",
           "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClaimReview"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "score_location_ids": {
           "items": {
@@ -340,6 +467,117 @@
         }
       },
       "title": "OrthogonalCoverage",
+      "type": "object"
+    },
+    "RenderingRegressionRecord": {
+      "additionalProperties": false,
+      "description": "Registry entry separating symbolic score exactness from external acoustic renderer timing drift.",
+      "properties": {
+        "acoustic_render_timing_status": {
+          "enum": [
+            "verified_exact",
+            "renderer_onset_drift_logged",
+            "unassessed"
+          ],
+          "title": "Acoustic Render Timing Status",
+          "type": "string"
+        },
+        "edition_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Edition Id",
+          "type": "string"
+        },
+        "mitigation_policy": {
+          "minLength": 1,
+          "title": "Mitigation Policy",
+          "type": "string"
+        },
+        "observed_onset_drift_qn": {
+          "minLength": 1,
+          "title": "Observed Onset Drift Qn",
+          "type": "string"
+        },
+        "regression_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Regression Id",
+          "type": "string"
+        },
+        "renderer_tool": {
+          "minLength": 1,
+          "title": "Renderer Tool",
+          "type": "string"
+        },
+        "score_location_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Score Location Id",
+          "type": "string"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "symbolic_accuracy_status": {
+          "enum": [
+            "verified_exact",
+            "mismatch"
+          ],
+          "title": "Symbolic Accuracy Status",
+          "type": "string"
+        },
+        "target_evaluation_tickets": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Target Evaluation Tickets",
+          "type": "array"
+        },
+        "work_id": {
+          "pattern": "^[A-Za-z0-9_.:-]+$",
+          "title": "Work Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "regression_id",
+        "work_id",
+        "edition_id",
+        "score_location_id",
+        "symbolic_accuracy_status",
+        "acoustic_render_timing_status",
+        "renderer_tool",
+        "observed_onset_drift_qn",
+        "summary",
+        "mitigation_policy"
+      ],
+      "title": "RenderingRegressionRecord",
+      "type": "object"
+    },
+    "RussianTermCheck": {
+      "additionalProperties": false,
+      "description": "Key Russian-original term backing an English rendering used in a claim.",
+      "properties": {
+        "en_rendering": {
+          "minLength": 1,
+          "title": "En Rendering",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "ru": {
+          "minLength": 2,
+          "title": "Ru",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ru",
+        "en_rendering"
+      ],
+      "title": "RussianTermCheck",
       "type": "object"
     },
     "ScoreLocationRecord": {
@@ -512,6 +750,19 @@
       "additionalProperties": false,
       "description": "Bibliographical, archival, or score source entry.",
       "properties": {
+        "access_status": {
+          "default": "unknown",
+          "enum": [
+            "acquired_local",
+            "fulltext_accessed_not_archived",
+            "metadata_only",
+            "restricted_archive",
+            "not_acquired",
+            "unknown"
+          ],
+          "title": "Access Status",
+          "type": "string"
+        },
         "authors": {
           "items": {
             "type": "string"
@@ -523,6 +774,19 @@
           "minLength": 1,
           "title": "Copyright Jurisdiction",
           "type": "string"
+        },
+        "derived_from_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From Source Id"
         },
         "license": {
           "minLength": 1,
@@ -540,6 +804,43 @@
           ],
           "default": null,
           "title": "Local Relpath"
+        },
+        "material_form": {
+          "anyOf": [
+            {
+              "enum": [
+                "original_print",
+                "print_scan",
+                "digital_transcription",
+                "digital_retypeset",
+                "text_extraction_derivative",
+                "ocr_text_derivative",
+                "metadata_record",
+                "archive_register",
+                "secondary_study",
+                "manuscript"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Material Form"
+        },
+        "original_artifact_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Artifact Sha256"
         },
         "redistribution_allowed": {
           "anyOf": [
@@ -570,6 +871,11 @@
           ],
           "default": null,
           "title": "Retrieved At"
+        },
+        "rights_note": {
+          "default": "",
+          "title": "Rights Note",
+          "type": "string"
         },
         "sha256": {
           "anyOf": [
@@ -695,6 +1001,13 @@
           "title": "Avoid When",
           "type": "array"
         },
+        "candidate_subtechniques": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Candidate Subtechniques",
+          "type": "array"
+        },
         "category": {
           "enum": [
             "theme_motif",
@@ -764,6 +1077,17 @@
           "title": "Name",
           "type": "string"
         },
+        "ontology_status": {
+          "default": "provisional_seed_slot",
+          "enum": [
+            "provisional_seed_slot",
+            "literature_derived",
+            "score_derived",
+            "retired"
+          ],
+          "title": "Ontology Status",
+          "type": "string"
+        },
         "possible_functions": {
           "items": {
             "type": "string"
@@ -777,6 +1101,16 @@
           },
           "title": "Preconditions",
           "type": "array"
+        },
+        "rule_translation_status": {
+          "default": "literature_only_no_rule",
+          "enum": [
+            "literature_only_no_rule",
+            "experiment_pending",
+            "score_and_experiment_backed"
+          ],
+          "title": "Rule Translation Status",
+          "type": "string"
         },
         "technique_id": {
           "pattern": "^[A-Za-z0-9_.:-]+$",
@@ -895,7 +1229,7 @@
       "type": "object"
     }
   },
-  "$id": "https://medtner-beyond.local/schemas/knowledge_ledger/1.0.0",
+  "$id": "https://medtner-beyond.local/schemas/knowledge_ledger/1.1.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "Complete canonical SSOT bundle loaded from Git-tracked YAML manifests.",
@@ -921,6 +1255,13 @@
       "title": "Editions",
       "type": "array"
     },
+    "rendering_regressions": {
+      "items": {
+        "$ref": "#/$defs/RenderingRegressionRecord"
+      },
+      "title": "Rendering Regressions",
+      "type": "array"
+    },
     "schema_name": {
       "const": "medtner.knowledge_ledger",
       "default": "medtner.knowledge_ledger",
@@ -928,7 +1269,7 @@
       "type": "string"
     },
     "schema_version": {
-      "default": "1.0.0",
+      "default": "1.1.0",
       "title": "Schema Version",
       "type": "string"
     },

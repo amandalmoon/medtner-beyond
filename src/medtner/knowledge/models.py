@@ -118,6 +118,60 @@ RegressionVerification = Literal[
     "regression_verified",
 ]
 
+MaterialForm = Literal[
+    "original_print",
+    "print_scan",
+    "digital_transcription",
+    "digital_retypeset",
+    "text_extraction_derivative",
+    "ocr_text_derivative",
+    "metadata_record",
+    "archive_register",
+    "secondary_study",
+    "manuscript",
+]
+
+AccessStatus = Literal[
+    "acquired_local",
+    "fulltext_accessed_not_archived",
+    "metadata_only",
+    "restricted_archive",
+    "not_acquired",
+    "unknown",
+]
+
+OntologyStatus = Literal[
+    "provisional_seed_slot",
+    "literature_derived",
+    "score_derived",
+    "retired",
+]
+
+RuleTranslationStatus = Literal[
+    "literature_only_no_rule",
+    "experiment_pending",
+    "score_and_experiment_backed",
+]
+
+QuoteCheck = Literal[
+    "exact_match_in_registered_text",
+    "print_scan_ocr_layer_corroborated",
+    "print_scan_image_checked",
+]
+
+InterpretationValidity = Literal[
+    "supported",
+    "partially_supported",
+    "weak",
+    "unsupported",
+]
+
+RussianOriginalStatus = Literal[
+    "terms_checked_in_ru_text",
+    "not_checked",
+    "original_unavailable",
+]
+
 TechniqueCategory = Literal[
     "theme_motif",
     "melody",
@@ -195,6 +249,11 @@ class SourceRecord(StrictModel):
     sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
     local_relpath: str | None = None
     retrieved_at: str | None = None
+    material_form: MaterialForm | None = None
+    derived_from_source_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    original_artifact_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    access_status: AccessStatus = "unknown"
+    rights_note: str = ""
 
     @model_validator(mode="after")
     def _check_reliability_rationale(self) -> SourceRecord:
@@ -206,6 +265,18 @@ class SourceRecord(StrictModel):
         if self.local_relpath is not None and self.sha256 is None:
             raise ValueError(
                 f"Source {self.source_id!r} specifies local_relpath without sha256."
+            )
+        if self.local_relpath is not None and self.access_status not in (
+            "acquired_local",
+            "unknown",
+        ):
+            raise ValueError(
+                f"Source {self.source_id!r} has local_relpath but access_status="
+                f"{self.access_status!r}; expected 'acquired_local'."
+            )
+        if self.local_relpath is None and self.access_status == "acquired_local":
+            raise ValueError(
+                f"Source {self.source_id!r} claims access_status='acquired_local' without local_relpath."
             )
         return self
 
@@ -275,6 +346,44 @@ class ScoreLocationRecord(StrictModel):
         return self
 
 
+class RussianTermCheck(StrictModel):
+    """Key Russian-original term backing an English rendering used in a claim."""
+
+    ru: str = Field(min_length=2)
+    en_rendering: str = Field(min_length=1)
+    note: str = ""
+
+
+class ClaimReview(StrictModel):
+    """Separate record of quote fidelity versus interpretive validity for one claim."""
+
+    quote_check: QuoteCheck
+    print_scan_pages: list[str] = Field(default_factory=list)
+    interpretation_validity: InterpretationValidity
+    original_context: str = Field(min_length=1)
+    quote_to_claim_link: str = Field(min_length=1)
+    scope_limits: str = Field(min_length=1)
+    counter_or_qualifying_considerations: str = Field(min_length=1)
+    interpretive_uncertainty: str = Field(min_length=1)
+    russian_original_status: RussianOriginalStatus = "not_checked"
+    russian_source_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    russian_terms: list[RussianTermCheck] = Field(default_factory=list)
+    reviewer: str = "agent_assisted_not_independently_human_reviewed"
+
+    @model_validator(mode="after")
+    def _check_scan_and_russian_consistency(self) -> ClaimReview:
+        if self.quote_check == "print_scan_image_checked" and not self.print_scan_pages:
+            raise ValueError("quote_check='print_scan_image_checked' requires print_scan_pages.")
+        if self.russian_original_status == "terms_checked_in_ru_text" and (
+            not self.russian_terms or self.russian_source_id is None
+        ):
+            raise ValueError(
+                "russian_original_status='terms_checked_in_ru_text' requires russian_terms "
+                "and russian_source_id."
+            )
+        return self
+
+
 class EvidenceClaimRecord(StrictModel):
     """Single musicological, analytical, or engineering claim tied to a source."""
 
@@ -287,6 +396,8 @@ class EvidenceClaimRecord(StrictModel):
     applicability_scope: ApplicabilityScope = Field(default_factory=ApplicabilityScope)
     score_location_ids: list[str] = Field(default_factory=list)
     notes: str = ""
+    cited_via_source_id: str | None = Field(default=None, pattern=ID_PATTERN)
+    review: ClaimReview | None = None
 
     @field_validator("source_locator", "statement")
     @classmethod
@@ -310,6 +421,16 @@ class EvidenceClaimRecord(StrictModel):
                 f"Claim {self.claim_id!r} has evidence_type='score_observation' "
                 "and must reference at least one score_location_id."
             )
+        if (
+            self.review is not None
+            and self.review.interpretation_validity in ("weak", "unsupported")
+            and self.claim_certainty in ("established", "probable")
+        ):
+            raise ValueError(
+                f"Claim {self.claim_id!r} review marks interpretation_validity="
+                f"{self.review.interpretation_validity!r} and cannot have "
+                f"claim_certainty={self.claim_certainty!r}."
+            )
         return self
 
 
@@ -325,6 +446,31 @@ class CounterexampleRecord(StrictModel):
     source_locator: str = Field(min_length=1)
     description: str = Field(min_length=1)
     rule_qualification: str = Field(min_length=1)
+
+
+class RenderingRegressionRecord(StrictModel):
+    """Registry entry separating symbolic score exactness from external acoustic renderer timing drift."""
+
+    regression_id: str = Field(pattern=ID_PATTERN)
+    work_id: str = Field(pattern=ID_PATTERN)
+    edition_id: str = Field(pattern=ID_PATTERN)
+    score_location_id: str = Field(pattern=ID_PATTERN)
+    symbolic_accuracy_status: Literal["verified_exact", "mismatch"]
+    acoustic_render_timing_status: Literal[
+        "verified_exact", "renderer_onset_drift_logged", "unassessed"
+    ]
+    renderer_tool: str = Field(min_length=1)
+    observed_onset_drift_qn: str = Field(min_length=1)
+    target_evaluation_tickets: list[str] = Field(default_factory=list)
+    summary: str = Field(min_length=1)
+    mitigation_policy: str = Field(min_length=1)
+
+    @field_validator("observed_onset_drift_qn")
+    @classmethod
+    def _validate_drift_rational(cls, v: str) -> str:
+        res = _validate_rational_string(v)
+        assert res is not None
+        return res
 
 
 class TechniqueEvidenceLink(StrictModel):
@@ -353,6 +499,9 @@ class TechniqueRecord(StrictModel):
     detector_modules: list[str] = Field(default_factory=list)
     generator_modules: list[str] = Field(default_factory=list)
     test_paths: list[str] = Field(default_factory=list)
+    ontology_status: OntologyStatus = "provisional_seed_slot"
+    candidate_subtechniques: list[str] = Field(default_factory=list)
+    rule_translation_status: RuleTranslationStatus = "literature_only_no_rule"
 
     @model_validator(mode="after")
     def _validate_engineering_and_code_coverage(self) -> TechniqueRecord:
@@ -380,6 +529,16 @@ class TechniqueRecord(StrictModel):
                     f"Technique {self.technique_id!r} claims {cov.regression_verification!r} "
                     "without test_paths."
                 )
+        if cov.code_implementation in ("generator_only", "detector_and_generator"):
+            if (
+                self.rule_translation_status != "score_and_experiment_backed"
+                or cov.score_verification not in ("partially_verified", "verified")
+            ):
+                raise ValueError(
+                    f"Technique {self.technique_id!r} cannot implement a generator rule from "
+                    "literature alone: requires rule_translation_status='score_and_experiment_backed' "
+                    "and score_verification partially_verified/verified."
+                )
         return self
 
 
@@ -394,6 +553,7 @@ class KnowledgeBundle(StrictModel):
     score_locations: list[ScoreLocationRecord] = Field(default_factory=list)
     claims: list[EvidenceClaimRecord] = Field(default_factory=list)
     counterexamples: list[CounterexampleRecord] = Field(default_factory=list)
+    rendering_regressions: list[RenderingRegressionRecord] = Field(default_factory=list)
     techniques: list[TechniqueRecord] = Field(default_factory=list)
 
     def validate_referential_and_epistemic_integrity(self) -> None:
@@ -407,6 +567,9 @@ class KnowledgeBundle(StrictModel):
         claims_by_id = self._unique_map(self.claims, "claim_id", "claims")
         counterexamples_by_id = self._unique_map(
             self.counterexamples, "counterexample_id", "counterexamples"
+        )
+        _ = self._unique_map(
+            self.rendering_regressions, "regression_id", "rendering_regressions"
         )
         techniques_by_id = self._unique_map(self.techniques, "technique_id", "techniques")
 
@@ -437,6 +600,11 @@ class KnowledgeBundle(StrictModel):
                 )
 
         for src in self.sources:
+            if src.derived_from_source_id is not None and src.derived_from_source_id not in sources_by_id:
+                raise SchemaValidationError(
+                    f"Source {src.source_id!r} derives from unknown source "
+                    f"{src.derived_from_source_id!r}."
+                )
             if src.source_type == "posthumous_memoir_or_notes":
                 if src.source_reliability == "high":
                     raise EvidenceVerificationError(
@@ -459,6 +627,27 @@ class KnowledgeBundle(StrictModel):
                     f"Claim {claim.claim_id!r} references unknown source_id {claim.source_id!r}."
                 )
             claim_src = sources_by_id[claim.source_id]
+            if claim.cited_via_source_id is not None:
+                via_src = sources_by_id.get(claim.cited_via_source_id)
+                if via_src is None:
+                    raise SchemaValidationError(
+                        f"Claim {claim.claim_id!r} cites unknown cited_via_source_id "
+                        f"{claim.cited_via_source_id!r}."
+                    )
+                if (
+                    via_src.source_type == "posthumous_memoir_or_notes"
+                    and claim.claim_certainty == "established"
+                ):
+                    raise EvidenceVerificationError(
+                        f"Claim {claim.claim_id!r} is cited via posthumous mediated source "
+                        f"{via_src.source_id!r} and cannot have claim_certainty='established'."
+                    )
+            if claim.review is not None and claim.review.russian_source_id is not None:
+                if claim.review.russian_source_id not in sources_by_id:
+                    raise SchemaValidationError(
+                        f"Claim {claim.claim_id!r} review references unknown russian_source_id "
+                        f"{claim.review.russian_source_id!r}."
+                    )
             if (
                 claim_src.source_type == "posthumous_memoir_or_notes"
                 and claim.claim_certainty == "established"
@@ -493,6 +682,20 @@ class KnowledgeBundle(StrictModel):
             if cx.source_id not in sources_by_id:
                 raise SchemaValidationError(
                     f"Counterexample {cx.counterexample_id!r} references unknown source_id {cx.source_id!r}."
+                )
+
+        for reg in self.rendering_regressions:
+            if reg.work_id not in works_by_id:
+                raise SchemaValidationError(
+                    f"RenderingRegression {reg.regression_id!r} references unknown work_id {reg.work_id!r}."
+                )
+            if reg.edition_id not in editions_by_id:
+                raise SchemaValidationError(
+                    f"RenderingRegression {reg.regression_id!r} references unknown edition_id {reg.edition_id!r}."
+                )
+            if reg.score_location_id not in locations_by_id:
+                raise SchemaValidationError(
+                    f"RenderingRegression {reg.regression_id!r} references unknown score_location_id {reg.score_location_id!r}."
                 )
 
         for tech in self.techniques:
@@ -536,12 +739,15 @@ class KnowledgeBundle(StrictModel):
                         for c in lit_claims
                         if c.claim_certainty in ("established", "probable")
                         and sources_by_id[c.source_id].source_reliability in ("high", "medium")
+                        and sources_by_id[c.source_id].access_status
+                        not in ("metadata_only", "restricted_archive", "not_acquired")
+                        and (c.review is None or c.review.interpretation_validity == "supported")
                     ]
                     if not strong_lit:
                         raise UnverifiedClaimPromotionError(
                             f"Technique {tech.technique_id!r} cannot set literature_verification='verified' "
-                            "without at least one supporting claim of certainty established/probable "
-                            "from a source with high/medium reliability."
+                            "without at least one acquired supporting claim of certainty established/probable "
+                            "and supported interpretation_validity from a high/medium reliability source."
                         )
 
             score_state = tech.coverage.score_verification

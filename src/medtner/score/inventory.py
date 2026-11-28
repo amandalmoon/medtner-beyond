@@ -921,6 +921,17 @@ def verify_ottava_four_way_collation(
 
     return {
         "passed": passed,
+        "symbolic_score_accuracy_status": "verified_exact" if total_mismatches == 0 else "mismatch",
+        "acoustic_render_timing_status": (
+            "renderer_onset_drift_logged"
+            if any(x["musescore_xml_grace_before_tuplet_midi_quirk"] for x in all_notehead_audits)
+            else "verified_exact"
+        ),
+        "linked_rendering_regression_id": (
+            "REG_AUDIO_TIMING_MS4_GRACE_BEFORE_TUPLET_OP26N01_MC37"
+            if any(x["musescore_xml_grace_before_tuplet_midi_quirk"] for x in all_notehead_audits)
+            else None
+        ),
         "canonical_ottava_span_count": len(mov.ottava_spans),
         "total_ottava_noteheads_verified": len(all_notehead_audits),
         "notehead_mismatch_count": total_mismatches,

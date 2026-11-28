@@ -53,7 +53,12 @@ DDL_STATEMENTS: tuple[str, ...] = (
         redistribution_allowed TEXT NOT NULL,
         sha256 TEXT,
         local_relpath TEXT,
-        retrieved_at TEXT
+        retrieved_at TEXT,
+        material_form TEXT,
+        derived_from_source_id TEXT REFERENCES sources(source_id) ON DELETE RESTRICT,
+        original_artifact_sha256 TEXT,
+        access_status TEXT NOT NULL,
+        rights_note TEXT NOT NULL
     );
     """,
     """
@@ -112,6 +117,8 @@ DDL_STATEMENTS: tuple[str, ...] = (
         applicability_scope_json TEXT NOT NULL,
         score_location_ids_json TEXT NOT NULL,
         notes TEXT NOT NULL,
+        cited_via_source_id TEXT REFERENCES sources(source_id) ON DELETE RESTRICT,
+        review_json TEXT,
         CHECK(NOT (evidence_type = 'project_hypothesis' AND claim_certainty IN ('established', 'probable')))
     );
     """,
@@ -122,6 +129,9 @@ DDL_STATEMENTS: tuple[str, ...] = (
         category TEXT NOT NULL,
         definition TEXT NOT NULL CHECK(length(trim(definition)) > 0),
         is_engineering_construct INTEGER NOT NULL CHECK(is_engineering_construct IN (0, 1)),
+        ontology_status TEXT NOT NULL,
+        candidate_subtechniques_json TEXT NOT NULL,
+        rule_translation_status TEXT NOT NULL,
         applicability_scope_json TEXT NOT NULL,
         preconditions_json TEXT NOT NULL,
         possible_functions_json TEXT NOT NULL,
@@ -156,6 +166,21 @@ DDL_STATEMENTS: tuple[str, ...] = (
         source_locator TEXT NOT NULL CHECK(length(trim(source_locator)) > 0),
         description TEXT NOT NULL,
         rule_qualification TEXT NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE rendering_regressions (
+        regression_id TEXT PRIMARY KEY,
+        work_id TEXT NOT NULL REFERENCES works(work_id) ON DELETE RESTRICT,
+        edition_id TEXT NOT NULL REFERENCES editions(edition_id) ON DELETE RESTRICT,
+        score_location_id TEXT NOT NULL REFERENCES score_locations(location_id) ON DELETE RESTRICT,
+        symbolic_accuracy_status TEXT NOT NULL,
+        acoustic_render_timing_status TEXT NOT NULL,
+        renderer_tool TEXT NOT NULL,
+        observed_onset_drift_qn TEXT NOT NULL,
+        target_evaluation_tickets_json TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        mitigation_policy TEXT NOT NULL
     );
     """,
     """
@@ -254,15 +279,22 @@ def rebuild_sqlite_index(
                         ),
                     )
 
-                for s in bundle.sources:
+                # Insert parent sources before derived sources so self-referential FK passes
+                ordered_sources = sorted(
+                    bundle.sources,
+                    key=lambda item: (1 if item.derived_from_source_id else 0, item.source_id),
+                )
+                for s in ordered_sources:
                     conn.execute(
                         """
                         INSERT INTO sources (
                             source_id, title, authors_json, year, source_type,
                             source_reliability, reliability_rationale, url_or_archive,
                             copyright_jurisdiction, license, redistribution_allowed,
-                            sha256, local_relpath, retrieved_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                            sha256, local_relpath, retrieved_at,
+                            material_form, derived_from_source_id, original_artifact_sha256,
+                            access_status, rights_note
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                         """,
                         (
                             s.source_id,
@@ -279,6 +311,11 @@ def rebuild_sqlite_index(
                             s.sha256,
                             s.local_relpath,
                             s.retrieved_at,
+                            s.material_form,
+                            s.derived_from_source_id,
+                            s.original_artifact_sha256,
+                            s.access_status,
+                            s.rights_note,
                         ),
                     )
 
@@ -343,8 +380,8 @@ def rebuild_sqlite_index(
                         INSERT INTO evidence (
                             claim_id, source_id, source_locator, statement,
                             evidence_type, claim_certainty, applicability_scope_json,
-                            score_location_ids_json, notes
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+                            score_location_ids_json, notes, cited_via_source_id, review_json
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                         """,
                         (
                             cl.claim_id,
@@ -356,6 +393,8 @@ def rebuild_sqlite_index(
                             _json_str(cl.applicability_scope.model_dump(mode="json")),
                             _json_str(cl.score_location_ids),
                             cl.notes,
+                            cl.cited_via_source_id,
+                            _json_str(cl.review.model_dump(mode="json")) if cl.review else None,
                         ),
                     )
 
@@ -365,13 +404,15 @@ def rebuild_sqlite_index(
                         """
                         INSERT INTO techniques (
                             technique_id, name, category, definition,
-                            is_engineering_construct, applicability_scope_json,
+                            is_engineering_construct, ontology_status,
+                            candidate_subtechniques_json, rule_translation_status,
+                            applicability_scope_json,
                             preconditions_json, possible_functions_json, avoid_when_json,
                             cov_source_accessibility, cov_literature_verification,
                             cov_score_verification, cov_code_implementation,
                             cov_regression_verification,
                             detector_modules_json, generator_modules_json, test_paths_json
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                         """,
                         (
                             t.technique_id,
@@ -379,6 +420,9 @@ def rebuild_sqlite_index(
                             t.category,
                             t.definition,
                             1 if t.is_engineering_construct else 0,
+                            t.ontology_status,
+                            _json_str(t.candidate_subtechniques),
+                            t.rule_translation_status,
                             _json_str(t.applicability_scope.model_dump(mode="json")),
                             _json_str(t.preconditions),
                             _json_str(t.possible_functions),
@@ -425,6 +469,31 @@ def rebuild_sqlite_index(
                         ),
                     )
 
+                for reg in bundle.rendering_regressions:
+                    conn.execute(
+                        """
+                        INSERT INTO rendering_regressions (
+                            regression_id, work_id, edition_id, score_location_id,
+                            symbolic_accuracy_status, acoustic_render_timing_status,
+                            renderer_tool, observed_onset_drift_qn,
+                            target_evaluation_tickets_json, summary, mitigation_policy
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                        """,
+                        (
+                            reg.regression_id,
+                            reg.work_id,
+                            reg.edition_id,
+                            reg.score_location_id,
+                            reg.symbolic_accuracy_status,
+                            reg.acoustic_render_timing_status,
+                            reg.renderer_tool,
+                            reg.observed_onset_drift_qn,
+                            _json_str(reg.target_evaluation_tickets),
+                            reg.summary,
+                            reg.mitigation_policy,
+                        ),
+                    )
+
                 for ann in _load_optional_json_records(annotations_dir):
                     ann_id = ann.get("annotation_id") or ann.get("benchmark_id")
                     if not ann_id:
@@ -441,10 +510,10 @@ def rebuild_sqlite_index(
                             ann["work_id"],
                             ann["edition_id"],
                             ann["score_version_id"],
-                            ann.get("layer", "motif_benchmark"),
+                            ann.get("layer") or "motif_benchmark",
                             _json_str(ann.get("payload", ann)),
-                            ann.get("schema_version", "1.0.0"),
-                            ann.get("created_at", "2026-11-28T00:00:00Z"),
+                            ann.get("schema_version") or "1.0.0",
+                            ann.get("created_at") or "2026-11-28T00:00:00Z",
                         ),
                     )
 

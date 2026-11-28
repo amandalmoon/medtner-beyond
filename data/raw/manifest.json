@@ -8,6 +8,13 @@
       "source_id": "SRC_DCML_TALES_V2_3_OP26N01"
     },
     {
+      "ingested_at_utc": "2026-11-27T16:45:28.291813+00:00",
+      "relpath": "literature/karpeyev_2014_appendix2_iles_notes_text.txt",
+      "sha256": "a30fa49316bbb378e1532a2a7541f5486367c1bf33fe034c79949da6ea2c6cef",
+      "size_bytes": 380823,
+      "source_id": "SRC_KARPEYEV_2014_APPENDIX2_ILES_NOTES_TEXT"
+    },
+    {
       "ingested_at_utc": "2026-11-27T16:02:43.437882+00:00",
       "relpath": "literature/karpeyev_2014_eimc_dc_record.txt",
       "sha256": "c5583284bd72c0359688d12cfaa9779e3e4acf8bf9f50076e5a2c737a7c2fe28",
@@ -15,11 +22,39 @@
       "source_id": "SRC_KARPEYEV_2014_EIMC_THESIS"
     },
     {
+      "ingested_at_utc": "2026-11-27T16:45:27.801215+00:00",
+      "relpath": "literature/karpeyev_2014_thesis_text.txt",
+      "sha256": "2cacc28aaf54ffa31337248f7b5a75fd57cc2687bfcbfad23015851e94c1f86f",
+      "size_bytes": 325978,
+      "source_id": "SRC_KARPEYEV_2014_THESIS_TEXT"
+    },
+    {
       "ingested_at_utc": "2026-11-27T16:02:19.490408+00:00",
       "relpath": "literature/medtner_muse_and_fashion_1951_swan.txt",
       "sha256": "bfd73adcf2035cfa4bb72b431a3b0a617291cd07af9070d4c909cf9e4cbd235e",
       "size_bytes": 289913,
       "source_id": "SRC_MEDTNER_MUSE_FASHION_1951_SWAN"
+    },
+    {
+      "ingested_at_utc": "2026-11-27T16:45:26.913612+00:00",
+      "relpath": "literature/muse_1951_print_scan_medtner_org_uk.pdf",
+      "sha256": "cba28be20e8101769d20eb84d52b089876e51a2a88c2bad75bb89e773e1ea5fe",
+      "size_bytes": 4337878,
+      "source_id": "SRC_MUSE_1951_PRINT_SCAN_MEDTNER_ORG_UK"
+    },
+    {
+      "ingested_at_utc": "2026-11-27T16:45:27.338452+00:00",
+      "relpath": "literature/muse_1951_print_scan_ocr_pages.txt",
+      "sha256": "2d71349c1bfad79d0b2dd52de720ee511db7034850a27de66578959f2f2bad92",
+      "size_bytes": 288758,
+      "source_id": "SRC_MUSE_1951_PRINT_SCAN_OCR_PAGES"
+    },
+    {
+      "ingested_at_utc": "2026-11-27T16:45:28.803215+00:00",
+      "relpath": "literature/muza_i_moda_ru_text.txt",
+      "sha256": "240ec28783d6fd0b328805204fb8eaab783ddf961504265f4e661e69d9394ed1",
+      "size_bytes": 533641,
+      "source_id": "SRC_MEDTNER_MUZA_I_MODA_RU_TEXT"
     }
   ],
   "schema_version": "1.0.0"

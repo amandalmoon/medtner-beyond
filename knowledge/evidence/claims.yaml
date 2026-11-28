@@ -1,11 +1,13 @@
 # Canonical Evidence Claims (SSOT)
-# Separates evidence_type, claim_certainty, source_id (with independent source_reliability), and applicability_scope.
-# Claims backed by local SHA-256-verified text sources include exact line ranges (lines L<a>-L<b>) and a literal verbatim_excerpt verified programmatically by medtner.evidence.verifier.
+# Every claim strictly separates:
+#   1. Exact string match verification (`verbatim_excerpt:` + `lines L<a>-L<b>` + `review.quote_check` + `print_scan_pages` + Russian term verification)
+#   2. Musicological interpretive validity (`review.interpretation_validity`, `original_context`, `quote_to_claim_link`, `scope_limits`, `counter_or_qualifying_considerations`, `interpretive_uncertainty`)
+#   3. Authorial prose vs. translator footnotes ([A.J.S.] excluded) vs. pupil lesson notes (Iles EIMC) vs. posthumously edited notebooks (Daily Work 1963).
 
 claims:
   - claim_id: CLM_MUSE_CENTER_GRAVITATION_001
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Introductory Part: Center and Encirclement, pp. 18-19 (lines L646-L653)"
+    source_locator: "Introductory Part: Center and Encirclement, 1951 Haverford print pp. 11-12 / scan leaf 11 (lines L646-L653)"
     statement: >-
       Medtner frames the fundamental senses of musical language as correlative pairs (unity/plurality,
       homogeneity/diversity, contemplation/action, intuition/development, simplicity/complexity,
@@ -17,13 +19,39 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["foundational_aesthetic_law_of_center_and_gravitation"]
+    review:
+      quote_check: print_scan_ocr_layer_corroborated
+      print_scan_pages: ["leaf 11 (printed pp. 12-13)"]
+      interpretation_validity: supported
+      original_context: >-
+        Follows Medtner's opening two-column table 'CENTER vs. ENCIRCLEMENT (gravitation)' in Part I
+        Introduction, prior to Chapter One's technical harmonic definitions; free of [A.J.S.] notes.
+      quote_to_claim_link: >-
+        Directly states that musical senses form correlative pairs with preeminence of the center
+        and common gravitation of encircling terms toward that center.
+      scope_limits: >-
+        Philosophical meta-principle written retrospectively in 1935; defines aesthetic orientation
+        rather than specifying measure-level voice-leading algorithms.
+      counter_or_qualifying_considerations: >-
+        Prolonged developmental turbulence in late works (e.g. Sonata Minacciosa Op. 53 No. 2) delays
+        audible repose over long spans without abandoning eventual tonal center.
+      interpretive_uncertainty: >-
+        Low on authorial intent; high latitude on how 'gravitation' maps onto quantitative tension curves.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "окружение"
+          en_rendering: "encirclement"
+          note: "Paired with центр (center) in the opening schema."
+        - ru: "тяготение"
+          en_rendering: "gravitation"
+          note: "Russian musical-theoretical term for tonal/modal attraction."
     notes: |-
       verbatim_excerpt: What we must acknowledge to be the fundamental senses of music are correlative conceptions, that stand in unbroken relationship to each other. In this relationship we can observe the preeminence of one of the two conceptions, and the gravitation towards it of the other. Besides this, all analogues (pairs) are united in a common gravitation towards the centre.
-      context_note: Establishes the architectural polarity between tonic/consonance/repose/simplicity (center) and dominant/dissonance/motion/complexity (encirclement).
 
   - claim_id: CLM_MUSE_UNITY_HOMOGENEITY_DIVERSITY_002
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Introductory Part: Unity, Homogeneity, and Diversity, pp. 19-21 (lines L687-L725)"
+    source_locator: "Introductory Part: Unity, Homogeneity, and Diversity, 1951 Haverford print pp. 13-14 / scan leaves 11-12 (lines L687-L725)"
     statement: >-
       Artistic homogeneity among contrasting musical images is determined not by outward surface
       similarity (which risks monotony) but by intrinsic kinship toward a shared center, opposing
@@ -34,13 +62,39 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["thematic_and_formal_kinship_selection"]
+    review:
+      quote_check: print_scan_ocr_layer_corroborated
+      print_scan_pages: ["leaf 11 (printed p. 13)", "leaf 12 (printed p. 14)"]
+      interpretation_validity: supported
+      original_context: >-
+        Section 'UNITY, HOMOGENEITY, and DIVERSITY' explaining how an artist selects contrasting
+        images (analogous to light and shadow) into one coherent whole; purely Medtner's text.
+      quote_to_claim_link: >-
+        Explicitly contrasts 'intrinsic kinship' with 'outward similarity' and pairs lines L720-L722
+        ('oppose UNITY to MONOTONY and DIVERSITY to HETEROGENEITY').
+      scope_limits: >-
+        Establishes an aesthetic criterion against mechanical repetition and incoherent collage, not
+        an interval-similarity threshold.
+      counter_or_qualifying_considerations: >-
+        Ostinato or bell-tolling pieces (e.g. Op. 20 No. 2 'Campanella') deliberately employ surface
+        pitch repetition while varying harmonic/textural encirclement.
+      interpretive_uncertainty: >-
+        Operationalizing 'intrinsic kinship' in symbolic evaluation requires empirical score testing.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "однообразие"
+          en_rendering: "monotony"
+          note: "Opposed to единство (unity)."
+        - ru: "разнородность"
+          en_rendering: "heterogeneity"
+          note: "Opposed to coordinated разнообразие (diversity)."
     notes: |-
       verbatim_excerpt: The homogeneity of these images is determined by the artist not according to an outward similarity, but according to their intrinsic kinship. In themselves they are DIFFERENT.
-      context_note: Directly prohibits equating motivic/thematic unity with literal surface repetition or monotony (lines L706-L708, L720-L722).
 
   - claim_id: CLM_MUSE_SIMPLICITY_COMPLEXITY_COORDINATION_003
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Introductory Part: Contemplation and Action / Balance of Simplicity and Complexity, pp. 21-23 (lines L757-L804)"
+    source_locator: "Introductory Part: Contemplation and Action / Balance of Simplicity and Complexity, 1951 Haverford print pp. 14-16 / scan leaves 12-13 (lines L757-L804)"
     statement: >-
       Simplicity and complexity correspond to consonance and dissonance: Medtner affirms both
       complexity that resolves into simplicity and simplicity containing potential complexity, while
@@ -52,13 +106,39 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["coordination_of_polyphony_harmony_and_form"]
+    review:
+      quote_check: print_scan_image_checked
+      print_scan_pages: ["leaf 12 (printed pp. 14-15)", "leaf 13 (printed p. 16)"]
+      interpretation_validity: supported
+      original_context: >-
+        Bridge between 'CONTEMPLATION and ACTION' and 'THE BALANCE of SIMPLICITY and COMPLEXITY'
+        (print pp. 14-16, visually verified on scan leaf 13 for lines L795-L804).
+      quote_to_claim_link: >-
+        Directly equates legitimate artistic simplicity with 'simplicity that contains in itself
+        potential complexity' and coordination toward unity.
+      scope_limits: >-
+        Philosophical dialectic of artistic density; does not define computational G(m) weights,
+        which remain a project engineering construct.
+      counter_or_qualifying_considerations: >-
+        Simple hymn-like miniatures (e.g. Op. 54 No. 4 'Hymne') use restrained surface texture while
+        preserving subtle voice-leading coordination.
+      interpretive_uncertainty: >-
+        Minimal on textual meaning; engineering mapping onto motivic evaluation requires calibration.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "созерцание"
+          en_rendering: "contemplation"
+          note: "Paired with действие (action)."
+        - ru: "согласование"
+          en_rendering: "coordination"
+          note: "Medtner's core term for contrapuntal/harmonic/formal integration."
     notes: |-
       verbatim_excerpt: Complexity that is resolved into simplicity, as also simplicity that contains in itself potential complexity, is good. What is bad, is a self-sufficient complexity that does not gravitate towards simplicity
-      context_note: Followed at lines L802-L803 by "Simplicity plus simplicity is equal to emptiness. Complexity plus complexity to chaos."
 
   - claim_id: CLM_MUSE_MELODY_OF_FORM_AND_GENRE_BREVITY_004
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Introductory Part: Balance of Simplicity and Complexity, pp. 24-25 (lines L831-L845)"
+    source_locator: "Introductory Part: Balance of Simplicity and Complexity, 1951 Haverford print pp. 16-17 / scan leaf 13 (lines L831-L845)"
     statement: >-
       Genre structure governs melodic proportion and breathing: simple song and dance forms allow
       extended melodic continuity, whereas the complex continuity of sonata form requires greater
@@ -70,13 +150,40 @@ claims:
       genres: ["sonata", "skazka_fairy_tale", "song_or_dance_miniature"]
       periods: ["early", "middle", "late"]
       conditions: ["genre_dependent_melodic_brevity_and_structural_breathing"]
+    review:
+      quote_check: print_scan_image_checked
+      print_scan_pages: ["leaf 13 (printed pp. 16-17)"]
+      interpretation_validity: supported
+      original_context: >-
+        Visually verified on 1951 Haverford scan leaf 13 (pp. 16-17). Note: Footnote 5 at the bottom
+        of p. 17 (lines L846-L852, signed [A.J.S.] regarding Medtner playing Beethoven's Waldstein)
+        is Alfred J. Swan's commentary and is strictly excluded from L831-L845.
+      quote_to_claim_link: >-
+        Lines L831-L837 state that sonata continuity requires greater melodic brevity than Chopin/Schubert
+        dance-song forms, and L839-L845 formulate reciprocal rests ('sighs') in 'melody of form'.
+      scope_limits: >-
+        Contrasts archetypal Beethovenian sonata vs Chopin/Schubert song-dance forms; Medtner's own
+        lyrical second themes (e.g. Sonata-Idylle Op. 56) admit cantabile breadth inside concise periods.
+      counter_or_qualifying_considerations: >-
+        Hybrid Ballade/Fantasy sonatas (Op. 22, Op. 27, Op. 60) blend song-form cantabile episodes
+        with sonata developmental economy (cf. Bitzan 2019 Ch. 2.5).
+      interpretive_uncertainty: >-
+        Exact phrase-length ratios across Medtner's genres require empirical corpus measurement in MB-030/070.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "мелодия формы"
+          en_rendering: "melody of form"
+          note: "Medtner's original Russian coinage («Мелодия формы»)."
+        - ru: "вздохов"
+          en_rendering: "sighs"
+          note: "пауз (вздохов) — structural breathing rests."
     notes: |-
       verbatim_excerpt: The form of melody requires rests (sighs) in the "melody of form". The "melody of form" requires rests in the form of melody.
-      context_note: Lines L831-L837 contrast Chopin/Schubert song-and-dance forms with Beethovenian sonata architectonics.
 
   - claim_id: CLM_MUSE_COMPLEX_RHYTHM_SIMPLE_METER_005
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Introductory Part: Balance of Simplicity and Complexity, p. 25 (lines L863-L868)"
+    source_locator: "Introductory Part: Balance of Simplicity and Complexity, 1951 Haverford print p. 17 / scan leaf 13 (lines L863-L868)"
     statement: >-
       Complex rhythmic layering (syncopation, cross-rhythm, subdivision intricacy) requires strict
       simplicity of underlying meter (division into beats), whereas asymmetrical additive meters
@@ -88,13 +195,40 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["tradeoff_between_rhythmic_complexity_and_metric_division"]
+    review:
+      quote_check: print_scan_image_checked
+      print_scan_pages: ["leaf 13 (printed p. 17)"]
+      interpretation_validity: supported
+      original_context: >-
+        Visually collated on 1951 Haverford scan leaf 13 (p. 17, third paragraph). Note minor ASCII
+        transcription punctuation quirk: printed scan reads '(7/4, 11/4 etc.)' with a period, whereas
+        the medtner.org.uk ASCII file typed '(7/4, 11/4 etc,)' with a comma — semantically identical.
+      quote_to_claim_link: >-
+        Direct one-to-one statement of the inverse balance between rhythmic complexity and metric
+        beat-division simplicity.
+      scope_limits: >-
+        Applies to simultaneous vertical/horizontal intelligibility within a passage; does not forbid
+        sectional meter shifts between contrasting themes.
+      counter_or_qualifying_considerations: >-
+        Medtner occasionally writes polymetric/hemiola overlays across barlines in 3/4 or 6/8 (e.g.
+        Op. 5, Op. 20 No. 1), precisely relying on the unchanging simple bar meter underneath.
+      interpretive_uncertainty: >-
+        Low textual ambiguity; quantitative syncopation/cross-rhythm bounds belong to MB-060.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "ритма"
+          en_rendering: "rhythm"
+          note: "Сложность ритма vs. простота метра."
+        - ru: "метра"
+          en_rendering: "metre"
+          note: "деления на доли (division into beats)."
     notes: |-
       verbatim_excerpt: A complexity of RHYTHM invariably demands the strictest simplicity of METRE (division into beats), whereas a complex division into beats (7/4, 11/4 etc,) becomes intelligible only through a comparatively simple rhythm, enclosed within each bar.
-      context_note: Explicit compositional constraint against simultaneously destabilizing bar-level meter and intra-bar rhythmic polyphony.
 
   - claim_id: CLM_MUSE_DIATONIC_MODE_CHROMATIC_ENCIRCLEMENT_006
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter One: Fundamental Senses of the Musical Language (3-4), pp. 31-32 (lines L1112-L1131)"
+    source_locator: "Chapter One: Fundamental Senses (3-4), 1951 Haverford print pp. 23-24 / scan leaves 16-17 (lines L1112-L1131)"
     statement: >-
       Diatonic mode (including Ionian/Aeolian and modal inflections sharing the diatonic foundation)
       gravitates toward a single tonic, and chromaticism is justified strictly as an encirclement
@@ -105,13 +239,41 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["modal_diatonic_anchor_for_chromatic_inflection"]
+    review:
+      quote_check: print_scan_ocr_layer_corroborated
+      print_scan_pages: ["leaf 16 (printed pp. 22-23)", "leaf 17 (printed pp. 24-25)"]
+      interpretation_validity: supported
+      original_context: >-
+        Chapter One items 3) Mode and 4) Chromaticism. Confirmed in Russian original (1935/1978) that
+        footnote *7 (lines L1094-L1102, 'In using the word "mode" I mean principally our diatonic
+        scale... gives us complete freedom both of returning to the old modes and of forming new
+        modes') is Medtner's own Russian footnote («Под словом лад я разумею...»), NOT Swan's.
+      quote_to_claim_link: >-
+        Directly defines chromaticism as encirclement of the diatonic mode and warns against
+        mode-detached chromaticism ('swamp').
+      scope_limits: >-
+        Permits rich modal mixture (Phrygian, Dorian, altered scales) and dense chromaticism provided
+        diatonic scale-degree resolution remains audible.
+      counter_or_qualifying_considerations: >-
+        Extended chromatic developmental sequences (e.g. Op. 25 No. 2 'Night Wind') suspend clear
+        diatonic confirmation across many bars before cadential modal lock-in.
+      interpretive_uncertainty: >-
+        Determining maximum span of chromatic suspension before modal loss requires MB-040 corpus data.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "лад"
+          en_rendering: "mode"
+          note: "Medtner's foundational horizontal seven-note tuning."
+        - ru: "хроматизм"
+          en_rendering: "chromaticism"
+          note: "Justified as окружение лада (encirclement of the mode)."
     notes: |-
       verbatim_excerpt: Chromaticism, as an encirclement of the diatonic mode, is also one of the fundamental senses of the musical language. But a chromaticism that has detached itself from the mode, turns into a swamp that cannot serve as a foundation for any musical construction.
-      context_note: Footnote *7 (lines L1094-L1102, Medtner's own note) explicitly permits returning to old church modes or forming new modal inflections provided the common diatonic foundation is preserved.
 
   - claim_id: CLM_MUSE_TONIC_DOMINANT_MODULATION_RETURN_007
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter One: Fundamental Senses of the Musical Language (6-7), pp. 34-36 (lines L1208-L1251)"
+    source_locator: "Chapter One: Fundamental Senses (6-7), 1951 Haverford print pp. 25-27 / scan leaves 18-19 (lines L1208-L1251)"
     statement: >-
       Tonic-dominant polarity and cadential hierarchy form the vaults of musical architectonics from
       short periods to sonatas and symphonies; purposeful structural modulation functions as
@@ -123,13 +285,40 @@ claims:
       genres: ["all_tonal_genres", "sonata", "concerto"]
       periods: ["early", "middle", "late"]
       conditions: ["structural_departure_return_vs_passing_color_modulation"]
+    review:
+      quote_check: print_scan_image_checked
+      print_scan_pages: ["leaf 18 (printed p. 26)", "leaf 19 (printed p. 27)"]
+      interpretation_validity: supported
+      original_context: >-
+        Chapter One items 6) Tonic/Dominant and 7) Modulation (print pp. 25-27). Footnotes *8, *9,
+        and *10 (signed [A.J.S.] on historical 14th-c. cadences and Greek 'enharmonic') are Swan's
+        editorial notes and are strictly excluded from Medtner's statement.
+      quote_to_claim_link: >-
+        Directly states tonic-dominant/cadence architectonics (L1208-L1212) and distinguishes
+        purposeful departure-and-return modulation from passing coloristic modulation (L1232-L1251).
+      scope_limits: >-
+        Does not restrict secondary key choices strictly to fifth-relations: Medtner explicitly credits
+        chromaticism and enharmonism for 'an endless variety of other forms' of modulation (L1217-L1221).
+      counter_or_qualifying_considerations: >-
+        Medtner frequently employs third-related and tritone/enharmonic regional axes in sonatas
+        (documented in Bitzan 2019 Ch. 2.1) while returning ultimately to the home tonic.
+      interpretive_uncertainty: >-
+        Boundary between 'passing modulation' and 'regional key area' in late works requires MB-040 analysis.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "уход и возвращение"
+          en_rendering: "departure and return"
+          note: "Главная целевая функция модуляции (principal purposeful function of modulation)."
+        - ru: "архитектоники"
+          en_rendering: "architectonics"
+          note: "своды музыкальной архитектоники (vaults of musical architectonics)."
     notes: |-
       verbatim_excerpt: The interrelation of tonic and dominant and the interrelation of cadences are, as it were, the vaults of musical architectonics, both within the limits of the shortest period, as in the long expanses of sonata and symphonic form.
-      context_note: Lines L1232-L1251 distinguish purposeful modulation ("departure and return") from passing modulation ("a harmonic colouring of melody").
 
   - claim_id: CLM_MUSE_PROTOTYPE_CHORDS_VS_ACCIDENTAL_FORMATIONS_008
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter One: Fundamental Senses of the Musical Language (8-9), pp. 36-41 (lines L1263-L1453)"
+    source_locator: "Chapter One: Fundamental Senses (8-9), 1951 Haverford print pp. 27-31 / scan leaves 19-20 (lines L1263-L1453)"
     statement: >-
       Medtner restricts fundamental chord prototypes to consonant triads and invertible dissonant
       four-note seventh and five-note ninth chords, classifying eleventh/thirteenth stacks as well as
@@ -141,13 +330,45 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["harmonic_grammar_and_non_chordal_prolongation"]
+    review:
+      quote_check: print_scan_image_checked
+      print_scan_pages: ["leaf 19 (printed pp. 28-29)", "leaf 20 (printed pp. 30-31)"]
+      interpretation_validity: supported
+      original_context: >-
+        Visually verified on 1951 Haverford print-scan leaf 20 (printed p. 31, item 9): printed scan
+        shows 'pedal- / points' hyphenated across lines, matching L1425-L1426 in the ASCII transcription
+        (whereas archive.org's modern re-typeset collapsed it to 'pedalpoints'). Zero [A.J.S.] notes.
+      quote_to_claim_link: >-
+        Explicitly enumerates triads, 7ths, and 9ths as sole chord prototypes (L1263-L1291, rejecting
+        11ths/13ths as prototypes at L1306-L1364) and defines pedal-points/suspensions/passing tones
+        as resolving 'accidental harmonic formations' (L1424-L1436).
+      scope_limits: >-
+        Permits 'an endless variety and tension of dissonances' (L1432-L1433) so long as they behave
+        as linear/pedal formations resolving into triads, 7ths, or 9ths.
+      counter_or_qualifying_considerations: >-
+        Dominant-11th/13th-like verticalities over tonic or dominant pedals occur often on Medtner's
+        surface, but function analytically as appoggiaturas/suspensions over a bass pedal rather than
+        invertible root-position chords.
+      interpretive_uncertainty: >-
+        Low theoretical ambiguity; harmonic parser in MB-040 must separate pedal/non-chord layers from chord roots.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "прототипы"
+          en_rendering: "prototypes"
+          note: "прототипы аккордов (triads, seventh chords, ninth chords)."
+        - ru: "случайные гармонические образования"
+          en_rendering: "accidental harmonic formations"
+          note: "Melodic non-chordal verticalities surrounding prototype chords."
+        - ru: "органный пункт"
+          en_rendering: "pedal-points"
+          note: "Russian original singular «органный пункт» rendered 'pedal-points' by Swan."
     notes: |-
       verbatim_excerpt: Accidental harmonic formations (suspensions, anticipations, pedal-points, passing, auxiliary and sustained notes) do not in themselves create the image of a chord, but, in gravitating towards it, nevertheless form into a chord.
-      context_note: Explains how intense surface dissonance in Medtner arises through melodic ornamentation and pedal-point prolongation around triads, 7ths, and 9ths rather than autonomous cluster harmony.
 
   - claim_id: CLM_MUSE_VOICE_LEADING_COMMON_TONES_UNSYNC_BREATH_009
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter One: Voice-Leading, pp. 45-47 (lines L1591-L1652)"
+    source_locator: "Chapter One: Voice-Leading, 1951 Haverford print pp. 35-36 / scan leaves 22-23 (lines L1591-L1652)"
     statement: >-
       Organic voice-leading fuses chords through common-tone retention and contrary motion into
       nearest harmonic tones (avoiding mechanical parallel triad planing), and explains chains of
@@ -159,30 +380,81 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["polyphonic_voice_leading_and_staggered_dissonance_resolution"]
+    review:
+      quote_check: print_scan_image_checked
+      print_scan_pages: ["leaf 22 (printed pp. 34-35)", "leaf 23 (printed p. 36)"]
+      interpretation_validity: supported
+      original_context: >-
+        Visually verified on 1951 Haverford print-scan leaf 23 (printed p. 36). Preceding footnotes
+        11 ('part-writing') and 12 (Russian folk heterophony octaves) signed [A.J.S.] on pp. 33-35
+        are excluded; Medtner himself explicitly allows acoustic octave doubling for volume and
+        figural fifths within a single 7th/9th chord at L1570-L1580.
+      quote_to_claim_link: >-
+        Directly states common-tone/contrary-motion merger (L1623-L1629) and staggered dissonance
+        chains as non-simultaneous gravitation / unsynchronized breathing (L1641-L1652).
+      scope_limits: >-
+        Prohibits inert parallel 5ths/8ves between distinct harmonic triads, while explicitly allowing
+        pianistic octave doublings and intra-chordal fifth figurations.
+      counter_or_qualifying_considerations: >-
+        Bell-like or archaic modal passages in Skazki occasionally use open-fifth sonorities or
+        expressive voice leaps ('a search of this course', L1629-L1633).
+      interpretive_uncertainty: >-
+        Distinguishing acoustic doubling octaves from structural voice-leading octaves requires texture-aware rules in MB-050.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "голосоведение"
+          en_rendering: "voice-leading"
+          note: "Horizontal coordination of chords."
+        - ru: "дыханием"
+          en_rendering: "breathing"
+          note: "вдыханием и выдыханием (inhaling and exhaling) in staggered voice resolution."
     notes: |-
       verbatim_excerpt: From the point of view of voice leading, chains of dissonant chords or intervals should be viewed as merely the result of a non-simultaneous gravitation of all voices to the consonance
-      context_note: Lines L1647-L1652 characterize staggered resolution as "unsynchronized breathing - inhaling and exhaling" postponing the general goal.
 
   - claim_id: CLM_MUSE_CADENCE_BREATHING_INTERRUPTED_PERSPECTIVE_010
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter One: The Cadence, pp. 47-48 (lines L1655-L1690)"
+    source_locator: "Chapter One: The Cadence, 1951 Haverford print pp. 36-37 / scan leaf 23 (lines L1655-L1690)"
     statement: >-
       Cadences regulate the living breathing of musical thought rather than acting as mechanical
-      joints, and false or interrupted cadences preserve articulateness while effacing formal
-      boundaries and postponing completion to open wider structural perspective.
+      joints, and false or interrupted cadences preserve articulateness and breathing while effacing
+      formal boundaries and postponing completion to open wider structural perspective.
     evidence_type: author_statement
     claim_certainty: established
     applicability_scope:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["phrase_articulation_and_deceptive_or_evaded_cadence_expansion"]
+    review:
+      quote_check: print_scan_image_checked
+      print_scan_pages: ["leaf 23 (printed p. 37)"]
+      interpretation_validity: supported
+      original_context: >-
+        Visually verified word-for-word on 1951 Haverford print-scan leaf 23 (right-hand page, printed
+        p. 37, section 'THE CADENCE'). Pure authorial text with zero [A.J.S.] annotations.
+      quote_to_claim_link: >-
+        Verbatim statement of cadential breathing and the boundary-effacing, perspective-widening
+        function of false/interrupted cadences.
+      scope_limits: >-
+        Covers functional cadential articulation and deceptive/evaded deferral; specific contrapuntal
+        elision types in Medtner's scores await MB-040/070 corpus verification.
+      counter_or_qualifying_considerations: >-
+        Apotheosis codas and hymn-like finales often use emphatic, un-evaded authentic cadential
+        affirmation once long-range deferral has run its course.
+      interpretive_uncertainty: >-
+        Very low on theoretical intent; pacing frequency of evaded vs authentic cadences is genre-dependent.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "прерванные каденции"
+          en_rendering: "interrupted cadences"
+          note: "ложные или прерванные каденции (false or interrupted cadences; spelled каденции in Russian)."
     notes: |-
       verbatim_excerpt: The various forms of cadences also include the so-called false or interrupted cadences which in fulfilling the function of articulateness and breathing, at the same time efface the boundary lines, postpone the completion of form, thereby opening up for it a still wider perspective.
-      context_note: Core philosophical grounding for cadential deferral, boundary elision, and long-span phrase perspective.
 
   - claim_id: CLM_MUSE_THEME_KERNEL_EINFALL_AND_VASSALS_011
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter Two: The Theme and its Development, pp. 56-58 (lines L1925-L2003)"
+    source_locator: "Chapter Two: The Theme and its Development, 1951 Haverford print pp. 42-45 / scan leaves 26-27 (lines L1925-L2003)"
     statement: >-
       Medtner defines the theme (received as intuitive Einfall rather than mechanical fabrication)
       as the unifying kernel of form and law of the individual work—already carrying its own rhythm,
@@ -194,13 +466,41 @@ claims:
       genres: ["all_tonal_genres", "sonata", "skazka_fairy_tale", "concerto"]
       periods: ["early", "middle", "late"]
       conditions: ["theme_as_generative_kernel_and_subsidiary_theme_hierarchy"]
+    review:
+      quote_check: print_scan_ocr_layer_corroborated
+      print_scan_pages: ["leaf 26 (printed pp. 42-43)", "leaf 27 (printed pp. 44-45)"]
+      interpretation_validity: partially_supported
+      original_context: >-
+        Opening of Chapter Two ('The theme and its development', print pp. 42-45). Note: Footnote 13
+        on Tutcheff's 'Floods of Spring' (L2029-L2033) is Swan's [A.J.S.] note outside L1925-L2003.
+      quote_to_claim_link: >-
+        Directly establishes the complete *theme* (тема) as kernel of form and progenitor of 'vassal'
+        themes, but speaks of whole themes rather than sub-thematic 3-to-6-note motivic cells; hence
+        marked partially_supported when linked to sub-thematic cell germination (technique downgraded
+        accordingly from verified to partially_supported until Bitzan 2019 & score studies are integrated).
+      scope_limits: >-
+        Addresses full thematic identity (including rhythm, harmony, cadence, perspective), not
+        isolated pitch-class set or micro-cell combinatorics.
+      counter_or_qualifying_considerations: >-
+        Medtner explicitly rejects treating introductory roars, sighs, or disconnected note-cells
+        alone as a complete theme (L2014-L2038).
+      interpretive_uncertainty: >-
+        Moderate gap between Medtner's holistic 'theme-kernel' concept and modern sub-thematic motif-cell analysis.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "Einfall"
+          en_rendering: "intuition (Einfall)"
+          note: "наитие (по-немецки Einfall) — intuitive thematic revelation."
+        - ru: "вассалов"
+          en_rendering: "vassals"
+          note: "требует себе часто в качестве вассалов иные темы."
     notes: |-
       verbatim_excerpt: The theme is the most simple and accessible part of the work, it unifies it, and holds within itself the clue to all the subsequent complexity and variety of the work. It is the law that regulates each separate work.
-      context_note: Lines L1928-L1931 and L1994-L1996 define development as "the opening up of the kernel" and secondary themes as "vassals" whose seeds appear in the principal theme's flowering.
 
   - claim_id: CLM_MUSE_THEME_IRREDUCIBLE_TO_SCHOOL_SCHEMES_012
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter Two: The Theme and its Development, pp. 59-60 (lines L2057-L2084)"
+    source_locator: "Chapter Two: The Theme and its Development, 1951 Haverford print pp. 45-46 / scan leaves 27-28 (lines L2057-L2084)"
     statement: >-
       While surrounding harmonic senses are repeatable and analyzable, the simplicity and individual
       substance of an inspired theme remain unique and cannot be exhausted by schematic school
@@ -211,13 +511,36 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["epistemic_limit_on_computational_and_schematic_motif_models"]
+    review:
+      quote_check: print_scan_ocr_layer_corroborated
+      print_scan_pages: ["leaf 28 (printed p. 46)"]
+      interpretation_validity: supported
+      original_context: >-
+        Concluding argument of 'The theme and its development' (print p. 46), immediately preceding
+        Swan's ritual-terminology footnote 14 [A.J.S.] at L2104-L2108 (excluded).
+      quote_to_claim_link: >-
+        Explicitly qualifies fugue/sonata theme classification as pedagogically conditional and unable
+        to exhaust individual thematic substance.
+      scope_limits: >-
+        Qualifies analytical and computational models of themes while explicitly affirming (L2076-L2080)
+        that surrounding harmonic senses *are* repeatable and analyzable.
+      counter_or_qualifying_considerations: >-
+        Does not prohibit analytical study of recurrence ('Without denying the use of such analysis');
+        forbids mistaking schematic metrics for sufficient thematic value.
+      interpretive_uncertainty: >-
+        Low; serves as a permanent epistemic guardrail on G(m) and automated motif detectors.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "неповторима"
+          en_rendering: "unrepeatable"
+          note: "Каждая вдохновенная тема неповторима."
     notes: |-
       verbatim_excerpt: Without denying the use of such analysis in school instruction, we must nevertheless qualify it, since by such an analysis we shall never be able to exorcise the musical substance of each given theme, its individual contents.
-      context_note: Directly qualifies automated motif lineage and engineering evaluation metrics so they are never mistaken for exhaustive accounts of thematic inspiration.
 
   - claim_id: CLM_MUSE_GENETIC_FORM_CHAIN_AND_HARMONIC_RHYTHM_013
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter Two: Form and Rhythm, pp. 64-66 (lines L2206-L2247)"
+    source_locator: "Chapter Two: Form and Rhythm, 1951 Haverford print pp. 49-50 / scan leaves 29-30 (lines L2206-L2247)"
     statement: >-
       Large-scale sonata complexity is genetically anchored through binary song form, period, phrase,
       cadence, and mode down to the tonic, and musical rhythm derives its beginning and uneven
@@ -228,13 +551,36 @@ claims:
       genres: ["sonata", "song_or_dance_miniature", "skazka_fairy_tale", "concerto"]
       periods: ["early", "middle", "late"]
       conditions: ["hierarchical_formal_genetics_and_harmonic_priority_over_bare_rhythm"]
+    review:
+      quote_check: print_scan_ocr_layer_corroborated
+      print_scan_pages: ["leaf 29 (printed p. 49)", "leaf 30 (printed p. 50)"]
+      interpretation_validity: supported
+      original_context: >-
+        Transition from section 'FORM' to section 'RHYTHM' in Chapter Two (print pp. 49-50), free of
+        translator footnotes.
+      quote_to_claim_link: >-
+        Verbatim genetic chain from sonata down to tonic (L2206-L2210) paired with L2242-L2246
+        affirming priority of harmony/cadences in initiating musical rhythm.
+      scope_limits: >-
+        Establishes bottom-up tonal/cadential grounding of form; does not specify how cyclic recall
+        operates across multi-movement sonatas or concertos.
+      counter_or_qualifying_considerations: >-
+        Dance-derived Tales and Danza movements (Op. 38, Op. 40) foreground strong rhythmic topoi,
+        yet always articulated through clear modal-cadential periodic phrasing.
+      interpretive_uncertainty: >-
+        Low on hierarchical principle; high-level sonata rotational/cyclic variants require Bitzan (2019) & score study.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "генетически"
+          en_rendering: "genetically"
+          note: "Сложность сонаты генетически связана с простотой песенной формы."
     notes: |-
       verbatim_excerpt: The complexity of the sonata is genetically tied to the simplicity of the song form; the song form is tied to the construction of a period; the period - to a phrase; the phrase to the cadence; the cadence to the construction of the mode; the mode to the tonic.
-      context_note: Lines L2242-L2246 add that in the interrelation of rhythm and harmony, harmony holds priority because cadential sense initiates musical rhythm.
 
   - claim_id: CLM_MUSE_SONORITY_AND_INSTRUMENTATION_SUBORDINATION_014
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Chapter Two: Sonority (Dynamics, colour, the quality of sound), pp. 68-70 (lines L2316-L2380)"
+    source_locator: "Chapter Two: Sonority (Dynamics, colour, the quality of sound), 1951 Haverford print pp. 52-53 / scan leaf 31 (lines L2316-L2380)"
     statement: >-
       Sonority (dynamics, timbral color, and instrumental distribution) can never serve as a theme
       or primary structural determinant; its legitimate positive role is a subsidiary service element
@@ -247,13 +593,40 @@ claims:
       periods: ["early", "middle", "late"]
       instrumentations: ["solo_piano", "chamber", "orchestra_and_concerto"]
       conditions: ["subordination_of_timbre_dynamics_and_orchestration_to_structural_senses"]
+    review:
+      quote_check: print_scan_ocr_layer_corroborated
+      print_scan_pages: ["leaf 31 (printed pp. 52-53)"]
+      interpretation_validity: supported
+      original_context: >-
+        Chapter Two section 'SONORITY' (print pp. 52-53). Brief cross-reference note 15 at L2337
+        ('See p. 7') is outside the L2353-L2360 verbatim excerpt.
+      quote_to_claim_link: >-
+        Directly subordinates sonority and instrumentation to 'service element' status ('sensible
+        distribution' and outward intensification of inner musical senses).
+      scope_limits: >-
+        States negative aesthetic boundary against color-for-color's-sake; provides zero concrete
+        orchestral doubling, register balance, or concerto dialogue rules (hence orchestration stays
+        partially_supported and concerto_dialogue stays unverified).
+      counter_or_qualifying_considerations: >-
+        Medtner himself prized refined piano tone color and una corda shadings in performance
+        (Karpeyev 2014 Chs. 3 & 6), provided they project structural voice hierarchy.
+      interpretive_uncertainty: >-
+        High gap between philosophical subordination of instrumentation and practical orchestral craft in Opp. 29/50/60.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "звучность"
+          en_rendering: "sonority"
+          note: "Динамика, колорит, качество звука."
+        - ru: "служебным"
+          en_rendering: "service element"
+          note: "отнести эту пресловутую «звучность» к элементам служебным."
     notes: |-
       verbatim_excerpt: Finally the concept of sonority in connection with the distribution of music among various instruments (instrumentation) is already very closely related to the concept of performance. Possessing a great importance, as a sphere of the performance of music, i.e. its most sensible distribution, it cannot and must not play a decisive role in the evaluation of the paths of creative thought.
-      context_note: Preceded at line L2316 by "Sonority can never become a theme."
 
   - claim_id: CLM_MUSE_COUNTERPOINT_HARMONY_RECIPROCITY_AND_FIGURATION_015
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Part II: Compromises of Style / Harmony and Counterpoint, pp. 96-99 (lines L3263-L3372)"
+    source_locator: "Part II: Compromises of Style / Harmony and Counterpoint, 1951 Haverford print pp. 74-77 / scan leaves 42-43 (lines L3263-L3372)"
     statement: >-
       Harmony and counterpoint share one vertical-horizontal law ("harmony is probed by counterpoint,
       and counterpoint by harmony"); fleeting non-chordal coincidences arising in rapid pedal-borne
@@ -267,13 +640,38 @@ claims:
       periods: ["early", "middle", "late"]
       instrumentations: ["solo_piano", "chamber", "orchestra_and_concerto"]
       conditions: ["contrapuntal_harmonic_probing_and_pedal_figuration_compromise_limits"]
+    review:
+      quote_check: print_scan_image_checked
+      print_scan_pages: ["leaf 42 (printed pp. 74-75)", "leaf 43 (printed pp. 76-77)"]
+      interpretation_validity: supported
+      original_context: >-
+        Visually verified on 1951 Haverford print-scan leaf 43 (printed p. 76). Note: Footnote 20 at
+        the bottom of p. 76 (lines L3358-L3361, signed [A.J.S.] naming Stravinsky's Piano Sonata) is
+        Alfred J. Swan's interpolation, whereas Medtner refrained from naming living contemporaries
+        (cf. Swan's Preface p. i); L3367-L3371 is purely Medtner's prose.
+      quote_to_claim_link: >-
+        Directly states mutual probing of harmony and counterpoint (L3367-L3371) after analyzing
+        Chopin Op. 25 No. 8 weak-beat pedal figuration compromises ('in spite of' vs 'thanks to', L3280-L3320).
+      scope_limits: >-
+        Explains figural-harmonic interaction and contrapuntal-harmonic unity, but does not catalog
+        all textural transition archetypes across Medtner's works (texture downgraded to partially_supported).
+      counter_or_qualifying_considerations: >-
+        Medtner notes (L3373-L3378) that even Bach momentarily admits brief vertical roughness under
+        'a peremptory command of the theme and its contrapuntal development'.
+      interpretive_uncertainty: >-
+        Quantifying 'fleeting weak-beat coincidence' vs 'prolonged false chord' requires tempo-and-beat-aware score rules in MB-050.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "контрапунктом"
+          en_rendering: "by counterpoint"
+          note: "контрапункт проверяется гармонией, а гармония контрапунктом."
     notes: |-
       verbatim_excerpt: But being confronted by a compromise in one of these styles, we determine and correct this compromise precisely by the requirements of the other, i.e. harmony is probed by counterpoint, and counterpoint by harmony.
-      context_note: Lines L3280-L3320 analyze Chopin Op. 25 No. 8 in Db major to show how tempo, weak-beat placement, and pedal sustain govern figuration coincidences.
 
   - claim_id: CLM_MUSE_INFLUENCE_VS_IMITATION_AND_CONCISENESS_016
     source_id: SRC_MEDTNER_MUSE_FASHION_1951_SWAN
-    source_locator: "Part II: 3. Influence and Imitation / 4. Habit and Dexterity / 14. Brevity and Malformation, pp. 131-135, 154 (lines L4911-L5864)"
+    source_locator: "Part II: 3. Influence and Imitation / 4. Habit and Dexterity / 14. Brevity and Malformation, 1951 Haverford print pp. 113-116, 134-135 / scan leaves 61-63, 72 (lines L4911-L5864)"
     statement: >-
       Genuine artistic influence proceeds inward from shared substance and unity rather than copying
       peripheral surface details or habitual mannerisms (imitation/epigonism), and artistic brevity
@@ -285,67 +683,237 @@ claims:
       genres: ["all_tonal_genres"]
       periods: ["early", "middle", "late"]
       conditions: ["anti_pastiche_originality_and_proportional_development_guardrail"]
+    review:
+      quote_check: print_scan_ocr_layer_corroborated
+      print_scan_pages: ["leaf 61 (printed p. 113)", "leaf 62 (printed pp. 114-115)", "leaf 72 (printed pp. 134-135)"]
+      interpretation_validity: supported
+      original_context: >-
+        Part II aphoristic chapters '3. Influence and Imitation' (p. 113), '4. Habit and Dexterity'
+        (pp. 114-116, method vs manner), and '14. Brevity and Malformation' (pp. 134-135).
+      quote_to_claim_link: >-
+        Directly contrasts inward substantive influence with peripheral detail-copying (imitation) and
+        distinguishes conciseness from under-developed malformation ('куцость').
+      scope_limits: >-
+        Normative artistic ethic guiding originality critics and anti-pastiche constraints, not a
+        standalone pitch-similarity metric.
+      counter_or_qualifying_considerations: >-
+        Intentional stylistic allusions or genre topoi (e.g. Russian folk intonation, Skazka framing)
+        belong to shared musical language rather than surface copying of another work.
+      interpretive_uncertainty: >-
+        Low on philosophical intent; requires multi-feature originality checks in MC-01..MC-03 and MB-110+.
+      russian_original_status: terms_checked_in_ru_text
+      russian_source_id: SRC_MEDTNER_MUZA_I_MODA_RU_TEXT
+      russian_terms:
+        - ru: "влияние"
+          en_rendering: "influence"
+          note: "Proceeds from substance and unity."
+        - ru: "подражание"
+          en_rendering: "imitation"
+          note: "Proceeds from peripheral details and manner."
+        - ru: "краткость и куцость"
+          en_rendering: "brevity and malformation"
+          note: "Section 14 heading distinguishing artistic conciseness from stunted under-development."
     notes: |-
       verbatim_excerpt: Influence always starts from the substance, the contents, unity; imitation from details, from the coverlet (periphery), a misunderstood unity (emptiness).
-      context_note: Paired with lines L5027-L5058 (method vs. habitual manner) and L5851-L5864 (artistic conciseness vs. malformation).
 
-  - claim_id: CLM_KARPEYEV_2014_FIL_ROUGE_TEMPO_BREATH_017
-    source_id: SRC_KARPEYEV_2014_EIMC_THESIS
-    source_locator: "City University London EPrint 13011 DC record (lines L1-L7); Thesis Ch. 5 'Fil rouge, tempo and phrasing', pp. 98-116 (Lbl: MS Mus. 1748 Box 6)"
+  - claim_id: CLM_KARPEYEV_2014_FIL_ROUGE_AND_TEMPO_POLARITY_017
+    source_id: SRC_KARPEYEV_2014_THESIS_TEXT
+    source_locator: "Karpeyev (2014) Thesis Ch. 5 'Medtner's Approach to Tempo', printed p. 98 (lines L2992-L3008) & Chart 3 printed pp. 115-116 (lines L3510-L3565)"
     statement: >-
-      Karpeyev's analysis of Edna Iles's British Library lesson notebooks (EIMC, Lbl: MS Mus. 1748)
-      establishes that Medtner unified multi-sectional interpretation and pacing around an unbroken
-      'fil rouge' ('red thread'), melodic 'points of rest' (longest/highest focal goals), comma
-      breath-gasps taken without losing pulse, and a strict polarity between 'al rigore di tempo'
-      and 'flessibile' passages alongside 'energetic' versus 'rounded' (cantabile) characters.
+      Collating Edna Iles's EIMC lesson notebooks (Lbl: MS Mus. 1748, Box 6) with Medtner's scores
+      and recordings, Karpeyev demonstrates that Medtner governed whole-movement pacing by a single
+      overarching 'fil rouge' ('red thread') and divided passages approximately between 'al rigore di
+      tempo' (strict pulse) and 'flessibile' (yielding tempo), while explicitly noting that this
+      binary division is approximate and admits local exceptions.
     evidence_type: scholarly_analysis
     claim_certainty: established
     applicability_scope:
       genres: ["sonata", "skazka_fairy_tale", "song_or_dance_miniature", "concerto"]
       periods: ["early", "middle", "late"]
       instrumentations: ["solo_piano", "orchestra_and_concerto"]
-      conditions: ["fil_rouge_pacing_tempo_flexibility_and_energetic_vs_rounded_character"]
+      conditions: ["fil_rouge_macro_pacing_and_approximate_rigore_vs_flessibile_polarity"]
+    review:
+      quote_check: exact_match_in_registered_text
+      print_scan_pages: ["Karpeyev 2014 printed p. 98 (PDF p. 113)", "printed pp. 115-116 (PDF pp. 130-131)"]
+      interpretation_validity: supported
+      original_context: >-
+        Opening paragraph of Chapter 5 ('Medtner's Approach to Tempo', printed p. 98) introducing
+        EIMC 6.1.4.25 and Chart 3 (printed pp. 115-116) classifying works into al rigore vs flessibile.
+      quote_to_claim_link: >-
+        Directly defines 'fil rouge' as whole-work tempo/pacing logic and introduces 'al rigore di
+        tempo' vs 'flessibile' together with Karpeyev's explicit caveat on exceptions.
+      scope_limits: >-
+        Derived from Medtner's 1930-1950 pedagogy with Edna Iles and printed tempo markings; local
+        sectional contrasts occur inside works of either category.
+      counter_or_qualifying_considerations: >-
+        Karpeyev explicitly warns (p. 98, L3004-L3006): 'Dividing all music into these two categories
+        can be only approximate, so exceptions are to be expected' (e.g. slight initial slowing at
+        section starts even in al rigore works, Appendix 2 p. A2-14).
+      interpretive_uncertainty: >-
+        Quantitative tempo-curve variance in composer recordings awaits MB-090 audio alignment.
+      russian_original_status: original_unavailable
     notes: |-
-      verbatim_excerpt: Chapters 5 and 6 unravel the more intellectual concepts of fil rouge, tempo, phrasing, voicing and his distinction between energetic and rounded music that form the core of Iles’s ‘Notes’ and represent the EIMC’s most original contribution to Medtner performance practice.
-      context_note: Detailed primary transcriptions in Karpeyev (2014) Ch. 5 pp. 98-116 (Chart 3 on p. 115 contrasts al rigore di tempo and flessibile; pp. 102-106 document breath commas and points of rest).
+      verbatim_excerpt: For example, when determining the tempo of a work, he calculated its impact on the pacing of the whole work, the logic of which he termed the ‘fil rouge’ [‘thread’], and once determined, he rarely adjusted it.
 
-  - claim_id: CLM_KARPEYEV_2014_VOICING_ISOLATION_PEDALLING_018
-    source_id: SRC_KARPEYEV_2014_EIMC_THESIS
-    source_locator: "City University London EPrint 13011 DC record (lines L5-L7); Thesis Ch. 3 'Pedalling' pp. 61-84 & Ch. 6 'Voicing, isolation, articulation, repetition' pp. 117-150 (Lbl: MS Mus. 1748 Box 6)"
+  - claim_id: CLM_KARPEYEV_2014_POINTS_OF_REST_AND_COMMA_BREATH_018
+    source_id: SRC_KARPEYEV_2014_THESIS_TEXT
+    source_locator: "Karpeyev (2014) Thesis Ch. 5 'Phrasing', printed pp. 102-106 (lines L3090-L3150); corroborated in Appendix 2 p. A2-63 (lines L3254-L3260)"
     statement: >-
-      Medtner's documented pianistic and textural craft requires vertical dynamic stratification
-      ('isolation' of solo lines, e.g. 'forte solo' vs. 'forte tous', differentiated four-voice
-      dynamic planes, and highlighting the first two notes of polyphonic entries), finger-first
-      legato supported by full harmony-aligned or fractional (1/8, 1/4, 1/2) vibrating damper pedal
-      over sustained basses, tapered two-note slurs, and varied immediate phrase repetitions paired
-      with unembellished long-distance thematic returns.
+      In Edna Iles's EIMC notebooks and the Sonate-Vocalise Op. 41 No. 1 foreword, Medtner treats
+      notated comma marks as fleeting hand/breath gasps that separate phrases without losing beat
+      continuity ('Do not pause there'), while directing every phrase toward focal 'points of rest'
+      (typically the longest or highest notes) on which a slight agogic dwell is permitted.
+    evidence_type: scholarly_analysis
+    claim_certainty: established
+    applicability_scope:
+      genres: ["sonata", "skazka_fairy_tale", "song_or_dance_miniature", "vocal"]
+      periods: ["middle", "late"]
+      instrumentations: ["solo_piano", "voice_and_piano"]
+      conditions: ["comma_breath_separation_without_pulse_loss_and_phrase_apex_points_of_rest"]
+    review:
+      quote_check: exact_match_in_registered_text
+      print_scan_pages: ["Karpeyev 2014 printed pp. 102-103, 105-106 (PDF pp. 117-121)", "Appendix 2 p. A2-63"]
+      interpretation_validity: supported
+      original_context: >-
+        Chapter 5 section on phrasing, commas (citing EIMC 6.1.3.6 & Op. 41 No. 1 foreword, pp. 102-103),
+        and 'points of rest' (citing EIMC 6.1.4.24 & 6.1.1.14, pp. 105-106).
+      quote_to_claim_link: >-
+        Directly links melodic apex/durational emphasis ('points of rest') and non-retarding breath
+        commas to forward phrase direction.
+      scope_limits: >-
+        Pedagogical/interpretive rule documented on specific phrases; does not prescribe a universal
+        contour shape or appoggiatura formula for all Medtner melodies (melody slot downgraded to
+        partially_supported pending multi-work score contour study).
+      counter_or_qualifying_considerations: >-
+        Not every highest pitch is a point of rest—rapid ornamental/8va filigree passes through high
+        notes without pausing, whereas true fermatas or structural caesuras do take real time.
+      interpretive_uncertainty: >-
+        Distinguishing structural 'points of rest' from passing registral peaks requires harmonic/durational context.
+      russian_original_status: original_unavailable
+    notes: |-
+      verbatim_excerpt: According to Iles, ‘points of rest’ apply to the most important notes in any given phrase. They are usually the highest as well. Every note of a phrase must lead to the point of rest.
+
+  - claim_id: CLM_KARPEYEV_2014_ILES_NOTES_VOICING_CONTRAST_POLYPHONY_019
+    source_id: SRC_KARPEYEV_2014_APPENDIX2_ILES_NOTES_TEXT
+    source_locator: "Karpeyev (2014) Appendix 2: EIMC 6.1.1.10-6.1.1.13, pp. A2p12-A2p13 (lines L548-L597); analyzed in Thesis Ch. 6 printed pp. 117-132, 134, 148-150 (lines L3680-L3968, L4257-L4271)"
+    statement: >-
+      Edna Iles's primary lesson notebooks (EIMC Box 6) record Medtner's explicit performance-and-texture
+      distinctions: contrasting 'energetic' versus 'rounded and singing' passages throughout every
+      work (6.1.1.13), separating 'forte solo' (theme forte, accompaniment piano) from 'forte tous'
+      (all parts forte, 6.1.1.11), projecting the first two notes of each entering voice in polyphony
+      (6.1.1.10), playing 'short notes shorter' in dotted/rubato figures (Ch. 6 p. 134), and varying
+      immediate phrase repetitions while leaving long-distance thematic returns unchanged (Ch. 6 pp. 149-150).
+    evidence_type: performance_observation
+    claim_certainty: established
+    applicability_scope:
+      genres: ["sonata", "skazka_fairy_tale", "song_or_dance_miniature", "concerto"]
+      periods: ["early", "middle", "late"]
+      instrumentations: ["solo_piano"]
+      conditions: ["voicing_isolation_polyphonic_entry_projection_and_immediate_vs_distant_repetition"]
+    review:
+      quote_check: exact_match_in_registered_text
+      print_scan_pages: ["Appendix 2 pp. A2-12..A2-13 (lines L548-L597)", "Thesis printed pp. 121, 131, 134, 149-150"]
+      interpretation_validity: supported
+      original_context: >-
+        Direct diplomatic transcription of Edna Iles's Notebook 1 general principles (EIMC 6.1.1.10
+        Polyphonic Music, 6.1.1.11 Forte solo and forte tous, 6.1.1.13 Contrast), cross-checked against
+        Karpeyev's Chapter 6 analysis and musical examples (Op. 35 No. 4, Op. 27, Op. 51 No. 4).
+      quote_to_claim_link: >-
+        Verbatim primary lesson record of 'forte solo' vs 'forte tous' (L554-L559) adjacent to
+        two-note polyphonic entry projection (L548-L552) and energetic-vs-rounded contrast (L588-L596).
+      scope_limits: >-
+        Recorded by pupil Edna Iles (1930-1950) as performance/voicing realization of written textures
+        rather than compositional rules for switching textural types across sections.
+      counter_or_qualifying_considerations: >-
+        In 'forte tous' chordal climaxes (e.g. Tale Op. 35 No. 4 m. 1), accompaniment is intentionally
+        NOT subordinated to piano; in fugal entries, emphasis ceases after the first two notes so new
+        voices are not masked.
+      interpretive_uncertainty: >-
+        Low on pedagogical authenticity (corroborated across Iles's notebooks and recordings); medium
+        when translating performance voicing into symbolic notation markings.
+      russian_original_status: original_unavailable
+    notes: |-
+      verbatim_excerpt: There are two kinds of forte, forte solo and forte tous. In forte solo the theme is forte but the accompaniment is piano. In forte tous both theme and accompaniment (all parts) are forte.
+
+  - claim_id: CLM_KARPEYEV_2014_PEDALLING_PRINCIPLES_EIMC_020
+    source_id: SRC_KARPEYEV_2014_THESIS_TEXT
+    source_locator: "Karpeyev (2014) Thesis Ch. 3 'Pedalling', Chart 2 printed p. 61 & pp. 73-84 (lines L2155-L2442); corroborated in Appendix 2 p. A2p170 (lines L9086-L9088)"
+    statement: >-
+      Karpeyev's collation of EIMC pedalling annotations establishes harmony-aligned full damper
+      changes, finger-legato priority ('no pedal during held long notes in bass' where fingers hold),
+      quarter- and half-pedalling ('1/4 or 1/2 pedal') in rapid passages, 'vibrating pedal' over
+      sustained single harmonies to prevent release sizzle, and 'una corda' for dolce/tranquillo/sotto
+      voce color.
     evidence_type: scholarly_analysis
     claim_certainty: established
     applicability_scope:
       genres: ["sonata", "skazka_fairy_tale", "song_or_dance_miniature", "concerto"]
       periods: ["early", "middle", "late"]
       instrumentations: ["solo_piano"]
-      conditions: ["polyphonic_voicing_isolation_fractional_pedalling_and_repetition_discipline"]
+      conditions: ["idiomatic_piano_damper_and_una_corda_pedalling_discipline"]
+    review:
+      quote_check: exact_match_in_registered_text
+      print_scan_pages: ["Thesis printed pp. 61, 73-74, 78-84 (PDF pp. 76, 88-89, 93-99)", "Appendix 2 p. A2-169"]
+      interpretation_validity: supported
+      original_context: >-
+        Chapter 3 Chart 2 ('Medtnerian principles of pedalling', printed p. 61) and detailed source
+        comparison on pp. 73-84 separating EIMC ('1/4 or 1/2 pedal', EIMC 6.1.1.21) and score markings
+        ('1/16th of pedal!' in Op. 51 No. 5, 1928) from The Daily Work ('1/8, 1/4, 1/2 pedals', p. 33).
+      quote_to_claim_link: >-
+        Directly documents incomplete/vibrating damper pedalling and una corda color rules on exact
+        thesis pages and EIMC Appendix 2 transcriptions.
+      scope_limits: >-
+        Acoustic piano resonance varies by instrument (Medtner himself warned Iles at Appendix 2 bar
+        222-223 that Steinway basses vs Blüthner require adjusted balance); symbolic scores encode
+        coarse pedal spans rather than continuous foot depth.
+      counter_or_qualifying_considerations: >-
+        Intentional pedal-blurring ('exquisite pedal-blurred mistiness' over bass pedal points, e.g.
+        Op. 20 No. 2 or Op. 25 No. 2) overrides dry harmonic-change clearing for atmospheric effect.
+      interpretive_uncertainty: >-
+        Low musicological uncertainty; MusicXML 4.0 represents discrete pedal start/change/stop rather
+        than continuous 1/4 or vibrating depth without custom performance annotations.
+      russian_original_status: original_unavailable
     notes: |-
-      verbatim_excerpt: Chapters 2 through to 4 discuss the disciplines of Medtner’s approach to playing – basic piano technique, articulation, practicing, pedaling and memorization – corroborated elsewhere.
-      context_note: Synthesizes Karpeyev (2014) Ch. 3 ten pedalling rules (pp. 61-84) and Ch. 6 voice isolation, fugal two-note entry projection, two-note slur tapering, and immediate-vs-long-range repetition rules (pp. 120-150).
+      verbatim_excerpt: 9. Use the vibrating pedal in passages based on the same harmony, and in order to avoid creating a ‘sizzling’ sound when releasing it.
 
-  - claim_id: CLM_DAILY_WORK_1963_POSTHUMOUS_MEDIATED_PEDAGOGY_019
+  - claim_id: CLM_DAILY_WORK_1963_POSTHUMOUS_MEDIATED_PEDAGOGY_021
     source_id: SRC_MEDTNER_DAILY_WORK_1963
-    source_locator: "Gurvich & Lukomskiy (eds.), Povsednevnaya rabota pianista i kompozitora (Moscow: Muzgiz, 1963), four-part posthumous notebook/student-record compilation; critically contextualized in Karpeyev (2014), Introduction pp. 2-3"
+    cited_via_source_id: SRC_KARPEYEV_2014_THESIS_TEXT
+    source_locator: "RSL bibliographic record 01006341629 (Moscow: Muzgiz, 1963, 92 pp.); mediated witness quoted and critiqued in Karpeyev (2014) Introduction printed p. 3 (lines L665-L676) & Ch. 3 printed p. 73 (lines L2432-L2437)"
     statement: >-
-      Posthumously compiled working notes and pupil records in 'The Daily Work of the Pianist and
-      Composer' corroborate Medtner's ear-directed keyboard discipline—preparing touch and finger
-      legato prior to pedal coloration, maintaining rhythmic exactness inside flexible breathing,
-      and practicing polyphonic voice independence—subject to the explicit qualification that its
-      four-category structure was editorially assembled by Gurvich and Lukomskiy without Medtner's
-      publication sanction.
+      Medtner's personal working diaries and student lesson slips (preserved in Glinka Museum Fond 132)
+      contain authentic pedagogical aphorisms—such as fractional pedalling ('Pedal! Do not exhaust by
+      it. More 1/8, 1/4, 1/2 pedals!', p. 33) and following key points/wide perspectives (p. 24)—but
+      the published 1963 book 'Povsednevnaya rabota pianista i kompozitora' is only bibliographically
+      accessible via RSL (01006341629) and was posthumously reorganized into four categories by pupils
+      Maria Gurvich and Leopold Lukomskiy without Medtner's publication sanction.
     evidence_type: performance_observation
-    claim_certainty: probable
+    claim_certainty: plausible
     applicability_scope:
       genres: ["all_tonal_genres"]
       periods: ["middle", "late"]
       instrumentations: ["solo_piano"]
-      conditions: ["posthumously_mediated_pedagogical_corroboration_only"]
+      conditions: ["posthumously_edited_secondary_corroboration_only_rsl_fulltext_unacquired"]
+    review:
+      quote_check: exact_match_in_registered_text
+      print_scan_pages: ["Karpeyev 2014 printed p. 3 (Plate 1 British Library title-page reproduction) & p. 73"]
+      interpretation_validity: partially_supported
+      original_context: >-
+        Karpeyev (2014) Introduction p. 3 evaluating primary vs posthumous sources on Medtner's
+        pedagogy, paired with RSL catalog verification (record 01006341629 confirming 92 pp. + P. I.
+        Vasiliev introduction, metadata-only online).
+      quote_to_claim_link: >-
+        Verbatim Karpeyev critique confirms both the authentic two-decade diary origin (Glinka Fond 132)
+        and the unsanctioned posthumous four-part editorial restructuring by Gurvich & Lukomskiy.
+      scope_limits: >-
+        Because the 1963 Russian full text is not held locally (metadata_only at RSL) and its editorial
+        grouping is unsanctioned, certainty is capped at 'plausible' and used strictly as qualifying
+        corroboration where echoed independently in EIMC.
+      counter_or_qualifying_considerations: >-
+        Soviet-era editorial framing (Vasiliev's 1963 introduction and Gurvich/Lukomskiy's topical
+        slicing) strips chronological/work context from Medtner's original notebook entries.
+      interpretive_uncertainty: >-
+        Moderate-to-high for any passage not cross-verified against Glinka Fond 132 manuscripts or EIMC.
+      russian_original_status: original_unavailable
     notes: |-
-      context_note: Recorded at 'probable' certainty from a 'medium'-reliability posthumous source per Evidence Rule #2; never treated as unmediated authorial doctrine independent of The Muse and the Fashion or EIMC transcriptions.
+      verbatim_excerpt: Originally set down for his personal use, Medtner’s notes spanned his experience of more than two decades and, as the Daily Work, have – until now – formed the core of our knowledge of Medtner’s performance practice; it should, however, be used with care because he never sanctioned its publication.

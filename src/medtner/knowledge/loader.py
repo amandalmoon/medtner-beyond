@@ -22,6 +22,7 @@ from medtner.knowledge.models import (
     EditionRecord,
     EvidenceClaimRecord,
     KnowledgeBundle,
+    RenderingRegressionRecord,
     ScoreLocationRecord,
     SourceRecord,
     TechniqueRecord,
@@ -38,10 +39,15 @@ CANONICAL_YAML_RELPATHS: tuple[tuple[str, str], ...] = (
     ("counterexamples", "counterexamples/counterexamples.yaml"),
     ("techniques", "techniques/techniques.yaml"),
 )
+OPTIONAL_YAML_RELPATHS: tuple[tuple[str, str], ...] = (
+    ("rendering_regressions", "evidence/rendering_regressions.yaml"),
+)
 
 
-def _read_yaml_list(path: Path, top_key: str) -> list[dict[str, Any]]:
+def _read_yaml_list(path: Path, top_key: str, *, allow_missing: bool = False) -> list[dict[str, Any]]:
     if not path.is_file():
+        if allow_missing:
+            return []
         raise SchemaValidationError(f"Missing canonical SSOT YAML file: {path}")
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if raw is None:
@@ -75,6 +81,17 @@ def compute_knowledge_tree_sha256(knowledge_dir: Path) -> str:
         hasher.update(f"FILE:{relpath}\n".encode("utf-8"))
         hasher.update(normalized_text.encode("utf-8"))
         hasher.update(b"\n---END---\n")
+    for _, relpath in OPTIONAL_YAML_RELPATHS:
+        full_path = knowledge_dir / relpath
+        if full_path.is_file():
+            normalized_text = (
+                full_path.read_text(encoding="utf-8")
+                .replace("\r\n", "\n")
+                .replace("\r", "\n")
+            )
+            hasher.update(f"FILE:{relpath}\n".encode("utf-8"))
+            hasher.update(normalized_text.encode("utf-8"))
+            hasher.update(b"\n---END---\n")
     return hasher.hexdigest()
 
 
@@ -109,6 +126,14 @@ def load_knowledge_bundle(knowledge_dir: Path) -> KnowledgeBundle:
                 for x in _read_yaml_list(
                     knowledge_dir / "counterexamples/counterexamples.yaml",
                     "counterexamples",
+                )
+            ],
+            rendering_regressions=[
+                RenderingRegressionRecord.model_validate(x)
+                for x in _read_yaml_list(
+                    knowledge_dir / "evidence/rendering_regressions.yaml",
+                    "rendering_regressions",
+                    allow_missing=True,
                 )
             ],
             techniques=[
@@ -154,6 +179,9 @@ def build_coverage_summary(bundle: KnowledgeBundle, knowledge_tree_sha256: str) 
                 "name": tech.name,
                 "category": tech.category,
                 "is_engineering_construct": tech.is_engineering_construct,
+                "ontology_status": tech.ontology_status,
+                "candidate_subtechniques_count": len(tech.candidate_subtechniques),
+                "rule_translation_status": tech.rule_translation_status,
                 "coverage": cov.model_dump(mode="json"),
                 "supporting_evidence_count": supporting_count,
                 "qualifying_evidence_count": qualifying_count,
@@ -169,12 +197,14 @@ def build_coverage_summary(bundle: KnowledgeBundle, knowledge_tree_sha256: str) 
         "schema_version": KNOWLEDGE_LEDGER_SCHEMA_VERSION,
         "derived_from_knowledge_tree_sha256": knowledge_tree_sha256,
         "project_completion_claim_permitted": False,
+        "technique_ontology_closed": False,
         "totals": {
             "works_registered": len(bundle.works),
             "sources_registered": len(bundle.sources),
             "editions_registered": len(bundle.editions),
             "claims_registered": len(bundle.claims),
             "counterexamples_registered": len(bundle.counterexamples),
+            "rendering_regressions_registered": len(bundle.rendering_regressions),
             "techniques_registered": len(bundle.techniques),
         },
         "orthogonal_axis_counts": {

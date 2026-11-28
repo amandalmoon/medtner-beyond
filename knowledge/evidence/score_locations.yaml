@@ -30,3 +30,19 @@ score_locations:
     measure_printed_end: "1"
     beat_offset_start_qn: "0/1"
     beat_offset_end_qn: "4/1"
+
+  - location_id: LOC_OP26_NO1_MC37_GRACE_BEFORE_TUPLET
+    work_id: MEDTNER_OP26_NO1
+    edition_id: ED_OP26_NO1_DCML_V2_3
+    score_version_id: "dcml_medtner_tales@v2.3:1d2e58ba:MS3/op26n01.mscx"
+    movement_id: mov_1
+    part_id: piano
+    staff_number: 1
+    voice_id: "1"
+    measure_mc_start: 37
+    measure_mc_end: 37
+    measure_printed_start: "36"
+    measure_printed_end: "36"
+    beat_offset_start_qn: "2/1"
+    beat_offset_end_qn: "7/3"
+

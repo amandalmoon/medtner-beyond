@@ -584,6 +584,11 @@ def run_regression_gate(
             "raw_manifest_sha256": raw_manifest_sha,
         },
         "philosophy_evidence": philosophy_evidence_summary,
+        "rendering_timing_regressions": (
+            [r.model_dump(mode="json") for r in bundle.rendering_regressions]
+            if bundle is not None
+            else []
+        ),
         "migration_verification": migration_summary,
         "score_verification_evidence": roundtrip_and_oracle,
         "motif_lineage_evidence": motif_evidence,
